@@ -476,6 +476,10 @@ function EntryForm({ fecha, onSave, onCancel, initial, tipoForzado, empleadosLis
           className={`${inputCls} ${conError('concepto')}`}
           placeholder={lista.length ? (isMobile ? 'Elegí abajo o escribí' : 'Escribí o elegí de la lista') : tipo === 'ingreso_extra' ? 'Ej: venta de cajas' : 'Nombre'}
           value={concepto} onChange={e => handleConcepto(e.target.value)}
+          // Gastos e ingresos manuales se guardan en MAYÚSCULAS (lo hace el servidor):
+          // se muestran así mientras se escribe. El placeholder queda normal.
+          style={concepto && (tipo === 'gasto' || tipo === 'ingreso_extra') && initial?.movimiento_id == null && !initial?.origen
+            ? { textTransform: 'uppercase' } : undefined}
           aria-invalid={!!errores.concepto} aria-describedby={errores.concepto ? `${uid}-concepto-err` : undefined}
           autoComplete="off" autoFocus={!initial && !isMobile} />
         {lista.length > 0 && !isMobile && (
