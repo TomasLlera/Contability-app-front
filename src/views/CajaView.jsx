@@ -1726,6 +1726,9 @@ export default function CajaView({ rubros = [], onNavigate }) {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisible);
     };
+    // Sin `refrescarTodo`: se recrea en cada render y volvería a suscribir los eventos cada
+    // vez. Se renueva con la fecha, que es lo que define qué día recarga.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fecha, showForm, editandoSaldo, editandoSaldoCuenta]);
 
   useEffect(() => {
