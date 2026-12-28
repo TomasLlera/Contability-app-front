@@ -2,7 +2,7 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 // Breakpoints de la app (ver MOBILE.md). Son los mismos de Tailwind v4 para que
 // la lógica de JS y las clases `sm:`/`md:` no se puedan desfasar.
-export const BP = { sm: 640, md: 768, lg: 1024 };
+const BP = { sm: 640, md: 768, lg: 1024 };
 
 /**
  * Suscripción a una media query.
@@ -11,7 +11,7 @@ export const BP = { sm: 640, md: 768, lg: 1024 };
  * externa, y así el primer render ya lee el valor real en vez de pintar el
  * layout de desktop y corregirlo en el efecto.
  */
-export function useMediaQuery(query) {
+function useMediaQuery(query) {
   const subscribe = useCallback((onChange) => {
     const mql = window.matchMedia(query);
     mql.addEventListener('change', onChange);

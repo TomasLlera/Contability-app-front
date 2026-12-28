@@ -12,7 +12,7 @@ function emitir(nuevo) {
   oyentes.forEach(fn => fn());
 }
 
-export function recargarBancos() {
+function recargarBancos() {
   enCurso = bancosApi.getAll()
     .then(bancos => emitir({ cargado: true, bancos }))
     .catch(() => emitir({ ...estado, cargado: true }))
@@ -30,7 +30,7 @@ function suscribir(fn) {
  * { bancos, activos, predeterminado, multi, bancoDe, recargar }
  *   activos — los que se ofrecen para cargas nuevas.
  *   multi   — hay 2 o más bancos activos: recién ahí se muestran selector, badges y
- *             movimientos entre bancos. Con uno solo la Caja se ve como antes.
+ *             movimientos entre bancos.
  *   bancoDe(id) — banco por id (incluidos los desactivados, para el historial).
  */
 export default function useBancos() {
