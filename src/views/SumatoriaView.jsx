@@ -39,7 +39,6 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
   }, [subrubro.id, nonceConceptos]);
   const conMap = useMemo(() => new Map(conceptos.map(c => [c.id, c])), [conceptos]);
 
-  // --- Filtros ---
   const [periodo, setPeriodo] = useState(() => ({ modo: 'mes', mes: mesAR(), desde: '', hasta: '' }));
   const [conceptosSel, setConceptosSel] = useState([]); // ids como string; vacío = todos
   const [origen, setOrigen] = useState('todos');
@@ -54,7 +53,7 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
   }), [periodo, conceptosSel, origen]);
   const clave = `${subrubro.id}|${JSON.stringify(filtros)}`;
 
-  // --- Datos: lista + resumen con los mismos filtros. La respuesta lleva la clave a
+  // Datos: lista + resumen con los mismos filtros. La respuesta lleva la clave a
   // la que corresponde (una respuesta vieja no pisa a una nueva).
   const [resp, setResp] = useState({ clave: null, movs: [], resumen: null });
   const [nonce, setNonce] = useState(0);
@@ -73,7 +72,6 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
   const recargando = resp.clave !== clave;
   const { movs, resumen } = resp;
 
-  // --- Formularios ---
   const [form, setForm] = useState(null); // null | { initial }
   const [showConceptos, setShowConceptos] = useState(false);
 
@@ -125,7 +123,6 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
 
   return (
     <div>
-      {/* Header */}
       <div className="flex flex-wrap items-end justify-between gap-3 mb-5">
         <div className="min-w-0">
           <button onClick={onBack} className="-ml-1 px-1 min-h-11 sm:min-h-8 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm flex items-center gap-1 max-w-full">
@@ -152,7 +149,6 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
         </div>
       </div>
 
-      {/* Filtros: período, concepto, origen */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 rounded-lg p-0.5" role="group" aria-label="Período">
           {[['mes', 'Mes'], ['rango', 'Rango'], ['todo', 'Todo']].map(([v, l]) => (
@@ -244,7 +240,6 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
           })}
         </div>
 
-        {/* Toggle de vista */}
         <div className="flex bg-slate-100 dark:bg-slate-700 rounded-lg p-0.5 text-xs font-medium mb-3 w-fit" role="tablist" aria-label="Vista">
           {[['tabla', 'Movimientos', Table2], ['mes', 'Por mes', CalendarRange]].map(([v, l, icono]) => {
             const Icon = icono;
@@ -265,7 +260,6 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
           </div>
         ) : (
           <>
-            {/* Mobile: una card por carga. */}
             <div className="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800 divide-y divide-slate-100 dark:divide-slate-700 overflow-hidden">
               {movs.map(m => {
                 const c = conMap.get(m.concepto_id);
@@ -290,7 +284,6 @@ export default function SumatoriaView({ rubro, subrubro, onBack, role }) {
               </div>
             </div>
 
-            {/* Desktop: tabla. */}
             <TableScroll className="hidden lg:block rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800 overflow-hidden">
               <table className="w-full text-sm">
                 <thead>

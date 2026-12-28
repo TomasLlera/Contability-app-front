@@ -55,7 +55,6 @@ export default function VentaSistemaView({ role }) {
   const [saving, setSaving] = useState(false);
   const [expandido, setExpandido] = useState(null); // tipo con el detalle del día abierto
 
-  // Edición inline
   const [editId, setEditId] = useState(null);
   const [edit, setEdit] = useState({ tipo: 'ticket', fecha: '', monto: '', concepto: '' });
 
@@ -160,7 +159,6 @@ export default function VentaSistemaView({ role }) {
         <ComparativaVentasModal mes={mes} onClose={() => setShowComparativa(false)} />
       )}
 
-      {/* Navegador de mes + gráficos */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="inline-flex items-center h-9 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 overflow-hidden">
           <button onClick={() => setMes(shiftMes(mes, -1))} title="Mes anterior" aria-label="Mes anterior"
@@ -240,7 +238,6 @@ export default function VentaSistemaView({ role }) {
         })}
       </div>
 
-      {/* Total consolidado del día */}
       {/* flex-wrap + gap: sin esto el label largo, el ⓘ y un importe en text-2xl
           se desbordaban de los 351px de un teléfono. */}
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-slate-900 dark:bg-slate-800 border border-slate-700 rounded-xl px-4 sm:px-5 py-3.5 sm:py-4">
@@ -251,7 +248,6 @@ export default function VentaSistemaView({ role }) {
         <span className="text-xl sm:text-2xl font-bold text-white tabular-nums">{fmt(totalDia)}</span>
       </div>
 
-      {/* Alta */}
       {!isViewer && (
         <form onSubmit={handleAdd} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
           <div className="grid grid-cols-1 sm:grid-cols-[auto_1fr_1fr_auto] gap-3 items-end">
@@ -280,7 +276,6 @@ export default function VentaSistemaView({ role }) {
         </form>
       )}
 
-      {/* Ventas del día seleccionado */}
       <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-900/40">
           <span className="font-semibold text-sm text-slate-700 dark:text-slate-200">Ventas del {fmtFecha(fecha)}</span>

@@ -41,8 +41,8 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
   const [facturasSeleccionadas, setFacturasSeleccionadas] = useState(
     new Set(movimiento?.facturas_vinculadas_ids || [])
   );
-  // Ya no se genera ajuste por diferencia (modelo de saldo); se mantiene el valor
-  // por compatibilidad del payload, pero el backend lo ignora.
+  // El modelo de saldo no genera ajuste por diferencia: el valor se manda por compatibilidad
+  // del payload y el backend lo ignora.
   const conceptoDiferencia = 'Diferencia';
   // Método de pago: solo aplica a pagos / notas de crédito.
   // Si el subrubro tiene un método fijo ('efectivo'/'transferencia'), se preselecciona
@@ -120,13 +120,9 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
     .filter(f => facturasSeleccionadas.has(f.id))
     .reduce((s, f) => s + saldoFactura(f), 0);
 
-  // Autocompletar el monto con el saldo seleccionado como comodidad, PERO solo
-  // mientras el usuario no haya tocado el monto a mano. Apenas escribe (o si está
-  // editando un pago/NC que ya trae monto), se respeta su valor: cambiar la
-  // selección de boletas ya no lo pisa. Así se puede aplicar un monto distinto
-  // al total seleccionado y seguir moviendo las boletas vinculadas.
-  // Se hace en el mismo handler que cambia la selección (antes era un efecto que
-  // re-renderizaba de más).
+  // El monto se autocompleta con el saldo seleccionado solo mientras el usuario no lo haya
+  // tocado a mano (o esté editando un pago/NC que ya trae monto). Así se puede aplicar un
+  // monto distinto al total seleccionado y seguir moviendo las boletas vinculadas.
   const pagoManualRef = useRef(movimiento?.pago > 0);
   const toggleFactura = (id) => {
     const next = new Set(facturasSeleccionadas);
@@ -273,8 +269,7 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
   const labelCls    = 'block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1';
   const hintCls     = 'font-normal text-slate-500 dark:text-slate-400';
   const errCls      = 'mt-1 text-xs text-red-600 dark:text-red-400';
-  // Control segmentado único (mismo estilo en toda la app): antes el tipo se
-  // marcaba en azul, Factura/Remito en naranja y el método en verde/azul.
+  // Control segmentado único, con el mismo estilo en toda la app.
   const segCls = (activo) => `flex-1 min-h-11 sm:min-h-9 px-1 flex items-center justify-center gap-1.5 rounded-md transition-colors ${
     activo ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
   }`;
@@ -361,7 +356,6 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
 
-      {/* Selector de tipo */}
       <div role="radiogroup" aria-label="Tipo de movimiento" className={segWrap}>
         {(esDeudaSub ? TIPOS_DEUDA : TIPOS).map(t => (
           <button key={t.value} type="button" role="radio" aria-checked={tipo === t.value}
@@ -396,7 +390,6 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
         {errorMonto && <p id={`${uid}-monto-err`} className={errCls}>{errorMonto}</p>}
       </div>
 
-      {/* Fecha (+ vencimiento en facturas) */}
       <div className={tipo === 'factura' ? 'grid grid-cols-2 gap-3' : ''}>
         <div>
           <label htmlFor={`${uid}-fecha`} className={labelCls}>Fecha</label>
@@ -410,7 +403,6 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
         )}
       </div>
 
-      {/* ── FACTURA / DEUDA ── */}
       {tipo === 'factura' && !esDeudaSub && (
         <>
           <div>
@@ -443,7 +435,6 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
         </>
       )}
 
-      {/* ── PAGO / ABONO ── */}
       {tipo === 'pago' && (
         <div>
           <span id={`${uid}-metodo`} className={labelCls}>
@@ -464,7 +455,6 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
         </div>
       )}
 
-      {/* Más datos (opcional) */}
       {hayMasDatos && (
         <div className="rounded-lg border border-slate-200 dark:border-slate-700">
           <button type="button" onClick={() => setMasDatos(v => !v)} aria-expanded={masDatos}
@@ -490,7 +480,6 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
         </div>
       )}
 
-      {/* ── Vinculación de pago / NC ── */}
       {esPagoONC && (
         <>
           {todasFacturasPendientes.length > 0 && (
@@ -640,8 +629,7 @@ export default function MovimientoForm({ campos = [], movimiento, todasFacturasP
           className="flex-1 min-h-11 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 py-2 rounded-lg text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-600 disabled:opacity-40">
           Cancelar
         </button>
-        {/* Habilitado aunque falten datos: al tocarlo se marca qué falta. Antes
-            quedaba deshabilitado sin explicación. */}
+        {/* Habilitado aunque falten datos: al tocarlo se marca qué falta. */}
         <button
           type="submit"
           disabled={saving}

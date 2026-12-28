@@ -65,7 +65,6 @@ export default function ExportModal({ subrubro, onClose }) {
 
         <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Período a exportar para <strong className="text-slate-700 dark:text-slate-200">{subrubro.nombre}</strong></p>
 
-        {/* Presets */}
         <div className="grid grid-cols-2 gap-2 mb-4">
           {PRESETS.map((p, i) => (
             <button
@@ -80,7 +79,6 @@ export default function ExportModal({ subrubro, onClose }) {
           ))}
         </div>
 
-        {/* Rango personalizado */}
         {(isPersonalizado || PRESETS[preset].label !== 'Todo') && (
           <div className="grid grid-cols-2 gap-3 mb-5">
             <div>

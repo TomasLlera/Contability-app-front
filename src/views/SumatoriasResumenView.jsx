@@ -76,7 +76,6 @@ export default function SumatoriasResumenView({ rubros = [], onNavigate }) {
 
   return (
     <div>
-      {/* Filtros */}
       <div className="flex flex-wrap items-center gap-2 mb-4">
         <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 rounded-lg p-0.5" role="group" aria-label="Período">
           {[['mes', 'Mes'], ['rango', 'Rango'], ['todo', 'Todo']].map(([v, l]) => (

@@ -17,7 +17,6 @@ const MESES = { '01':'Ene','02':'Feb','03':'Mar','04':'Abr','05':'May','06':'Jun
 const todayStr = () => hoyAR();
 const addDays = sumarDias;
 
-// ── Caja charts config ────────────────────────────────────────────────────────
 const CAJA_PRESETS = { dia: [15, 30, 60], mes: [3, 6, 12], anio: [2, 3, 5] };
 const CAJA_CHARTS = [
   { key: 'ingresosEfvo',     label: 'Ingreso efectivo',    color: 'bg-green-500',  colorLight: 'bg-green-200 dark:bg-green-900/50',   text: 'text-green-700 dark:text-green-400' },
@@ -28,7 +27,6 @@ const CAJA_CHARTS = [
   { key: 'gastosEspeciales', label: 'Especiales',          color: 'bg-amber-500',  colorLight: 'bg-amber-200 dark:bg-amber-900/50',   text: 'text-amber-600 dark:text-amber-400' },
 ];
 
-// ── Componentes compartidos ───────────────────────────────────────────────────
 function FinancialCard({ label, value, negative, sub }) {
   return (
     <div className={`rounded-2xl p-5 border ${negative && value > 0 ? 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'}`}>
@@ -105,9 +103,8 @@ function GraficoTendencia({ tendencia, metrica }) {
   const m = METRICAS.find(x => x.key === metrica);
   const vals = tendencia.map(t => Math.max(t[metrica] ?? 0, 0));
   const maxVal = Math.max(...vals, 1);
-  // El tooltip era la única forma de ver el valor de una barra, y abría con hover:
-  // en un teléfono el gráfico quedaba mudo. Ahora también se abre al tocar la barra
-  // (`activo`), y se cierra al tocar otra o la misma de nuevo.
+  // El detalle se abre también al tocar la barra (`activo`), porque en un teléfono no hay
+  // hover; se cierra al tocar otra o la misma de nuevo.
   const [activo, setActivo] = useState(null);
   if (tendencia.length === 0) return <div className="h-48 flex items-center justify-center text-slate-500 dark:text-slate-400 text-sm">Sin datos para este período</div>;
   return (
@@ -158,7 +155,6 @@ function GraficoTendencia({ tendencia, metrica }) {
   );
 }
 
-// ── Gráfico de barras genérico para caja ─────────────────────────────────────
 function CajaBarChart({ datos, chartCfg }) {
   // Mismo motivo que en GraficoTendencia: sin tap el gráfico no dice ningún número
   // en mobile.
@@ -222,7 +218,6 @@ function CajaBarChart({ datos, chartCfg }) {
   );
 }
 
-// ── Detalle de gastos especiales (acordeón) ──────────────────────────────────
 const METODO_LABEL = { efectivo: 'Efectivo', transferencia: 'Transferencia' };
 const fmtFecha = (f) => {
   const [a, m, d] = (f || '').split('-');
@@ -291,7 +286,6 @@ function DetalleEspeciales({ movs, open, onToggle }) {
   );
 }
 
-// ── Componente principal ──────────────────────────────────────────────────────
 export default function Graficas({ rubros = [], initialRubroId = null, initialMetrica = null, onNavigate }) {
   const [tabGuardada, setTab] = useState(() => sessionStorage.getItem('graficas_tab') || 'rubros');
   // La pestaña Sumatorias aparece solo si existe algún subrubro de ese tipo.
@@ -315,7 +309,6 @@ export default function Graficas({ rubros = [], initialRubroId = null, initialMe
   const [respTendencia, setRespTendencia] = useState({ clave: null, datos: [] });
   const [comparacion, setComparacion] = useState([]);
 
-  // Caja
   const [cajaVista, setCajaVista]     = useState('dia');
   const [cajaPreset, setCajaPreset]   = useState(30);
   const [cajaMetrica, setCajaMetrica] = useState('ingresosEfvo');
@@ -326,7 +319,6 @@ export default function Graficas({ rubros = [], initialRubroId = null, initialMe
   const [bancosFiltro, setBancosFiltro] = useState([]);
   const toggleBancoFiltro = (id) => setBancosFiltro(f => (f.includes(id) ? f.filter(x => x !== id) : [...f, id]));
 
-  // Stock
   const [stockVista, setStockVista]   = useState('mes');
   const [stockAnio, setStockAnio]     = useState(new Date().getFullYear());
   const [respStock, setRespStock]     = useState({ clave: null, datos: null });
@@ -408,9 +400,8 @@ export default function Graficas({ rubros = [], initialRubroId = null, initialMe
       .catch(() => setRespStock(r => ({ clave: claveStock, datos: r.datos })));
   }, [claveStock]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Series de caja agregadas en Mongo (GET /caja/graficas), por período y banco. El
-  // filtro de bancos afecta lo que es transferencia; con todos, los totales son los
-  // mismos que calculaba antes el front sobre los ítems crudos.
+  // Series de caja agregadas en Mongo (GET /caja/graficas), por período y banco. El filtro de
+  // bancos afecta solo lo que es transferencia.
   const claveGraf = tab === 'caja' ? `${rangoCaja.desde}|${rangoCaja.hasta}|${cajaVista}|${bancosFiltro.join(',')}` : null;
   const [respGraf, setRespGraf] = useState({ clave: null, periodos: [] });
   const grafLoading = !!claveGraf && respGraf.clave !== claveGraf;
@@ -447,7 +438,6 @@ export default function Graficas({ rubros = [], initialRubroId = null, initialMe
   return (
     <div className="max-w-5xl mx-auto space-y-5">
 
-      {/* Tabs */}
       <div className="flex bg-slate-100 dark:bg-slate-800 rounded-xl p-1 gap-1">
         {[
           ['rubros', 'Rubros', BarChart3], ['caja', 'Caja', Wallet], ['stock', 'Stock', Boxes],
@@ -479,10 +469,8 @@ export default function Graficas({ rubros = [], initialRubroId = null, initialMe
         <SumatoriasResumenView rubros={rubros} onNavigate={onNavigate} />
       )}
 
-      {/* Tab: Rubros */}
       {tab === 'rubros' && (
         <>
-          {/* Comparativas del mes: quincena y cierre vs mes anterior */}
           {comparativa && (() => {
             const { meta, quincena, mes } = comparativa;
             const fmtMes = (ym) => {
@@ -600,10 +588,8 @@ export default function Graficas({ rubros = [], initialRubroId = null, initialMe
         </>
       )}
 
-      {/* Tab: Caja */}
       {tab === 'caja' && (
         <div className="space-y-5">
-        {/* Comparativas de caja: quincena y cierre vs mes anterior */}
         {comparativaCaja && (() => {
           const CAJA_METRICAS = [
             { key: 'ingresos', label: 'Ingresos', good: true,  bar: 'bg-emerald-500' },
@@ -724,14 +710,13 @@ export default function Graficas({ rubros = [], initialRubroId = null, initialMe
           )}
         </div>
 
-        {/* Por banco: solo con 2+ bancos; con uno, Gráficas queda como antes. */}
+        {/* Por banco: solo con 2+ bancos. */}
         {listaBancos.length > 1 && !grafLoading && cajaAggregated.length > 0 && (
           <CajaBancosGraficos periodos={cajaAggregated} bancoDe={bancoDe} />
         )}
         </div>
       )}
 
-      {/* Tab: Stock */}
       {tab === 'stock' && (
         <div className="space-y-5">
           <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">

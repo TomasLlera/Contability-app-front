@@ -141,7 +141,6 @@ export default function SubrubroMetadataModal({ subrubro, onSave, onClose, title
       alert('El nombre no puede estar vacío.');
       return;
     }
-    // Validación del vencimiento según el modo elegido
     let dia = null;
     let diaSemana = null;
     let diaMes = null;
@@ -208,7 +207,6 @@ export default function SubrubroMetadataModal({ subrubro, onSave, onClose, title
     }
   };
 
-  // --- Resúmenes para las secciones cerradas ---
   const fiscalCargados = [razonSocial, cuit, cbu, alias].filter(v => v.trim()).length;
   const resumenFiscal = fiscalCargados ? `${fiscalCargados} de 4 cargados` : 'Sin cargar';
 
@@ -254,9 +252,7 @@ export default function SubrubroMetadataModal({ subrubro, onSave, onClose, title
     >
       <form id={FORM_ID} onSubmit={handleSubmit} className="space-y-3">
 
-        {/* --- Básico: siempre visible, sin plegar --- */}
         <div className="space-y-3">
-          {/* Nombre + ícono */}
           <div>
             <label className={labelCls}>
               Nombre <span className="text-red-600 dark:text-red-400" title="Campo obligatorio">*</span>
@@ -391,7 +387,6 @@ export default function SubrubroMetadataModal({ subrubro, onSave, onClose, title
 
         {/* Una sumatoria no tiene facturas: sin datos fiscales ni vencimientos. */}
         {!esSumatoria && <>
-        {/* --- Datos fiscales y bancarios --- */}
         <Seccion
           icon={Landmark}
           titulo="Datos fiscales y bancarios"
@@ -456,7 +451,6 @@ export default function SubrubroMetadataModal({ subrubro, onSave, onClose, title
           </div>
         </Seccion>
 
-        {/* --- Vencimiento y pagos --- */}
         <Seccion
           icon={CalendarClock}
           titulo="Vencimiento y pagos"
@@ -582,7 +576,6 @@ export default function SubrubroMetadataModal({ subrubro, onSave, onClose, title
         </Seccion>
         </>}
 
-        {/* --- Notas --- */}
         <Seccion
           icon={FileText}
           titulo="Notas"
@@ -590,8 +583,8 @@ export default function SubrubroMetadataModal({ subrubro, onSave, onClose, title
           abierta={abiertas.notas}
           onToggle={() => toggleSeccion('notas')}
         >
-          {/* Es el campo con más texto libre del formulario: arranca en 6 líneas y se
-              puede estirar. Antes tenía 3 y obligaba a escribir mirando por una ranura. */}
+          {/* Es el campo con más texto libre del formulario: arranca en 6 líneas y se puede
+              estirar. */}
           <textarea
             rows={6}
             className={`${inputCls} resize-y min-h-32`}

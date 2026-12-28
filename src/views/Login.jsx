@@ -27,7 +27,6 @@ export default function Login({ onLogin }) {
     <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden
                     bg-linear-to-br from-slate-50 via-white to-blue-50
                     dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
-      {/* decorative background */}
       <div className="absolute inset-0 bg-grid pointer-events-none" />
       <div aria-hidden className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full
                                   bg-blue-400/20 dark:bg-blue-500/10 blur-3xl pointer-events-none" />

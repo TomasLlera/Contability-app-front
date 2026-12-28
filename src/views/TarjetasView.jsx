@@ -96,7 +96,6 @@ export default function TarjetasView({ role }) {
     return () => { vivo = false; };
   }, []);
 
-  // Alta
   const [empleadoOtro, setEmpleadoOtro] = useState(false); // true = escribir a mano
   const [saving, setSaving] = useState(false);
   const montoRef = useRef(null);
@@ -113,7 +112,6 @@ export default function TarjetasView({ role }) {
     montoRef.current?.focus();
   };
 
-  // Edición inline
   const [editId, setEditId] = useState(null);
   const [edit, setEdit] = useState({ tipo: 'qr', fecha: '', monto: '', empleado: '' });
 
@@ -246,7 +244,6 @@ export default function TarjetasView({ role }) {
         <ComparativaVentasModal mes={mes} reloadKey={recarga} onClose={() => setShowComparativa(false)} />
       )}
 
-      {/* Navegador de día */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex w-44 items-center h-9 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 overflow-hidden">
           <button onClick={() => setFecha(shiftDia(fecha, -1))} title="Día anterior" aria-label="Día anterior"
@@ -287,7 +284,6 @@ export default function TarjetasView({ role }) {
         </div>
       </div>
 
-      {/* 5 columnas del día */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
         {TIPOS.map((def) => {
           const { key, label, text, bg, border } = def;
@@ -328,7 +324,6 @@ export default function TarjetasView({ role }) {
         })}
       </div>
 
-      {/* Total consolidado del día */}
       <div className="flex items-center justify-between bg-slate-900 dark:bg-slate-800 border border-slate-700 rounded-xl px-5 py-4">
         <div className="text-sm font-medium text-slate-300 flex items-center gap-1.5">
           Total consolidado del día
@@ -337,7 +332,6 @@ export default function TarjetasView({ role }) {
         <span className="text-2xl font-bold text-white">{fmt(totalDia)}</span>
       </div>
 
-      {/* Alta */}
       {!isViewer && (
         <form onSubmit={handleAdd} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
           <div className="flex justify-end -mt-1 -mr-1">
@@ -388,7 +382,6 @@ export default function TarjetasView({ role }) {
         </form>
       )}
 
-      {/* Ingresos por empleado (día) */}
       {porEmpleadoDia.length > 0 && (
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
           <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-900/40">
@@ -423,7 +416,6 @@ export default function TarjetasView({ role }) {
         </div>
       )}
 
-      {/* Detalle del día */}
       <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
         <div className="flex items-center justify-between px-4 py-2.5 bg-slate-50 dark:bg-slate-900/40">
           <span className="font-semibold text-sm text-slate-700 dark:text-slate-200">Ingresos del {fmtFecha(fecha)}</span>

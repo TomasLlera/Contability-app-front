@@ -73,7 +73,6 @@ export default function CamposManager({ rubro, onClose }) {
         Definí las columnas que aparecerán en la tabla de <strong className="text-slate-700 dark:text-slate-200">{rubro.nombre}</strong>. Las columnas base no se pueden modificar.
       </p>
 
-      {/* Columnas base (siempre presentes) */}
       <div>
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">Columnas base (fijas)</p>
         <div className="grid grid-cols-2 gap-2">
@@ -89,7 +88,6 @@ export default function CamposManager({ rubro, onClose }) {
         </div>
       </div>
 
-      {/* Columnas custom */}
       <div>
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
           Columnas adicionales ({campos.length})
@@ -149,7 +147,6 @@ export default function CamposManager({ rubro, onClose }) {
           )}
         </div>
 
-        {/* Formulario para agregar */}
         <div className="border-t border-slate-200 dark:border-slate-700 pt-4 space-y-3">
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">Agregar columna</p>
           <input

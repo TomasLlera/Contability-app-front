@@ -47,7 +47,6 @@ const selectCls = inputCls;
 const toolbarBtn = 'flex-1 sm:flex-none min-h-11 sm:w-auto sm:h-auto sm:p-2 flex flex-col sm:flex-row items-center justify-center gap-0.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 shrink-0';
 const toolbarLbl = 'sm:hidden text-xs leading-none font-medium';
 
-// ── Panel de configuración ──────────────────────────────────────────────────
 function ConfigPanel({ config, rubros, allRubros, onSave, onClose }) {
   const [empleados, setEmpleados] = useState(config.empleados || []);
   const [proveedores, setProveedores] = useState(config.proveedores || []);
@@ -103,9 +102,8 @@ function ConfigPanel({ config, rubros, allRubros, onSave, onClose }) {
   };
 
   return (
-    // Modal en vez de un cuadro a mano: en mobile queda full-screen y el botón de
-    // guardar se fija al pie. Antes vivía al final del contenido, así que había que
-    // recorrer empleados y proveedores enteros para llegar a guardar.
+    // Modal: en mobile queda full-screen y el botón de guardar se fija al pie, sin recorrer
+    // empleados y proveedores enteros para llegar.
     <Modal
       title="Configurar Caja"
       size="md"
@@ -118,7 +116,6 @@ function ConfigPanel({ config, rubros, allRubros, onSave, onClose }) {
       }
     >
       <div>
-        {/* Sincronización de rubros */}
         <div className="mb-5 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl overflow-hidden">
           <button type="button" onClick={() => setSyncOpen(v => !v)}
             className="w-full flex items-center justify-between gap-2 p-4 text-left hover:bg-blue-100/50 dark:hover:bg-blue-900/30 transition-colors">
@@ -164,7 +161,6 @@ function ConfigPanel({ config, rubros, allRubros, onSave, onClose }) {
           )}
         </div>
 
-        {/* Empleados */}
         <div className="mb-5">
           <button type="button" onClick={() => setEmpleadosOpen(v => !v)}
             className="w-full flex items-center justify-between gap-2 mb-2 text-left">
@@ -199,7 +195,6 @@ function ConfigPanel({ config, rubros, allRubros, onSave, onClose }) {
           )}
         </div>
 
-        {/* Proveedores */}
         <div className="mb-5">
           <button type="button" onClick={() => setProveedoresOpen(v => !v)}
             className="w-full flex items-center justify-between gap-2 mb-2 text-left">
@@ -258,9 +253,8 @@ function ConfigPanel({ config, rubros, allRubros, onSave, onClose }) {
   );
 }
 
-// ── Formulario de entrada ───────────────────────────────────────────────────
-// En un <Modal> con los botones fijos al pie: antes se abría en línea en medio
-// de la lista y en mobile Guardar quedaba debajo de la bottom navigation.
+// Formulario de entrada, en un <Modal> con los botones fijos al pie: en línea, en mobile
+// Guardar quedaría debajo de la bottom navigation.
 // Orden: tipo → concepto → monto → método → (opcional) vincular a subrubro.
 function EntryForm({ fecha, onSave, onCancel, initial, tipoForzado, empleadosList, proveedoresList, rubros, allSubrubros, onElegirSumatoria, cargadosHoy = [] }) {
   const uid = useId();
@@ -277,8 +271,7 @@ function EntryForm({ fecha, onSave, onCancel, initial, tipoForzado, empleadosLis
   // muestra con 2 o más bancos activos; con uno, el backend asigna el único.
   const { activos: bancosActivos, multi: multiBanco, bancoDe, bancoPara } = useBancos();
   const [bancoElegido, setBancoElegido] = useState(initial?.banco_id ?? null);
-  // Errores visibles tras intentar guardar (antes el botón quedaba deshabilitado
-  // sin decir qué faltaba).
+  // Errores visibles tras intentar guardar.
   const [errores, setErrores] = useState({});
   const conceptoRef = useRef(null);
   const montoRef = useRef(null);
@@ -290,7 +283,6 @@ function EntryForm({ fecha, onSave, onCancel, initial, tipoForzado, empleadosLis
   const idemKeyRef = useRef(null);
   if (idemKeyRef.current === null) idemKeyRef.current = newIdemKey();
 
-  // Vinculación a subrubro (solo para gastos nuevos)
   const [vincularOpen, setVincularOpen] = useState(false);
   const [rubroSel, setRubroSel]       = useState('');
   const [subrubroSel, setSubrubroSel] = useState('');
@@ -358,8 +350,6 @@ function EntryForm({ fecha, onSave, onCancel, initial, tipoForzado, empleadosLis
     : null;
 
   // Un solo campo para el concepto: escribir libre o elegir de la lista (datalist).
-  // Antes eran dos controles para el mismo dato: un select "Elegir de la lista"
-  // y un input "Proveedor o concepto".
   const handleConcepto = (val) => {
     setConcepto(val);
     if (errores.concepto) setErrores(e => ({ ...e, concepto: null }));
@@ -626,7 +616,7 @@ function DocumentoBadge({ documento }) {
   return null;
 }
 
-// ── Agrupación de la lista de pagos ─────────────────────────────────────────
+// Agrupación de la lista de pagos
 // Orden fijo de secciones: primero transferencias, después efectivo y al final los
 // que todavía no tienen método (auto-sync sin confirmar) para que queden a la vista
 // como pendientes de definir.
@@ -814,9 +804,8 @@ function MovRow({ m, onEdit, onDelete, onConfirmar, colorMonto, confirming = fal
             hay hover para resolver un truncado— y una sola en `sm:`, donde el
             `title` alcanza. */}
         <div className="flex items-center gap-1.5 min-w-0">
-          {/* El nombre va en neutro fuerte siempre. Antes lo pendiente se atenuaba,
-              que con el semáforo restaurado quedaba al revés: lo que falta confirmar
-              es justamente lo que hay que mirar. El estado lo dicen color y badge. */}
+          {/* El nombre va en neutro fuerte siempre: lo que falta confirmar es justamente lo que
+              hay que mirar. El estado lo dicen color y badge. */}
           <p className="text-sm font-medium line-clamp-2 sm:truncate min-w-0 text-slate-800 dark:text-slate-100"
              title={conceptoLimpio(m)}>
             {conceptoLimpio(m)}
@@ -869,11 +858,10 @@ function MovRow({ m, onEdit, onDelete, onConfirmar, colorMonto, confirming = fal
         <p className={`text-base font-bold whitespace-nowrap tabular-nums ${montoColor}`}>
           {fmt(m.monto)}
         </p>
-        {/* Confirmar es LA acción diaria de la caja: se queda visible y a 44px en
-            mobile. Descuento/editar/eliminar pasan al menú ⋮ — en escritorio
-            RowActions los sigue dibujando en línea, igual que antes.
-            gap-2 = los 8px mínimos de separación entre dos targets táctiles
-            adyacentes (MOBILE.md): con gap-1 los bordes de 44px se solapaban. */}
+        {/* Confirmar es LA acción diaria de la caja: se queda visible y a 44px en mobile.
+            Descuento/editar/eliminar van en el menú ⋮ (en escritorio RowActions los dibuja en
+            línea). gap-2 = los 8px mínimos entre dos targets táctiles adyacentes (MOBILE.md):
+            con gap-1 los bordes de 44px se solapan. */}
         <div className="flex items-center gap-2 sm:gap-3">
           {/* Sumatoria: mismo chip de solo lectura que un pago confirmado (no hay
               nada que confirmar ni revertir). */}
@@ -885,9 +873,8 @@ function MovRow({ m, onEdit, onDelete, onConfirmar, colorMonto, confirming = fal
             </span>
           )}
           {confirmable && onConfirmar && (esConfirmado ? (
-            // Confirmado: badge de solo lectura. Antes era el mismo botón ✓ al 40% de
-            // opacidad y un toque lo revertía sin preguntar (borraba el pago del
-            // subrubro). Revertir vive ahora en el menú, con confirmación.
+            // Confirmado: badge de solo lectura. Revertir borra el pago del subrubro, por eso
+            // vive en el menú y con confirmación.
             <span title={esCobro ? 'Cobrado' : 'Pagado'}
               className="inline-flex items-center gap-1 min-h-8 px-2 rounded-lg text-xs font-semibold bg-green-100 dark:bg-green-900/40 text-green-800 dark:text-green-300 shrink-0">
               {confirming ? <Loader2 size={13} className="animate-spin" /> : <Check size={13} />}
@@ -1169,11 +1156,9 @@ const cacheDia = new Map();
 
 export default function CajaView({ rubros = [], onNavigate }) {
   const [fecha, setFecha]           = useState(todayStr());
-  // Ocultar los montos de "Saldo del día" y "Saldo en cuenta" (privacidad). Persiste.
-  // Arranca visible siempre. Antes el estado se persistía, así que un "ocultar"
-  // puntual —mostrarle la pantalla a alguien— dejaba los saldos tapados para
-  // siempre y costaba un tap extra en cada entrada a la Caja. Ocultar es la
-  // excepción, no el default: vive lo que dura la vista.
+  // Ocultar los montos de "Saldo del día" y "Saldo en cuenta" (privacidad). No se persiste:
+  // ocultar es la excepción y vive lo que dura la vista. Guardarlo dejaría los saldos tapados
+  // en cada entrada a la Caja.
   const [ocultarSaldos, setOcultarSaldos] = useState(false);
   const resumenRef = useRef(null);
   const [movs, setMovs]             = useState([]);
@@ -1216,13 +1201,11 @@ export default function CajaView({ rubros = [], onNavigate }) {
   // tick, donde el estado todavía no se actualizó.
   const confirmingRef = useRef(new Set());
 
-  // Saldo efectivo
   const [saldoInput, setSaldoInput]         = useState('');
   const [editandoSaldo, setEditandoSaldo]   = useState(false);
   const [saldoAutoCalculado, setSaldoAutoCalculado] = useState(null);
   const saldoEditRef = useRef(null);
 
-  // Saldo cuenta (transferencia)
   const [saldoCuentaInput, setSaldoCuentaInput]       = useState('');
   const [editandoSaldoCuenta, setEditandoSaldoCuenta] = useState(false);
   const [saldoCuentaAyer, setSaldoCuentaAyer]         = useState(null);
@@ -1301,10 +1284,9 @@ export default function CajaView({ rubros = [], onNavigate }) {
     const f = fecha;
     if (mostradoRef.current !== f && cacheDia.has(f)) aplicarDia(f, cacheDia.get(f));
 
-    // Una sola request con todo lo del día (antes eran cuatro en serie): ítems,
-    // saldo en cuenta de ayer (para el ingreso por transferencia del día), saldo
-    // de efectivo de apertura encadenado desde el último saldo_inicial manual y,
-    // si es hoy, los próximos vencimientos.
+    // Una sola request con todo lo del día: ítems, saldo en cuenta de ayer (para el ingreso
+    // por transferencia del día), saldo de efectivo de apertura encadenado desde el último
+    // saldo_inicial manual y, si es hoy, los próximos vencimientos.
     const traerDia = () => cajaApi.getDia(f)
       .then(dia => { cacheDia.set(f, dia); aplicarDia(f, dia); })
       .catch(() => { /* se conserva lo último cargado */ });
@@ -1380,9 +1362,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
 
   useEffect(() => {
     const handler = (e) => {
-      // Solo con el foco en la barra de fecha (flechas / fecha). Antes funcionaba con
-      // el foco en cualquier parte de la página y cambiaba de día sin que se notara:
-      // así terminaban pagos confirmados mirando otra fecha.
+      // Solo con el foco en la barra de fecha: con el foco en cualquier parte de la página se
+      // cambiaba de día sin notarlo y se confirmaban pagos mirando otra fecha.
       if (!e.target.closest?.('[data-date-nav]')) return;
       if (e.key === 'ArrowLeft') setFecha(f => addDays(f, -1));
       if (e.key === 'ArrowRight') setFecha(f => addDays(f, 1));
@@ -1606,7 +1587,6 @@ export default function CajaView({ rubros = [], onNavigate }) {
     }
   };
 
-  // ── Cálculos ────────────────────────────────────────────────────────────────
   const saldoMov      = movs.find(m => m.tipo === 'saldo_inicial');
   const saldoInicial  = saldoMov?.monto ?? saldoAutoCalculado ?? 0;
   // Multi-banco: un 'saldo_cuenta' por banco; el saldo en cuenta es la suma.
@@ -1638,7 +1618,7 @@ export default function CajaView({ rubros = [], onNavigate }) {
   // cobros de deuda YA confirmados (confirmado === false = todavía no entró la plata).
   const ingresosDia   = movs.filter(m => m.tipo === 'ingreso_extra' && m.confirmado !== false);
 
-  // --- Selección múltiple de gastos ---
+  // Selección múltiple de gastos
   // Seleccionables: gastos de proveedores y cobros de deuda (ambos confirmables).
   const selectedGastos = [...gastos, ...deudasCobro].filter(m => selectedIds.has(m.id));
   // Subrubros distintos involucrados en la selección (para el panel de resumen).
@@ -1669,8 +1649,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
       toast.error(sinMetodo ? 'Definí el método de pago en los ítems seleccionados' : 'No hay pendientes para confirmar');
       return;
     }
-    // Confirmar varios de una vez registra varios pagos: se pide confirmación con
-    // el detalle de lo que se va a registrar (antes era un solo toque).
+    // Confirmar varios de una vez registra varios pagos: se pide confirmación con el detalle
+    // de lo que se va a registrar.
     if (aConfirmar.length > 1) {
       const efvo  = aConfirmar.filter(m => m.metodo === 'efectivo');
       const trans = aConfirmar.filter(m => m.metodo === 'transferencia');
@@ -1714,14 +1694,11 @@ export default function CajaView({ rubros = [], onNavigate }) {
     + empleados.filter(m => m.metodo === 'efectivo').reduce((s,m) => s+m.monto,0)
     + ingresosDia.filter(m => m.metodo === 'efectivo').reduce((s,m) => s+m.monto,0);
 
-  // ── Transferencia, por banco ──
-  // Cada banco (y "sin banco": datos anteriores a la migración o pendientes que se
-  // asignan al confirmar) tiene el mismo cálculo que antes tenía la cuenta única:
-  //   disponible = su saldo en cuenta cargado hoy, o (sin saldo) sus ingresos por
-  //   transferencia; gastos / sin confirmar = sus transferencias; neto = movimientos
-  //   entre bancos (no son gasto ni ingreso: entre todos suman cero).
-  // Los totales del panel son la suma de los bancos: con un solo banco (o sin bancos)
-  // dan exactamente lo mismo que antes.
+  // Transferencia, por banco. Cada banco (y "sin banco": datos anteriores a la migración o
+  // pendientes que se asignan al confirmar) tiene el mismo cálculo: disponible = su saldo en
+  // cuenta cargado hoy o, sin saldo, sus ingresos por transferencia; gastos / sin confirmar =
+  // sus transferencias; neto = movimientos entre bancos (no son gasto ni ingreso: entre todos
+  // suman cero). Los totales del panel son la suma de los bancos.
   const sumaDe = (lista) => lista.reduce((s, m) => s + (m.monto || 0), 0);
   const netoBancos = bancosDia.movimientos.reduce((acc, mb) => {
     acc[mb.banco_origen_id] = (acc[mb.banco_origen_id] || 0) - mb.monto;
@@ -1810,9 +1787,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
   };
 
   return (
-    // Hasta xl: una columna, con el atajo "Queda" arriba. Desde xl: lista a la
-    // izquierda y el cierre del día fijo a la derecha. Antes era una columna de
-    // 672px siempre y el resumen quedaba al final, detrás de 70+ ítems.
+    // Hasta xl: una columna, con el atajo "Queda" arriba. Desde xl: lista a la izquierda y el
+    // cierre del día fijo a la derecha, para que no quede detrás de 70+ ítems.
     <div className="max-w-2xl xl:max-w-5xl mx-auto xl:grid xl:grid-cols-[minmax(0,1fr)_20rem] xl:gap-6 xl:items-start">
     <div className="space-y-5 min-w-0">
       {/* Navegación de fecha. En mobile la fecha va sola en su fila y las acciones
@@ -1887,7 +1863,6 @@ export default function CajaView({ rubros = [], onNavigate }) {
         </div>
       )}
 
-      {/* Saldos del día */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
           <div className="flex items-center justify-between">
@@ -2064,7 +2039,6 @@ export default function CajaView({ rubros = [], onNavigate }) {
         <ChevronDown size={16} className="text-slate-500 dark:text-slate-400 shrink-0" />
       </button>
 
-      {/* Ingresos extra */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <div className="flex items-center gap-2">
@@ -2097,7 +2071,6 @@ export default function CajaView({ rubros = [], onNavigate }) {
         ))}
       </div>
 
-      {/* Empleados */}
       <div>
         <div className="flex items-center justify-between mb-2">
           <button type="button" onClick={() => setEmpleadosOpen(v => !v)}
@@ -2130,12 +2103,9 @@ export default function CajaView({ rubros = [], onNavigate }) {
         )}
       </div>
 
-      {/* Gastos / Proveedores */}
       <div>
-        {/* Título en su propia fila a ancho completo; monto y acciones abajo.
-            En una sola fila el que cedía ancho era el título ("Gas...") mientras
-            "Seleccionar todos" se quedaba entero — al revés de la prioridad. En
-            `sm:` entra todo en una línea y vuelve al layout de antes. */}
+        {/* Título en su propia fila a ancho completo; monto y acciones abajo: en una sola fila
+            el que cede ancho es el título ("Gas..."). En `sm:` entra todo en una línea. */}
         <div className="mb-2 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-y-1">
           <button type="button" onClick={() => setGastosOpen(v => !v)}
             className="w-full sm:w-auto flex items-center gap-2 min-h-11 sm:min-h-0 text-left sm:flex-1 sm:min-w-0 hover:opacity-80 transition-opacity">

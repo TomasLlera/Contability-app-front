@@ -627,8 +627,7 @@ function UsuariosSection() {
     } catch (err) { toast.error(getErrorMsg(err)); }
   };
 
-  // Cambiar el rol cambia qué puede hacer esa persona: se confirma antes (antes
-  // bastaba tocar el select para pasar a alguien de Solo lectura a Super Admin).
+  // Cambiar el rol cambia qué puede hacer esa persona: se confirma primero.
   const handleChangeRole = async (u, role) => {
     if (role === u.role) return;
     const de = (ROLE_META[u.role] || ROLE_META.viewer).label;
@@ -820,9 +819,8 @@ function BackupSection() {
 
   const handleImport = async () => {
     if (!file) { toast.error('Elegí un archivo de backup'); return; }
-    // Los dos modos pisan datos: "combinar" sobrescribe los registros con el mismo
-    // ID y "reemplazar" borra y carga. Antes "combinar" (el default) no pedía nada
-    // y "reemplazar" usaba el confirm nativo del navegador.
+    // Los dos modos pisan datos y por eso los dos confirman: "combinar" sobrescribe los
+    // registros con el mismo ID y "reemplazar" borra y carga.
     const ok = await confirmar(mode === 'replace'
       ? {
           message: `¿Reemplazar los datos actuales con "${file.name}"?`,
@@ -865,7 +863,6 @@ function BackupSection() {
         <p className="text-xs text-slate-500 dark:text-slate-400">Exportá todos los datos (sectorizados por módulo) o restaurá desde un backup anterior.</p>
       </div>
 
-      {/* Exportar */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
         <div className="flex items-center gap-2 mb-3">
           <Download size={15} className="text-emerald-600 dark:text-emerald-400" />
@@ -877,7 +874,6 @@ function BackupSection() {
         </button>
       </div>
 
-      {/* Importar */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
         <div className="flex items-center gap-2 mb-3">
           <Upload size={15} className="text-blue-600 dark:text-blue-400" />
@@ -918,7 +914,6 @@ function BackupSection() {
         )}
       </div>
 
-      {/* Historial */}
       <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4">
         <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-2">Últimos backups exportados</h3>
         {historial.length === 0 ? (
@@ -1104,7 +1099,6 @@ export default function SettingsView() {
         </nav>
         </TableScroll>
 
-        {/* Contenido */}
         <div className="flex-1 min-w-0 p-4 sm:p-6">
           {activa?.key === 'alertas' ? <AlertasSection />
             : activa?.key === 'recordatorios' ? <RecordatoriosManager />

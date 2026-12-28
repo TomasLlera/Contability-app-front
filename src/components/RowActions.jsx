@@ -6,7 +6,7 @@ import { useIsMobile, useIsTouch } from '../hooks/useMediaQuery';
 /**
  * Acciones de una fila / card.
  *
- * Desktop: los íconos en línea, igual que antes (la vista de escritorio no cambia).
+ * Desktop: los íconos en línea.
  * Mobile:  un solo botón ⋮ de 44×44 que abre una hoja con las acciones etiquetadas.
  *
  * Motivo: en mobile no entran 3-4 íconos de 44px sin comerse el ancho del

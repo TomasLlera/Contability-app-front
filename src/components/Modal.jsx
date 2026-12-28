@@ -6,13 +6,13 @@ import { useIsMobile, useViewportHeight } from '../hooks/useMediaQuery';
 /**
  * Modal responsive.
  *
- * Desktop (≥640px): cuadro centrado, como siempre.
+ * Desktop (≥640px): cuadro centrado.
  * Mobile  (<640px): full-screen entrando desde abajo. Un cuadrito con márgenes
  *   desperdicia el ancho que ya escasea, y deja los botones de acción al final
  *   de un formulario largo.
  *
  * `footer` fija los botones al pie, siempre visibles sin scrollear. Si no se
- * pasa, el contenido se comporta como antes.
+ * pasa, los botones scrollean con el contenido.
  *
  * El alto en mobile sale de `visualViewport` y no de `100vh`/`100dvh`: al abrirse
  * el teclado virtual, `vh` no se entera y el input enfocado queda tapado.
