@@ -1,4 +1,4 @@
-# Guía mobile — Kontia / CA-Gestión
+# Guía mobile de Kontia
 
 Referencia de los breakpoints y las reglas de layout responsive de la app.
 Si vas a tocar una vista, leé esto antes.

@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Home, Wallet, Building2, Receipt, ClipboardList, X } from 'lucide-react';
 
 /**
- * Navegación inferior para el shell mobile (<768px, ver MOBILE.md).
+ * Navegación inferior para el shell mobile (<768px, ver docs/MOBILE.md).
  *
  * Se monta con un portal a `document.body`, no en el árbol de la vista activa.
  * `position: fixed` se resuelve contra el viewport SALVO que algún ancestro

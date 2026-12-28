@@ -197,7 +197,7 @@ export default function MovRow({
           <p className={`text-base font-bold whitespace-nowrap tabular-nums ${montoColor}`}>{fmt(m.monto)}</p>
           {/* Confirmar es LA acción diaria de la caja: se queda visible y a 44px en mobile.
             Descuento/editar/eliminar van en el menú ⋮ (en escritorio RowActions los dibuja en
-            línea). gap-2 = los 8px mínimos entre dos targets táctiles adyacentes (MOBILE.md):
+            línea). gap-2 = los 8px mínimos entre dos targets táctiles adyacentes (docs/MOBILE.md):
             con gap-1 los bordes de 44px se solapan. */}
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Sumatoria: mismo chip de solo lectura que un pago confirmado (no hay
