@@ -24,20 +24,20 @@ export const sumarDias = (fecha, n) => {
 
 // Presentación: formato argentino en toda la app. Todas reciben 'YYYY-MM-DD' (o un
 // ISO con hora, del que se toma la fecha) y devuelven '' si no hay fecha.
-const partes = (f) => {
+const partes = f => {
   if (!f) return null;
   const [y, m, d] = String(f).slice(0, 10).split('-');
   return y && m && d ? { y, m, d } : null;
 };
 
 // '30/09/2026'
-export const fmtFecha = (f) => {
+export const fmtFecha = f => {
   const p = partes(f);
   return p ? `${p.d}/${p.m}/${p.y}` : '';
 };
 
 // '30/09' si es del año en curso, '30/09/25' si no.
-export const fmtFechaCorta = (f) => {
+export const fmtFechaCorta = f => {
   const p = partes(f);
   if (!p) return '';
   return p.y === hoyAR().slice(0, 4) ? `${p.d}/${p.m}` : `${p.d}/${p.m}/${p.y.slice(2)}`;
@@ -46,7 +46,7 @@ export const fmtFechaCorta = (f) => {
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
 // 'Septiembre 2026' a partir de 'YYYY-MM' o 'YYYY-MM-DD'.
-export const fmtMesAnio = (f) => {
+export const fmtMesAnio = f => {
   if (!f) return '';
   const [y, m] = String(f).split('-');
   const nombre = MESES[Number(m) - 1] || '';

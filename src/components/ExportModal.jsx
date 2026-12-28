@@ -5,7 +5,7 @@ import { movimientosApi, getErrorMsg } from '../api';
 import DialogShell from './DialogShell';
 
 const hoy = () => hoyAR();
-const addMonths = (n) => {
+const addMonths = n => {
   const d = new Date();
   d.setMonth(d.getMonth() + n);
   return d.toISOString().split('T')[0];
@@ -13,11 +13,11 @@ const addMonths = (n) => {
 const startOfYear = () => `${new Date().getFullYear()}-01-01`;
 
 const PRESETS = [
-  { label: 'Último mes',    desde: () => addMonths(-1), hasta: hoy },
+  { label: 'Último mes', desde: () => addMonths(-1), hasta: hoy },
   { label: 'Últimos 3 meses', desde: () => addMonths(-3), hasta: hoy },
-  { label: 'Último año',    desde: () => addMonths(-12), hasta: hoy },
-  { label: 'Este año',      desde: startOfYear, hasta: hoy },
-  { label: 'Todo',          desde: () => '', hasta: () => '' },
+  { label: 'Último año', desde: () => addMonths(-12), hasta: hoy },
+  { label: 'Este año', desde: startOfYear, hasta: hoy },
+  { label: 'Todo', desde: () => '', hasta: () => '' },
   { label: 'Personalizado', desde: null, hasta: null },
 ];
 
@@ -28,7 +28,7 @@ export default function ExportModal({ subrubro, onClose }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const handlePreset = (idx) => {
+  const handlePreset = idx => {
     setPreset(idx);
     const p = PRESETS[idx];
     if (p.desde !== null) {
@@ -60,10 +60,18 @@ export default function ExportModal({ subrubro, onClose }) {
       <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-sm p-6" onClick={e => e.stopPropagation()}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="font-semibold text-slate-800 dark:text-slate-100">Exportar Excel</h2>
-          <button onClick={onClose} aria-label="Cerrar" className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"><X size={18} /></button>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
+            <X size={18} />
+          </button>
         </div>
 
-        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">Período a exportar para <strong className="text-slate-700 dark:text-slate-200">{subrubro.nombre}</strong></p>
+        <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
+          Período a exportar para <strong className="text-slate-700 dark:text-slate-200">{subrubro.nombre}</strong>
+        </p>
 
         <div className="grid grid-cols-2 gap-2 mb-4">
           {PRESETS.map((p, i) => (
@@ -75,7 +83,9 @@ export default function ExportModal({ subrubro, onClose }) {
                   ? 'bg-blue-600 text-white border-blue-600'
                   : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-600 hover:border-blue-300 dark:hover:border-blue-500'
               }`}
-            >{p.label}</button>
+            >
+              {p.label}
+            </button>
           ))}
         </div>
 
@@ -86,7 +96,10 @@ export default function ExportModal({ subrubro, onClose }) {
               <input
                 type="date"
                 value={desde}
-                onChange={e => { setDesde(e.target.value); setPreset(5); }}
+                onChange={e => {
+                  setDesde(e.target.value);
+                  setPreset(5);
+                }}
                 className="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -95,7 +108,10 @@ export default function ExportModal({ subrubro, onClose }) {
               <input
                 type="date"
                 value={hasta}
-                onChange={e => { setHasta(e.target.value); setPreset(5); }}
+                onChange={e => {
+                  setHasta(e.target.value);
+                  setPreset(5);
+                }}
                 className="w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -106,9 +122,7 @@ export default function ExportModal({ subrubro, onClose }) {
           <p className="text-xs text-slate-500 dark:text-slate-400 mb-5 text-center">Se exportarán todos los movimientos sin filtro de fecha.</p>
         )}
 
-        {error && (
-          <p className="text-xs text-red-600 dark:text-red-400 mb-3 text-center">{error}</p>
-        )}
+        {error && <p className="text-xs text-red-600 dark:text-red-400 mb-3 text-center">{error}</p>}
 
         <button
           onClick={handleExport}

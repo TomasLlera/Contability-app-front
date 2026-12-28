@@ -5,8 +5,25 @@ import * as XLSX from 'xlsx';
 
 // Tokens que delatan la fila de encabezado real de un Excel genérico de movimientos.
 const DEFAULT_HEADER_TOKENS = [
-  'fecha', 'importe', 'monto', 'debe', 'haber', 'pago', 'abono', 'cobrado', 'pagado',
-  'factura', 'comprobante', 'saldo', 'total', 'vencimiento', 'venc', 'vto', 'concepto', 'descripcion', 'detalle',
+  'fecha',
+  'importe',
+  'monto',
+  'debe',
+  'haber',
+  'pago',
+  'abono',
+  'cobrado',
+  'pagado',
+  'factura',
+  'comprobante',
+  'saldo',
+  'total',
+  'vencimiento',
+  'venc',
+  'vto',
+  'concepto',
+  'descripcion',
+  'detalle',
 ];
 
 // Rellena celdas combinadas con el valor de la celda de origen.
@@ -28,7 +45,7 @@ function expandMergedCells(sheet) {
 
 function scoreHeaderRow(row, tokens) {
   let score = 0;
-  for (const v of (row || [])) {
+  for (const v of row || []) {
     if (v == null) continue;
     const s = String(v).toLowerCase().trim();
     if (!s) continue;
@@ -40,11 +57,15 @@ function scoreHeaderRow(row, tokens) {
 // Detecta la fila de encabezado escaneando desde `desde`. Cada hoja se alinea
 // sola aunque tenga filas de título por encima.
 function detectHeaderRow(matrix, desde = 0, maxScan = 15, tokens = DEFAULT_HEADER_TOKENS) {
-  let bestIdx = desde, bestScore = -1;
+  let bestIdx = desde,
+    bestScore = -1;
   const end = Math.min(matrix.length, desde + maxScan);
   for (let i = desde; i < end; i++) {
     const score = scoreHeaderRow(matrix[i], tokens);
-    if (score > bestScore) { bestScore = score; bestIdx = i; }
+    if (score > bestScore) {
+      bestScore = score;
+      bestIdx = i;
+    }
   }
   return bestScore >= 2 ? bestIdx : desde;
 }

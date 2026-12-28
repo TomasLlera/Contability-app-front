@@ -18,11 +18,10 @@ import { fmtFechaCorta as fmtFechaCortaAR } from '../utils/fecha';
 const fmt = fmtMoneda;
 
 // dd/mm (formato único de la app, utils/fecha). '—' si no hay fecha.
-const fmtFechaCorta = (iso) => fmtFechaCortaAR(iso) || '—';
+const fmtFechaCorta = iso => fmtFechaCortaAR(iso) || '—';
 
 const METODO_LABEL = { efectivo: 'Efectivo', transferencia: 'Transferencia', ambas: 'Ambas' };
-const fmtMetodo = (m) => METODO_LABEL[m] || '—';
-
+const fmtMetodo = m => METODO_LABEL[m] || '—';
 
 export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
   const isAdmin = role !== 'viewer';
@@ -43,10 +42,13 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
   const [creatingSub, setCreatingSub] = useState(false);
 
   const cargarStats = () => {
-    dashboardApi.getComparacion(rubro.id)
+    dashboardApi
+      .getComparacion(rubro.id)
       .then(d => {
         const map = {};
-        (d.comparacion || []).forEach(s => { map[s.id] = s; });
+        (d.comparacion || []).forEach(s => {
+          map[s.id] = s;
+        });
         setStats(map);
       })
       .catch(() => {});
@@ -73,17 +75,17 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
 
   useEffect(() => {
     if (!editingId) return;
-    const handler = (e) => {
+    const handler = e => {
       if (editingSubRef.current && !editingSubRef.current.contains(e.target)) {
-        setEditingId(null); setShowIconPicker(false);
+        setEditingId(null);
+        setShowIconPicker(false);
       }
     };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [editingId]);
 
-
-  const handleCreateMetadata = async (payload) => {
+  const handleCreateMetadata = async payload => {
     try {
       const sub = await subrubrosApi.create(rubro.id, payload);
       setSubrubros(prev => [...prev, sub].sort((a, b) => a.nombre.localeCompare(b.nombre)));
@@ -94,7 +96,7 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
     }
   };
 
-  const handleDelete = (id) => {
+  const handleDelete = id => {
     setConfirmModal({
       message: '¿Borrar este elemento y todos sus movimientos? Esta acción no se puede deshacer.',
       onConfirm: async () => {
@@ -106,12 +108,11 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
     });
   };
 
-  const handleSaveEdit = async (sub) => {
+  const handleSaveEdit = async sub => {
     try {
       await subrubrosApi.update(sub.id, editNombre, editIcon);
       setSubrubros(prev =>
-        prev.map(s => s.id === sub.id ? { ...s, nombre: editNombre, icon: editIcon } : s)
-          .sort((a, b) => a.nombre.localeCompare(b.nombre))
+        prev.map(s => (s.id === sub.id ? { ...s, nombre: editNombre, icon: editIcon } : s)).sort((a, b) => a.nombre.localeCompare(b.nombre))
       );
       setEditingId(null);
       setShowIconPicker(false);
@@ -121,13 +122,11 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
     }
   };
 
-  const handleSaveMetadata = async (payload) => {
+  const handleSaveMetadata = async payload => {
     if (!editingMetadataSub) return;
     try {
       await subrubrosApi.update(editingMetadataSub.id, payload);
-      setSubrubros(prev =>
-        prev.map(s => s.id === editingMetadataSub.id ? { ...s, ...payload } : s)
-      );
+      setSubrubros(prev => prev.map(s => (s.id === editingMetadataSub.id ? { ...s, ...payload } : s)));
       setEditingMetadataSub(null);
       toast.success('Datos guardados');
     } catch (err) {
@@ -143,7 +142,10 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
         <SumatoriaView
           rubro={rubro}
           subrubro={sub}
-          onBack={() => { setSelectedSubrubro(null); cargar(); }}
+          onBack={() => {
+            setSelectedSubrubro(null);
+            cargar();
+          }}
           role={role}
         />
       );
@@ -152,7 +154,10 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
       <SubrubroView
         rubro={rubro}
         subrubro={sub}
-        onBack={() => { setSelectedSubrubro(null); cargar(); }}
+        onBack={() => {
+          setSelectedSubrubro(null);
+          cargar();
+        }}
         role={role}
       />
     );
@@ -207,15 +212,17 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
         </button>
         {isAdmin && (
           <button
-            onClick={() => setConfirmModal({
-              message: `¿Vaciar TODOS los movimientos de todos los proveedores en "${rubro.nombre}"? Esta acción no se puede deshacer.`,
-              onConfirm: async () => {
-                await rubrosApi.clearAllMovimientos(rubro.id);
-                setConfirmModal(null);
-                cargar();
-                toast.success('Movimientos eliminados');
-              },
-            })}
+            onClick={() =>
+              setConfirmModal({
+                message: `¿Vaciar TODOS los movimientos de todos los proveedores en "${rubro.nombre}"? Esta acción no se puede deshacer.`,
+                onConfirm: async () => {
+                  await rubrosApi.clearAllMovimientos(rubro.id);
+                  setConfirmModal(null);
+                  cargar();
+                  toast.success('Movimientos eliminados');
+                },
+              })
+            }
             title="Vaciar todo"
             aria-label="Vaciar todos los movimientos del rubro"
             className="bg-red-50 dark:bg-red-900/30 border border-red-200 dark:border-red-800 text-red-600 dark:text-red-400 px-2.5 py-1.5 min-w-11 pointer-coarse:min-h-11 justify-center rounded-lg text-sm hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center gap-1.5"
@@ -238,8 +245,11 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                     type="button"
                     onClick={() => setShowIconPicker(o => !o)}
                     className="text-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg px-2 py-1 shrink-0"
-                    title="Cambiar ícono" aria-label="Cambiar ícono"
-                  ><EntityIcon value={editIcon} size={18} /></button>
+                    title="Cambiar ícono"
+                    aria-label="Cambiar ícono"
+                  >
+                    <EntityIcon value={editIcon} size={18} />
+                  </button>
                   <input
                     className="flex-1 border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
                     placeholder="Nombre"
@@ -255,30 +265,44 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                       <button
                         key={ic}
                         type="button"
-                    aria-label={ic}
-                        onClick={() => { setEditIcon(ic); setShowIconPicker(false); }}
+                        aria-label={ic}
+                        onClick={() => {
+                          setEditIcon(ic);
+                          setShowIconPicker(false);
+                        }}
                         className={`flex items-center justify-center p-1 rounded hover:bg-slate-100 dark:hover:bg-slate-600 transition-colors text-slate-600 dark:text-slate-300 ${editIcon === ic ? 'bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-300' : ''}`}
-                      ><EntityIcon value={ic} size={18} /></button>
+                      >
+                        <EntityIcon value={ic} size={18} />
+                      </button>
                     ))}
                   </div>
                 )}
                 <div className="flex gap-2">
-                  <button onClick={() => handleSaveEdit(sub)} className="flex-1 bg-green-600 text-white rounded-lg py-1.5 text-sm hover:bg-green-700">Guardar</button>
-                  <button onClick={() => { setEditingId(null); setShowIconPicker(false); }} className="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg py-1.5 text-sm hover:bg-slate-200 dark:hover:bg-slate-600">Cancelar</button>
+                  <button onClick={() => handleSaveEdit(sub)} className="flex-1 bg-green-600 text-white rounded-lg py-1.5 text-sm hover:bg-green-700">
+                    Guardar
+                  </button>
+                  <button
+                    onClick={() => {
+                      setEditingId(null);
+                      setShowIconPicker(false);
+                    }}
+                    className="flex-1 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-lg py-1.5 text-sm hover:bg-slate-200 dark:hover:bg-slate-600"
+                  >
+                    Cancelar
+                  </button>
                 </div>
               </div>
             ) : (
               <>
-                <button
-                  onClick={() => setSelectedSubrubro(sub)}
-                  className="w-full text-left p-4"
-                >
+                <button onClick={() => setSelectedSubrubro(sub)} className="w-full text-left p-4">
                   <div className="relative flex items-center justify-center mb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      {sub.icon && <span className="shrink-0 text-slate-700 dark:text-slate-200"><EntityIcon value={sub.icon} size={20} /></span>}
-                      <p className="font-semibold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 transition-colors truncate">
-                        {sub.nombre}
-                      </p>
+                      {sub.icon && (
+                        <span className="shrink-0 text-slate-700 dark:text-slate-200">
+                          <EntityIcon value={sub.icon} size={20} />
+                        </span>
+                      )}
+                      <p className="font-semibold text-slate-800 dark:text-slate-100 group-hover:text-blue-600 transition-colors truncate">{sub.nombre}</p>
                       {sub.tipo_subrubro === 'sumatoria' && (
                         <span className="shrink-0 text-xs font-semibold uppercase tracking-wide px-1.5 py-0.5 rounded-full bg-violet-100 dark:bg-violet-900/40 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-800">
                           Sumatoria
@@ -303,7 +327,9 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                       </div>
                       <div className="min-w-0">
                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5 truncate">Cargas del mes</p>
-                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap tabular-nums">{stats[sub.id].cantidad_mes ?? 0}</p>
+                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap tabular-nums">
+                          {stats[sub.id].cantidad_mes ?? 0}
+                        </p>
                       </div>
                     </div>
                   )}
@@ -311,7 +337,9 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                     <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-700 grid grid-cols-2 gap-x-2 gap-y-2 text-center">
                       <div className="min-w-0">
                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5 truncate">Próx. vencimiento</p>
-                        <p className={`text-sm font-semibold whitespace-nowrap tabular-nums ${stats[sub.id].vencido ? 'text-red-600 dark:text-red-400' : 'text-slate-700 dark:text-slate-200'}`}>
+                        <p
+                          className={`text-sm font-semibold whitespace-nowrap tabular-nums ${stats[sub.id].vencido ? 'text-red-600 dark:text-red-400' : 'text-slate-700 dark:text-slate-200'}`}
+                        >
                           {fmtFechaCorta(stats[sub.id].proximo_vencimiento)}
                         </p>
                       </div>
@@ -325,11 +353,15 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                         <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5 truncate">
                           {sub.tipo_subrubro === 'deuda' ? 'A cobrar' : 'Saldo pendiente'}
                         </p>
-                        <p className={`text-sm font-bold whitespace-nowrap tabular-nums ${
-                          stats[sub.id].saldo > 0
-                            ? (sub.tipo_subrubro === 'deuda' ? 'text-orange-700 dark:text-orange-400' : 'text-red-600 dark:text-red-400')
-                            : 'text-emerald-700 dark:text-emerald-400'
-                        }`}>
+                        <p
+                          className={`text-sm font-bold whitespace-nowrap tabular-nums ${
+                            stats[sub.id].saldo > 0
+                              ? sub.tipo_subrubro === 'deuda'
+                                ? 'text-orange-700 dark:text-orange-400'
+                                : 'text-red-600 dark:text-red-400'
+                              : 'text-emerald-700 dark:text-emerald-400'
+                          }`}
+                        >
                           {fmt(stats[sub.id].saldo)}
                         </p>
                       </div>
@@ -347,10 +379,15 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                 {isAdmin && (
                   <div className="px-4 pb-3 flex justify-center gap-4 sm:gap-3 border-t border-slate-100 dark:border-slate-700 pt-2 opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100 [@media(hover:hover)]:group-focus-within:opacity-100">
                     <button
-                      onClick={e => { e.stopPropagation(); setEditingMetadataSub(sub); }}
+                      onClick={e => {
+                        e.stopPropagation();
+                        setEditingMetadataSub(sub);
+                      }}
                       className="text-xs text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors inline-flex items-center gap-1"
                       title="Editar nombre, ícono y datos fiscales"
-                    ><IdCard size={11} /> Editar</button>
+                    >
+                      <IdCard size={11} /> Editar
+                    </button>
                     <button
                       onClick={e => {
                         e.stopPropagation();
@@ -364,11 +401,18 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                         });
                       }}
                       className="text-xs text-slate-500 dark:text-slate-400 hover:text-orange-500 transition-colors inline-flex items-center gap-1"
-                    ><Eraser size={11} /> Vaciar</button>
+                    >
+                      <Eraser size={11} /> Vaciar
+                    </button>
                     <button
-                      onClick={e => { e.stopPropagation(); handleDelete(sub.id); }}
+                      onClick={e => {
+                        e.stopPropagation();
+                        handleDelete(sub.id);
+                      }}
                       className="text-xs text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors inline-flex items-center gap-1"
-                    ><Trash2 size={11} /> Borrar</button>
+                    >
+                      <Trash2 size={11} /> Borrar
+                    </button>
                   </div>
                 )}
               </>
@@ -378,18 +422,14 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
 
         {filtrados.length === 0 && search && (
           <div className="col-span-full text-center py-8 text-slate-500 dark:text-slate-400">
-            <p>Sin resultados para "<strong>{search}</strong>"</p>
+            <p>
+              Sin resultados para "<strong>{search}</strong>"
+            </p>
           </div>
         )}
       </div>
 
-      {showImport && (
-        <ImportModal
-          rubro={rubro}
-          onClose={() => setShowImport(false)}
-          onSuccess={() => cargar()}
-        />
-      )}
+      {showImport && <ImportModal rubro={rubro} onClose={() => setShowImport(false)} onSuccess={() => cargar()} />}
 
       {showCampos && (
         <Modal title={`Columnas de ${rubro.nombre}`} onClose={() => setShowCampos(false)}>
@@ -397,21 +437,9 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
         </Modal>
       )}
 
-      {showReporte && (
-        <ReporteMensualModal
-          rubro={rubro}
-          subrubros={subrubros}
-          onClose={() => setShowReporte(false)}
-        />
-      )}
+      {showReporte && <ReporteMensualModal rubro={rubro} subrubros={subrubros} onClose={() => setShowReporte(false)} />}
 
-      {confirmModal && (
-        <ConfirmModal
-          message={confirmModal.message}
-          onConfirm={confirmModal.onConfirm}
-          onCancel={() => setConfirmModal(null)}
-        />
-      )}
+      {confirmModal && <ConfirmModal message={confirmModal.message} onConfirm={confirmModal.onConfirm} onCancel={() => setConfirmModal(null)} />}
 
       {editingMetadataSub && (
         <SubrubroMetadataModal

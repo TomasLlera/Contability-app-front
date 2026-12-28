@@ -23,7 +23,9 @@ describe('caja con varios bancos', () => {
     });
     await waitFor(() => expect(cuadro(cierre, 'Transferencia')).toMatchObject({ Disponible: '$ 1.500,00', Resta: '$ 1.200,00' }));
     await user.click(within(cierre).getByRole('button', { name: /Transferencia por banco/ }));
-    const restas = within(cierre).getAllByText('Resta').map(e => e.nextElementSibling.textContent.replace(/\s/g, ' '));
+    const restas = within(cierre)
+      .getAllByText('Resta')
+      .map(e => e.nextElementSibling.textContent.replace(/\s/g, ' '));
     expect(restas).toEqual(expect.arrayContaining(['$ 600,00', '$ 600,00', '$ 1.200,00']));
   });
 

@@ -44,7 +44,10 @@ const SEPARADOR = /[\s\-–—/]+/;
 function agruparSubrubros(subrubros) {
   const porPrefijo = new Map();
   for (const s of subrubros) {
-    const prefijo = String(s.nombre || '').trim().split(SEPARADOR)[0].toUpperCase();
+    const prefijo = String(s.nombre || '')
+      .trim()
+      .split(SEPARADOR)[0]
+      .toUpperCase();
     if (!porPrefijo.has(prefijo)) porPrefijo.set(prefijo, []);
     porPrefijo.get(prefijo).push(s);
   }
@@ -59,15 +62,18 @@ function agruparSubrubros(subrubros) {
   }
   // Prioritario adentro = la entrada sube. Es el único criterio de orden: el resto ya
   // viene ordenado desde el backend.
-  return entradas.sort((a, b) =>
-    (b.items.some(s => s.prioritario) === true) - (a.items.some(s => s.prioritario) === true));
+  return entradas.sort((a, b) => (b.items.some(s => s.prioritario) === true) - (a.items.some(s => s.prioritario) === true));
 }
 
 // Quita el prefijo del grupo del nombre del chip: dentro de "HERGO" alcanza con
 // "DISTRINTINO". Si no queda nada legible, se muestra el nombre entero.
 function etiquetaCorta(nombre, prefijo) {
   if (!prefijo) return nombre;
-  const resto = String(nombre).trim().slice(prefijo.length).replace(/^[\s\-–—/]+/, '').trim();
+  const resto = String(nombre)
+    .trim()
+    .slice(prefijo.length)
+    .replace(/^[\s\-–—/]+/, '')
+    .trim();
   return resto || nombre;
 }
 
@@ -97,11 +103,11 @@ function Chip({ sub, hecho, prefijo, onToggle, onNavegar, navegable }) {
               : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700'
         }`}
       >
-        <span className={`w-4 h-4 shrink-0 rounded border flex items-center justify-center ${
-          hecho
-            ? 'bg-slate-400 dark:bg-slate-500 border-transparent'
-            : 'border-slate-300 dark:border-slate-500'
-        }`}>
+        <span
+          className={`w-4 h-4 shrink-0 rounded border flex items-center justify-center ${
+            hecho ? 'bg-slate-400 dark:bg-slate-500 border-transparent' : 'border-slate-300 dark:border-slate-500'
+          }`}
+        >
           {hecho && <Check size={11} className="text-white" strokeWidth={3} />}
         </span>
         {sub.prioritario && !hecho && <Star size={11} className="shrink-0 fill-current" />}
@@ -162,9 +168,11 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
         <div className="flex-1 min-w-0">
           <p className="text-lg font-bold text-slate-800 dark:text-slate-100 leading-tight">{rec.titulo}</p>
           {rec.rubro && (
-            <span className="inline-block mt-1 text-xs font-medium uppercase tracking-wide
+            <span
+              className="inline-block mt-1 text-xs font-medium uppercase tracking-wide
                              text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-700/60
-                             px-1.5 py-0.5 rounded">
+                             px-1.5 py-0.5 rounded"
+            >
               {rec.rubro.nombre}
             </span>
           )}
@@ -172,11 +180,23 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
         <div className="flex items-center gap-1 shrink-0 -mr-1.5 -mt-1">
           {total > 1 && (
             <div className="flex items-center gap-0.5 text-xs text-slate-500 dark:text-slate-400">
-              <button onClick={onAnterior} aria-label="Anterior" className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 disabled:opacity-30" disabled={posicion === 0}>
+              <button
+                onClick={onAnterior}
+                aria-label="Anterior"
+                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 disabled:opacity-30"
+                disabled={posicion === 0}
+              >
                 <ChevronLeft size={15} />
               </button>
-              <span className="tabular-nums whitespace-nowrap">{posicion + 1} de {total}</span>
-              <button onClick={onSiguiente} aria-label="Siguiente" className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 disabled:opacity-30" disabled={posicion === total - 1}>
+              <span className="tabular-nums whitespace-nowrap">
+                {posicion + 1} de {total}
+              </span>
+              <button
+                onClick={onSiguiente}
+                aria-label="Siguiente"
+                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700/60 disabled:opacity-30"
+                disabled={posicion === total - 1}
+              >
                 <ChevronRight size={15} />
               </button>
             </div>
@@ -192,11 +212,7 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
         </div>
       </div>
 
-      {rec.mensaje && (
-        <p className="px-4 sm:px-5 pb-3 text-sm text-slate-500 dark:text-slate-400 leading-relaxed whitespace-pre-line">
-          {rec.mensaje}
-        </p>
-      )}
+      {rec.mensaje && <p className="px-4 sm:px-5 pb-3 text-sm text-slate-500 dark:text-slate-400 leading-relaxed whitespace-pre-line">{rec.mensaje}</p>}
 
       {subrubros.length > 0 && (
         <div className="px-4 sm:px-5 pb-3 space-y-2">
@@ -213,12 +229,13 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
           </div>
 
           <div className="flex flex-wrap gap-1.5">
-            {visibles.map(entrada => (
+            {visibles.map(entrada =>
               entrada.tipo === 'grupo' ? (
-                <div key={entrada.clave} className="w-full flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-100 dark:border-slate-700/70 px-2 py-1.5">
-                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 shrink-0">
-                    {entrada.prefijo}
-                  </span>
+                <div
+                  key={entrada.clave}
+                  className="w-full flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-100 dark:border-slate-700/70 px-2 py-1.5"
+                >
+                  <span className="text-xs font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 shrink-0">{entrada.prefijo}</span>
                   {entrada.items.map(sub => (
                     <Chip
                       key={sub.id}
@@ -226,7 +243,7 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
                       prefijo={entrada.prefijo}
                       hecho={hechos.has(sub.id)}
                       navegable={!!rec.rubro}
-                      onToggle={(hecho) => onToggleItem(rec.id, sub.id, hecho)}
+                      onToggle={hecho => onToggleItem(rec.id, sub.id, hecho)}
                       onNavegar={() => onNavigate?.(rec.rubro, sub)}
                     />
                   ))}
@@ -237,11 +254,11 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
                   sub={entrada.items[0]}
                   hecho={hechos.has(entrada.items[0].id)}
                   navegable={!!rec.rubro}
-                  onToggle={(hecho) => onToggleItem(rec.id, entrada.items[0].id, hecho)}
+                  onToggle={hecho => onToggleItem(rec.id, entrada.items[0].id, hecho)}
                   onNavegar={() => onNavigate?.(rec.rubro, entrada.items[0])}
                 />
               )
-            ))}
+            )}
             {ocultos > 0 && (
               <button
                 onClick={() => setExpandido(true)}
@@ -266,10 +283,10 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
             onClick={() => onCompletar(rec.id)}
             className={`press flex-1 flex items-center justify-center gap-1.5 py-2.5 rounded-xl
                         text-sm font-semibold text-white shadow-sm ${
-              listo
-                ? 'bg-linear-to-b from-emerald-500 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 shadow-emerald-500/25'
-                : 'bg-linear-to-b from-blue-500 to-blue-600 hover:from-blue-500 hover:to-blue-700 shadow-blue-500/25'
-            }`}
+                          listo
+                            ? 'bg-linear-to-b from-emerald-500 to-emerald-600 hover:from-emerald-500 hover:to-emerald-700 shadow-emerald-500/25'
+                            : 'bg-linear-to-b from-blue-500 to-blue-600 hover:from-blue-500 hover:to-blue-700 shadow-blue-500/25'
+                        }`}
           >
             <Check size={15} /> Completado
           </button>
@@ -279,7 +296,9 @@ function Tarjeta({ rec, posicion, total, onAnterior, onSiguiente, onCompletar, o
                        border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300
                        hover:bg-white dark:hover:bg-slate-700"
           >
-            <span className="flex items-center gap-1.5 text-sm font-medium"><Clock size={15} /> Más tarde</span>
+            <span className="flex items-center gap-1.5 text-sm font-medium">
+              <Clock size={15} /> Más tarde
+            </span>
             <span className="text-xs text-slate-500 dark:text-slate-400 leading-tight">
               {rec.proxima_vuelta ? `Vuelve ${rec.proxima_vuelta}` : 'Vuelve mañana'}
             </span>
@@ -309,7 +328,9 @@ export default function RecordatorioPopup({ items = [], onCompletar, onPostergar
 
   useEffect(() => {
     if (!items.length) return;
-    const onKey = (e) => { if (e.key === 'Escape') onDescartar?.(items[posicion].id); };
+    const onKey = e => {
+      if (e.key === 'Escape') onDescartar?.(items[posicion].id);
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [items, posicion, onDescartar]);
@@ -326,10 +347,7 @@ export default function RecordatorioPopup({ items = [], onCompletar, onPostergar
       className="fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-4
                  bg-slate-950/40 backdrop-blur-[2px] animate-[recordatorioFade_150ms_ease-out]"
     >
-      <div
-        onClick={e => e.stopPropagation()}
-        className="w-full max-w-md max-h-[85vh] overflow-y-auto overscroll-contain"
-      >
+      <div onClick={e => e.stopPropagation()} className="w-full max-w-md max-h-[85vh] overflow-y-auto overscroll-contain">
         <Tarjeta
           key={rec.id}
           rec={rec}

@@ -18,7 +18,12 @@ const MOVS = [
 
 const abrir = async ({ movimientos = MOVS, subrubro = {}, role = 'admin', ...datos } = {}) => {
   servidor.use(ruta('get', '/movimientos/:id', { movimientos, monto_base: 0, saldo_total: 1100, saldo_anterior: 0, ...datos }));
-  render(<><Toaster /><SubrubroView rubro={RUBRO} subrubro={{ ...SUBRUBRO, ...subrubro }} role={role} onBack={() => {}} /></>);
+  render(
+    <>
+      <Toaster />
+      <SubrubroView rubro={RUBRO} subrubro={{ ...SUBRUBRO, ...subrubro }} role={role} onBack={() => {}} />
+    </>
+  );
   await screen.findByRole('heading', { name: SUBRUBRO.nombre });
   return userEvent.setup();
 };
@@ -80,7 +85,12 @@ describe('cargar movimientos en un subrubro', () => {
     await user.click(within(form).getByRole('button', { name: 'Guardar' }));
     expect(await screen.findByText('Movimiento guardado')).toBeInTheDocument();
     expect(pedidosA('POST', '/movimientos/100')[0].body).toMatchObject({
-      tipo: 'factura', monto: 1234.5, pago: 0, fecha: '2026-10-14', fecha_vencimiento: '2026-11-01', documento: 'factura',
+      tipo: 'factura',
+      monto: 1234.5,
+      pago: 0,
+      fecha: '2026-10-14',
+      fecha_vencimiento: '2026-11-01',
+      documento: 'factura',
       idempotency_key: expect.any(String),
     });
   });
@@ -94,9 +104,14 @@ describe('cargar movimientos en un subrubro', () => {
     expect(within(form).getByLabelText('Monto del pago')).toHaveValue(600);
     await user.click(within(form).getByRole('radio', { name: 'Efectivo' }));
     await user.click(within(form).getByRole('button', { name: 'Guardar' }));
-    await waitFor(() => expect(pedidosA('POST', '/movimientos/100/pago-vinculado')[0].body).toMatchObject({
-      tipo: 'pago', monto_pago: 600, facturas_vinculadas_ids: [1], metodo_pago: 'efectivo',
-    }));
+    await waitFor(() =>
+      expect(pedidosA('POST', '/movimientos/100/pago-vinculado')[0].body).toMatchObject({
+        tipo: 'pago',
+        monto_pago: 600,
+        facturas_vinculadas_ids: [1],
+        metodo_pago: 'efectivo',
+      })
+    );
   });
 
   it('una nota de crédito no puede aplicarse a dos facturas', async () => {

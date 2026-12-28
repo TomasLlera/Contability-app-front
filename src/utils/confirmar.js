@@ -12,13 +12,18 @@ let oyente = null;
 
 export function suscribirConfirm(fn) {
   oyente = fn;
-  return () => { if (oyente === fn) oyente = null; };
+  return () => {
+    if (oyente === fn) oyente = null;
+  };
 }
 
 export function confirmar(opciones) {
   const o = typeof opciones === 'string' ? { message: opciones } : opciones;
-  return new Promise((resolver) => {
-    if (!oyente) { resolver(window.confirm(typeof o.message === 'string' ? o.message : '¿Confirmar?')); return; }
+  return new Promise(resolver => {
+    if (!oyente) {
+      resolver(window.confirm(typeof o.message === 'string' ? o.message : '¿Confirmar?'));
+      return;
+    }
     oyente({ opciones: o, resolver });
   });
 }

@@ -13,13 +13,10 @@ export default function ConfirmHost() {
 
   if (!pedido) return null;
   const { opciones, resolver } = pedido;
-  const cerrar = (valor) => { setPedido(null); resolver(valor); };
+  const cerrar = valor => {
+    setPedido(null);
+    resolver(valor);
+  };
 
-  return (
-    <ConfirmModal
-      {...opciones}
-      onConfirm={() => cerrar(true)}
-      onCancel={() => cerrar(false)}
-    />
-  );
+  return <ConfirmModal {...opciones} onConfirm={() => cerrar(true)} onCancel={() => cerrar(false)} />;
 }

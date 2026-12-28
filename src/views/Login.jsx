@@ -24,26 +24,35 @@ export default function Login({ onLogin }) {
   }
 
   return (
-    <div className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden
+    <div
+      className="relative min-h-screen flex items-center justify-center px-4 overflow-hidden
                     bg-linear-to-br from-slate-50 via-white to-blue-50
-                    dark:from-slate-950 dark:via-slate-900 dark:to-slate-950">
+                    dark:from-slate-950 dark:via-slate-900 dark:to-slate-950"
+    >
       <div className="absolute inset-0 bg-grid pointer-events-none" />
-      <div aria-hidden className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full
-                                  bg-blue-400/20 dark:bg-blue-500/10 blur-3xl pointer-events-none" />
-      <div aria-hidden className="absolute -bottom-40 -right-32 w-[520px] h-[520px] rounded-full
-                                  bg-indigo-400/20 dark:bg-indigo-500/10 blur-3xl pointer-events-none" />
+      <div
+        aria-hidden
+        className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full
+                                  bg-blue-400/20 dark:bg-blue-500/10 blur-3xl pointer-events-none"
+      />
+      <div
+        aria-hidden
+        className="absolute -bottom-40 -right-32 w-[520px] h-[520px] rounded-full
+                                  bg-indigo-400/20 dark:bg-indigo-500/10 blur-3xl pointer-events-none"
+      />
 
       <div className="relative w-full max-w-sm animate-[modal-in_400ms_ease-out]">
         <div className="flex flex-col items-center mb-6">
-          <img src="/favicon.png" alt="Kontia"
-            className="w-14 h-14 rounded-2xl shadow-lg shadow-blue-500/30 mb-4" />
+          <img src="/favicon.png" alt="Kontia" className="w-14 h-14 rounded-2xl shadow-lg shadow-blue-500/30 mb-4" />
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Kontia</h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">Aplicación contable</p>
         </div>
 
-        <div className="bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl
+        <div
+          className="bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl
                         border border-slate-200/80 dark:border-slate-800
-                        rounded-2xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40">
+                        rounded-2xl p-6 shadow-xl shadow-slate-200/50 dark:shadow-black/40"
+        >
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label htmlFor="usuario" className="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5">
@@ -98,11 +107,13 @@ export default function Login({ onLogin }) {
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 px-3 py-2 rounded-lg
+              <div
+                className="flex items-start gap-2 px-3 py-2 rounded-lg
                               bg-red-50 dark:bg-red-950/40
                               border border-red-200 dark:border-red-900/60
                               text-red-700 dark:text-red-400 text-sm
-                              animate-[fade-in_200ms_ease-out]">
+                              animate-[fade-in_200ms_ease-out]"
+              >
                 <AlertCircle size={16} className="flex-shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
@@ -125,11 +136,8 @@ export default function Login({ onLogin }) {
           </form>
         </div>
 
-        <p className="text-center text-xs text-slate-500 dark:text-slate-600 mt-6">
-          © {new Date().getFullYear()} Kontia
-        </p>
+        <p className="text-center text-xs text-slate-500 dark:text-slate-600 mt-6">© {new Date().getFullYear()} Kontia</p>
       </div>
-
     </div>
   );
 }

@@ -8,26 +8,60 @@ import DialogShell from './DialogShell';
 
 // Campos destino del Excel de compras (espejo de COLUMNS en backend/routes/iva.js).
 const IVA_FIELDS = [
-  { key: 'fecha',           label: 'Fecha',           required: true,  sum: false, syn: ['Fecha', 'Fecha Comprobante', 'Fecha Emisión'] },
-  { key: 'tipo',            label: 'Tipo',            required: false, sum: false, syn: ['Tipo', 'Tipo Comprobante'] },
-  { key: 'documento',       label: 'Documento',       required: false, sum: false, syn: ['Documento', 'Tipo Doc', 'Tipo Documento'] },
-  { key: 'nro_doc',         label: 'Nro Doc Emisor',  required: false, sum: false, syn: ['Nro Doc Emisor', 'Nro Doc', 'Número Doc Emisor', 'CUIT'] },
-  { key: 'razon_social',    label: 'Razón Social',    required: false, sum: false, syn: ['Razón Social', 'Razon Social', 'Proveedor', 'Denominación'] },
-  { key: 'iva_21',          label: 'IVA 21%',         required: false, sum: true,  syn: ['IVA 21%', 'IVA 21', 'IVA21'] },
-  { key: 'neto_grav_21',    label: 'Neto Grav. 21%',  required: false, sum: false, syn: ['Neto Grav. 21%', 'Neto Grav 21%', 'Neto Gravado 21%'] },
-  { key: 'neto_gravado',    label: 'Neto Gravado',    required: false, sum: true,  syn: ['Neto Gravado', 'Neto Grav.', 'Neto'] },
+  { key: 'fecha', label: 'Fecha', required: true, sum: false, syn: ['Fecha', 'Fecha Comprobante', 'Fecha Emisión'] },
+  { key: 'tipo', label: 'Tipo', required: false, sum: false, syn: ['Tipo', 'Tipo Comprobante'] },
+  { key: 'documento', label: 'Documento', required: false, sum: false, syn: ['Documento', 'Tipo Doc', 'Tipo Documento'] },
+  { key: 'nro_doc', label: 'Nro Doc Emisor', required: false, sum: false, syn: ['Nro Doc Emisor', 'Nro Doc', 'Número Doc Emisor', 'CUIT'] },
+  { key: 'razon_social', label: 'Razón Social', required: false, sum: false, syn: ['Razón Social', 'Razon Social', 'Proveedor', 'Denominación'] },
+  { key: 'iva_21', label: 'IVA 21%', required: false, sum: true, syn: ['IVA 21%', 'IVA 21', 'IVA21'] },
+  { key: 'neto_grav_21', label: 'Neto Grav. 21%', required: false, sum: false, syn: ['Neto Grav. 21%', 'Neto Grav 21%', 'Neto Gravado 21%'] },
+  { key: 'neto_gravado', label: 'Neto Gravado', required: false, sum: true, syn: ['Neto Gravado', 'Neto Grav.', 'Neto'] },
   { key: 'otros_atributos', label: 'Otros Atributos', required: false, sum: false, syn: ['Otros Atributos', 'Otros', 'Otros Tributos'] },
-  { key: 'total_iva',       label: 'Total IVA',       required: false, sum: true,  syn: ['Total IVA', 'Total I.V.A.', 'IVA Total'] },
-  { key: 'imp_total',       label: 'Imp. Total',      required: true,  sum: true,  syn: ['Imp. Total', 'Imp Total', 'Importe Total', 'Total Comprobante', 'Total'] },
+  { key: 'total_iva', label: 'Total IVA', required: false, sum: true, syn: ['Total IVA', 'Total I.V.A.', 'IVA Total'] },
+  { key: 'imp_total', label: 'Imp. Total', required: true, sum: true, syn: ['Imp. Total', 'Imp Total', 'Importe Total', 'Total Comprobante', 'Total'] },
   // Retenciones/percepciones: no se suman al Imp. Total; se acumulan aparte por mes.
-  { key: 'percepcion_iva',  label: 'Percepción IVA',  required: false, sum: false, syn: ['Percepción IVA', 'Percepcion IVA', 'Perc. IVA', 'Percepción de IVA', 'Percep IVA'] },
-  { key: 'ingresos_brutos', label: 'Ingresos Brutos', required: false, sum: false, syn: ['Ingresos Brutos', 'IIBB', 'Ing. Brutos', 'Percepción IIBB', 'Percepcion IIBB', 'Perc. IIBB'] },
+  {
+    key: 'percepcion_iva',
+    label: 'Percepción IVA',
+    required: false,
+    sum: false,
+    syn: ['Percepción IVA', 'Percepcion IVA', 'Perc. IVA', 'Percepción de IVA', 'Percep IVA'],
+  },
+  {
+    key: 'ingresos_brutos',
+    label: 'Ingresos Brutos',
+    required: false,
+    sum: false,
+    syn: ['Ingresos Brutos', 'IIBB', 'Ing. Brutos', 'Percepción IIBB', 'Percepcion IIBB', 'Perc. IIBB'],
+  },
 ];
 
 // Tokens para detectar la fila de encabezado (compras AFIP).
-const IVA_TOKENS = ['fecha', 'tipo', 'documento', 'doc', 'emisor', 'razon', 'social', 'iva', 'neto', 'gravado', 'total', 'imp', 'importe', 'comprobante', 'cuit'];
+const IVA_TOKENS = [
+  'fecha',
+  'tipo',
+  'documento',
+  'doc',
+  'emisor',
+  'razon',
+  'social',
+  'iva',
+  'neto',
+  'gravado',
+  'total',
+  'imp',
+  'importe',
+  'comprobante',
+  'cuit',
+];
 
-const norm = s => (s ?? '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+const norm = s =>
+  (s ?? '')
+    .toString()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .replace(/[^a-z0-9]/g, '');
 
 // Auto-detecta, para cada campo, el header que mejor matchea por sinónimos.
 function autoDetect(headers, savedMapping) {
@@ -35,7 +69,10 @@ function autoDetect(headers, savedMapping) {
   for (const f of IVA_FIELDS) {
     // 1) override guardado (si la columna existe en este Excel)
     const saved = savedMapping?.[f.key];
-    if (saved && headers.some(h => norm(h) === norm(saved))) { map[f.key] = headers.find(h => norm(h) === norm(saved)); continue; }
+    if (saved && headers.some(h => norm(h) === norm(saved))) {
+      map[f.key] = headers.find(h => norm(h) === norm(saved));
+      continue;
+    }
     // 2) match por sinónimo
     const hit = headers.find(h => f.syn.some(s => norm(s) === norm(h)));
     map[f.key] = hit || '';
@@ -44,16 +81,16 @@ function autoDetect(headers, savedMapping) {
 }
 
 export default function ComprasImportModal({ initialFiles = [], onClose, onDone }) {
-  const [step, setStep] = useState('upload');     // upload | map | importing | done
+  const [step, setStep] = useState('upload'); // upload | map | importing | done
   const [files, setFiles] = useState([]);
   const [sheets, setSheets] = useState([]);
   const [sheetName, setSheetName] = useState('');
   const [skipRows, setSkipRows] = useState(0);
-  const [mapping, setMapping] = useState({});     // { fieldKey: 'NombreColumna' | '' }
+  const [mapping, setMapping] = useState({}); // { fieldKey: 'NombreColumna' | '' }
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const inputRef = useRef();
-  const wbRef = useRef(null);                      // workbook del primer archivo (para preview)
+  const wbRef = useRef(null); // workbook del primer archivo (para preview)
   const savedRef = useRef({});
 
   const sheet = sheets.find(s => s.name === sheetName) || sheets[0];
@@ -65,13 +102,22 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
     if (!data.length) return;
     setSheets(data);
     const sel = data.find(s => s.name === sheetName) || data[0];
-    setMapping(autoDetect(sel.headers.filter(h => h.length > 0), savedRef.current));
+    setMapping(
+      autoDetect(
+        sel.headers.filter(h => h.length > 0),
+        savedRef.current
+      )
+    );
   }, [skipRows, step]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Mapeo de columnas guardado (o {} si no hay config).
-  const mappingGuardado = () => ivaApi.getConfig().then(c => c.mapping || {}).catch(() => ({}));
+  const mappingGuardado = () =>
+    ivaApi
+      .getConfig()
+      .then(c => c.mapping || {})
+      .catch(() => ({}));
 
-  const loadFirst = (fileList) => {
+  const loadFirst = fileList => {
     const arr = Array.from(fileList || []);
     if (!arr.length) return;
     setError(null);
@@ -83,15 +129,23 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
   const leerArchivo = (arr, saved) => {
     savedRef.current = saved;
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = e => {
       try {
         const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
         wbRef.current = wb;
         const data = parseWorkbook(wb, 0, IVA_TOKENS);
-        if (!data.length) { setError('El archivo no tiene hojas con datos.'); return; }
+        if (!data.length) {
+          setError('El archivo no tiene hojas con datos.');
+          return;
+        }
         setSheets(data);
         setSheetName(data[0].name);
-        setMapping(autoDetect(data[0].headers.filter(h => h.length > 0), saved));
+        setMapping(
+          autoDetect(
+            data[0].headers.filter(h => h.length > 0),
+            saved
+          )
+        );
         setStep('map');
       } catch {
         setError('No se pudo leer el archivo. Verificá que sea .xlsx o .xls válido.');
@@ -105,13 +159,16 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
   useEffect(() => {
     const arr = Array.from(initialFiles || []);
     if (!arr.length) return;
-    mappingGuardado().then(saved => { setFiles(arr); leerArchivo(arr, saved); });
+    mappingGuardado().then(saved => {
+      setFiles(arr);
+      leerArchivo(arr, saved);
+    });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const samplesFor = (col) => {
+  const samplesFor = col => {
     if (!sheet) return [];
     const idx = sheet.headers.indexOf(col);
-    return idx === -1 ? [] : (sheet.samples[idx] || []);
+    return idx === -1 ? [] : sheet.samples[idx] || [];
   };
 
   const missingRequired = IVA_FIELDS.filter(f => f.required && !mapping[f.key]);
@@ -146,7 +203,8 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
       }
 
       // 3) Importación real con la decisión tomada.
-      let importadas = 0, duplicadas = 0;
+      let importadas = 0,
+        duplicadas = 0;
       const archivos = [];
       for (const file of files) {
         const res = await ivaApi.importCompras(file, sheetName, { incluirDuplicados });
@@ -175,7 +233,13 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
               <p className="text-xs text-slate-500 dark:text-slate-400">Mapeá cada campo a la columna de tu Excel</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Cerrar" className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"><X size={18} /></button>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
@@ -185,14 +249,22 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
                 className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-10 text-center cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:border-emerald-600 dark:hover:bg-emerald-900/20 transition-colors"
                 onClick={() => inputRef.current?.click()}
                 onDragOver={e => e.preventDefault()}
-                onDrop={e => { e.preventDefault(); loadFirst(e.dataTransfer.files); }}
+                onDrop={e => {
+                  e.preventDefault();
+                  loadFirst(e.dataTransfer.files);
+                }}
               >
                 <Upload size={32} className="mx-auto mb-3 text-slate-500 dark:text-slate-400" />
                 <p className="font-medium text-slate-600 dark:text-slate-300 text-sm">Arrastrá uno o más Excel, o hacé click</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">.xlsx / .xls · se mapean con las columnas del primero</p>
               </div>
               <input ref={inputRef} type="file" accept=".xlsx,.xls" multiple className="hidden" onChange={e => loadFirst(e.target.files)} />
-              {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400 flex items-center gap-1"><AlertCircle size={14} />{error}</p>}
+              {error && (
+                <p className="mt-3 text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <AlertCircle size={14} />
+                  {error}
+                </p>
+              )}
             </div>
           )}
 
@@ -208,20 +280,47 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
                 {sheets.length > 1 && (
                   <div>
                     <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Hoja</p>
-                    <select value={sheetName} onChange={e => { setSheetName(e.target.value); const s = sheets.find(x => x.name === e.target.value); setMapping(autoDetect((s?.headers || []).filter(h => h.length > 0), savedRef.current)); }}
-                      className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-2.5 py-1.5 text-xs">
-                      {sheets.map(s => <option key={s.name} value={s.name}>{s.name}</option>)}
+                    <select
+                      value={sheetName}
+                      onChange={e => {
+                        setSheetName(e.target.value);
+                        const s = sheets.find(x => x.name === e.target.value);
+                        setMapping(
+                          autoDetect(
+                            (s?.headers || []).filter(h => h.length > 0),
+                            savedRef.current
+                          )
+                        );
+                      }}
+                      className="border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-2.5 py-1.5 text-xs"
+                    >
+                      {sheets.map(s => (
+                        <option key={s.name} value={s.name}>
+                          {s.name}
+                        </option>
+                      ))}
                     </select>
                   </div>
                 )}
                 <div>
                   <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-1">Filas a saltear</p>
                   <div className="flex items-center gap-2">
-                    <button type="button" onClick={() => setSkipRows(r => Math.max(0, r - 1))} disabled={skipRows === 0}
-                      className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-30 font-bold text-sm flex items-center justify-center">−</button>
+                    <button
+                      type="button"
+                      onClick={() => setSkipRows(r => Math.max(0, r - 1))}
+                      disabled={skipRows === 0}
+                      className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-30 font-bold text-sm flex items-center justify-center"
+                    >
+                      −
+                    </button>
                     <span className="w-5 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">{skipRows}</span>
-                    <button type="button" onClick={() => setSkipRows(r => Math.min(10, r + 1))}
-                      className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold text-sm flex items-center justify-center">+</button>
+                    <button
+                      type="button"
+                      onClick={() => setSkipRows(r => Math.min(10, r + 1))}
+                      className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold text-sm flex items-center justify-center"
+                    >
+                      +
+                    </button>
                   </div>
                 </div>
               </div>
@@ -238,10 +337,20 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
                           <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
                             {f.label}
                             {f.required && <span className="text-red-600 dark:text-red-400 ml-0.5">*</span>}
-                            {f.sum && <span className="text-xs text-amber-600 dark:text-amber-400 ml-1" title="Se suma por mes">∑</span>}
+                            {f.sum && (
+                              <span className="text-xs text-amber-600 dark:text-amber-400 ml-1" title="Se suma por mes">
+                                ∑
+                              </span>
+                            )}
                           </p>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                            {selected ? (samples.filter(v => v !== null).slice(0, 2).map(fmtSample).join(' · ') || '—') : 'sin asignar'}
+                            {selected
+                              ? samples
+                                  .filter(v => v !== null)
+                                  .slice(0, 2)
+                                  .map(fmtSample)
+                                  .join(' · ') || '—'
+                              : 'sin asignar'}
                           </p>
                         </div>
                         <select
@@ -256,7 +365,11 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
                           }`}
                         >
                           <option value="">— Sin asignar —</option>
-                          {headers.map(h => <option key={h} value={h}>{h}</option>)}
+                          {headers.map(h => (
+                            <option key={h} value={h}>
+                              {h}
+                            </option>
+                          ))}
                         </select>
                       </div>
                     );
@@ -270,7 +383,12 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
                 </p>
               )}
 
-              {error && <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1"><AlertCircle size={14} />{error}</p>}
+              {error && (
+                <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <AlertCircle size={14} />
+                  {error}
+                </p>
+              )}
             </div>
           )}
 
@@ -288,8 +406,12 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
                   <Check size={20} className="text-green-600 dark:text-green-400" />
                 </div>
                 <div>
-                  <p className="font-semibold text-slate-800 dark:text-slate-100">{result.importadas} fila{result.importadas !== 1 ? 's' : ''} importada{result.importadas !== 1 ? 's' : ''}</p>
-                  <p className="text-xs text-slate-500 dark:text-slate-400">{result.duplicadas > 0 ? `${result.duplicadas} duplicada(s) ${result.incluirDuplicados ? 'guardada(s)' : 'omitida(s)'}` : 'Sin duplicados'}</p>
+                  <p className="font-semibold text-slate-800 dark:text-slate-100">
+                    {result.importadas} fila{result.importadas !== 1 ? 's' : ''} importada{result.importadas !== 1 ? 's' : ''}
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    {result.duplicadas > 0 ? `${result.duplicadas} duplicada(s) ${result.incluirDuplicados ? 'guardada(s)' : 'omitida(s)'}` : 'Sin duplicados'}
+                  </p>
                 </div>
               </div>
               <div className="space-y-1.5 mb-5 max-h-52 overflow-y-auto">
@@ -303,17 +425,36 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
                   </div>
                 ))}
               </div>
-              <button onClick={() => { onDone?.(result); onClose(); }} className="w-full bg-blue-600 text-white py-2.5 rounded-xl text-sm hover:bg-blue-700 font-medium">Listo</button>
+              <button
+                onClick={() => {
+                  onDone?.(result);
+                  onClose();
+                }}
+                className="w-full bg-blue-600 text-white py-2.5 rounded-xl text-sm hover:bg-blue-700 font-medium"
+              >
+                Listo
+              </button>
             </div>
           )}
         </div>
 
         {step === 'map' && (
           <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 flex gap-2 shrink-0">
-            <button onClick={() => { setStep('upload'); setFiles([]); setSheets([]); }}
-              className="flex-1 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 py-2 rounded-xl text-sm hover:bg-slate-50 dark:hover:bg-slate-700">← Volver</button>
-            <button onClick={handleImport} disabled={!canImport}
-              className="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-sm hover:bg-emerald-700 disabled:opacity-40 font-medium">
+            <button
+              onClick={() => {
+                setStep('upload');
+                setFiles([]);
+                setSheets([]);
+              }}
+              className="flex-1 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 py-2 rounded-xl text-sm hover:bg-slate-50 dark:hover:bg-slate-700"
+            >
+              ← Volver
+            </button>
+            <button
+              onClick={handleImport}
+              disabled={!canImport}
+              className="flex-1 bg-emerald-600 text-white py-2 rounded-xl text-sm hover:bg-emerald-700 disabled:opacity-40 font-medium"
+            >
               Importar {files.length > 1 ? `${files.length} archivos` : ''}
             </button>
           </div>

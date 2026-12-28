@@ -16,7 +16,9 @@ export default function DialogShell({ onClose, label, children, closeOnBackdrop 
   useDialogFocus(ref);
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const onKey = e => {
+      if (e.key === 'Escape') onClose?.();
+    };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';

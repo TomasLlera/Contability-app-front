@@ -6,16 +6,16 @@ import { Upload, FileSpreadsheet, Check, X, AlertCircle } from 'lucide-react';
 import DialogShell from './DialogShell';
 
 const META_ROLES = [
-  { value: 'fecha',             label: '📅 Fecha',             hint: 'Fecha del movimiento' },
-  { value: 'monto',             label: '+ Monto (boleta)',     hint: 'Importe que suma al total' },
-  { value: 'pago',              label: '− Pago',               hint: 'Importe que resta del total' },
-  { value: 'fecha_vencimiento', label: '⏰ Vencimiento',       hint: 'Fecha de vencimiento' },
+  { value: 'fecha', label: '📅 Fecha', hint: 'Fecha del movimiento' },
+  { value: 'monto', label: '+ Monto (boleta)', hint: 'Importe que suma al total' },
+  { value: 'pago', label: '− Pago', hint: 'Importe que resta del total' },
+  { value: 'fecha_vencimiento', label: '⏰ Vencimiento', hint: 'Fecha de vencimiento' },
 ];
 
 const META_ALIASES = {
-  fecha:             ['fecha', 'date', 'fecha pago', 'fecha factura'],
-  monto:             ['monto', 'importe', 'debe', 'amount', 'valor', 'precio'],
-  pago:              ['pago', 'abono', 'pagado', 'payment', 'haber', 'cobrado'],
+  fecha: ['fecha', 'date', 'fecha pago', 'fecha factura'],
+  monto: ['monto', 'importe', 'debe', 'amount', 'valor', 'precio'],
+  pago: ['pago', 'abono', 'pagado', 'payment', 'haber', 'cobrado'],
   fecha_vencimiento: ['vencimiento', 'venc', 'vto', 'expira', 'fecha venc'],
 };
 
@@ -49,10 +49,7 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
   const savedConfigRef = useRef(null);
 
   useEffect(() => {
-    Promise.all([
-      camposApi.getByRubro(rubro.id),
-      rubrosApi.getImportConfig(rubro.id),
-    ]).then(([cs, cfg]) => {
+    Promise.all([camposApi.getByRubro(rubro.id), rubrosApi.getImportConfig(rubro.id)]).then(([cs, cfg]) => {
       setCampos(cs);
       if (cfg?.mode) setMode(cfg.mode);
     });
@@ -72,7 +69,7 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
     setSheets(sheetData);
   }, [skipRows, step]);
 
-  const handleFile = async (f) => {
+  const handleFile = async f => {
     if (!f) return;
     setError(null);
     setSkipRows(0);
@@ -80,17 +77,22 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
     let savedConfig = null;
     try {
       savedConfig = await rubrosApi.getImportConfig(rubro.id);
-    } catch { /* sin config guardada */ }
+    } catch {
+      /* sin config guardada */
+    }
     savedConfigRef.current = savedConfig;
 
     const reader = new FileReader();
-    reader.onload = (e) => {
+    reader.onload = e => {
       try {
         const wb = XLSX.read(e.target.result, { type: 'array', cellDates: true });
         wbRef.current = wb;
 
         const sheetData = parseWorkbook(wb, 0);
-        if (sheetData.length === 0) { setError('El archivo no tiene hojas con datos.'); return; }
+        if (sheetData.length === 0) {
+          setError('El archivo no tiene hojas con datos.');
+          return;
+        }
 
         const allHeaders = [...new Set(sheetData.flatMap(s => s.headers))];
         const mapping = {};
@@ -116,7 +118,17 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
     setError(null);
     try {
       await rubrosApi.saveImportConfig(rubro.id, colMapping, mode);
-      const res = await movimientosApi.importExcel(rubro.id, file, colMapping, mode, [...selectedSheets], skipRows, fechaDesde || null, fechaHasta || null, documento);
+      const res = await movimientosApi.importExcel(
+        rubro.id,
+        file,
+        colMapping,
+        mode,
+        [...selectedSheets],
+        skipRows,
+        fechaDesde || null,
+        fechaHasta || null,
+        documento
+      );
       setResult(res);
       setStep('done');
     } catch (err) {
@@ -126,7 +138,7 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
   };
 
   const allCols = [...new Set(sheets.flatMap(s => s.headers))].filter(h => h.length > 0);
-  const getSamples = (col) => {
+  const getSamples = col => {
     for (const sheet of sheets) {
       const idx = sheet.headers.indexOf(col);
       if (idx !== -1) return sheet.samples[idx] || [];
@@ -138,7 +150,7 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
   const hasMonto = Object.values(colMapping).includes('monto') || Object.values(colMapping).includes('pago');
   const canImport = hasFecha && hasMonto;
 
-  const roleLabel = (role) => {
+  const roleLabel = role => {
     if (!role || role === 'ignore') return null;
     const meta = META_ROLES.find(r => r.value === role);
     if (meta) return meta.label;
@@ -159,7 +171,11 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
               <p className="text-xs text-slate-500 dark:text-slate-400">{rubro.nombre}</p>
             </div>
           </div>
-          <button onClick={onClose} aria-label="Cerrar" className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700">
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
             <X size={18} />
           </button>
         </div>
@@ -171,17 +187,26 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                 className="border-2 border-dashed border-slate-300 dark:border-slate-600 rounded-xl p-10 text-center cursor-pointer hover:border-emerald-400 hover:bg-emerald-50/40 dark:hover:border-emerald-600 dark:hover:bg-emerald-900/20 transition-colors"
                 onClick={() => inputRef.current?.click()}
                 onDragOver={e => e.preventDefault()}
-                onDrop={e => { e.preventDefault(); handleFile(e.dataTransfer.files[0]); }}
+                onDrop={e => {
+                  e.preventDefault();
+                  handleFile(e.dataTransfer.files[0]);
+                }}
               >
                 <Upload size={32} className="mx-auto mb-3 text-slate-500 dark:text-slate-400" />
                 <p className="font-medium text-slate-600 dark:text-slate-300 text-sm">Arrastrá el archivo o hacé click</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">.xlsx / .xls</p>
               </div>
-              <input ref={inputRef} type="file" accept=".xlsx,.xls" className="hidden"
-                onChange={e => handleFile(e.target.files[0])} />
-              {error && <p className="mt-3 text-sm text-red-600 dark:text-red-400 flex items-center gap-1"><AlertCircle size={14} />{error}</p>}
+              <input ref={inputRef} type="file" accept=".xlsx,.xls" className="hidden" onChange={e => handleFile(e.target.files[0])} />
+              {error && (
+                <p className="mt-3 text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <AlertCircle size={14} />
+                  {error}
+                </p>
+              )}
               <div className="mt-4 p-3 bg-slate-50 dark:bg-slate-700/50 rounded-lg text-xs text-slate-500 dark:text-slate-400 space-y-1">
-                <p>• Cada <strong>hoja</strong> del Excel se crea como un subrubro bajo <strong>{rubro.nombre}</strong>.</p>
+                <p>
+                  • Cada <strong>hoja</strong> del Excel se crea como un subrubro bajo <strong>{rubro.nombre}</strong>.
+                </p>
                 <p>• Si la hoja ya existe, se agregan o reemplazan movimientos según el modo.</p>
                 <p>• El mapeo de columnas se guarda automáticamente para importaciones futuras.</p>
               </div>
@@ -200,11 +225,22 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                   </p>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
-                  <button type="button" onClick={() => setSkipRows(r => Math.max(0, r - 1))} disabled={skipRows === 0}
-                    className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-30 font-bold text-sm flex items-center justify-center">−</button>
+                  <button
+                    type="button"
+                    onClick={() => setSkipRows(r => Math.max(0, r - 1))}
+                    disabled={skipRows === 0}
+                    className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 disabled:opacity-30 font-bold text-sm flex items-center justify-center"
+                  >
+                    −
+                  </button>
                   <span className="w-5 text-center text-sm font-semibold text-slate-700 dark:text-slate-200">{skipRows}</span>
-                  <button type="button" onClick={() => setSkipRows(r => Math.min(10, r + 1))}
-                    className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold text-sm flex items-center justify-center">+</button>
+                  <button
+                    type="button"
+                    onClick={() => setSkipRows(r => Math.min(10, r + 1))}
+                    className="w-7 h-7 rounded-lg border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-600 font-bold text-sm flex items-center justify-center"
+                  >
+                    +
+                  </button>
                 </div>
               </div>
 
@@ -214,28 +250,47 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                     Hojas a importar ({selectedSheets.size}/{sheets.length})
                   </p>
                   <div className="flex gap-2">
-                    <button type="button" onClick={() => setSelectedSheets(new Set(sheets.map(s => s.name)))}
-                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline">Todas</button>
-                    <button type="button" onClick={() => setSelectedSheets(new Set())}
-                      className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:underline">Ninguna</button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSheets(new Set(sheets.map(s => s.name)))}
+                      className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      Todas
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedSheets(new Set())}
+                      className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:underline"
+                    >
+                      Ninguna
+                    </button>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-1.5">
                   {sheets.map(s => {
                     const sel = selectedSheets.has(s.name);
                     return (
-                      <label key={s.name} className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border cursor-pointer transition-colors select-none ${
-                        sel
-                          ? 'bg-emerald-100 dark:bg-emerald-900/40 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
-                          : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 line-through'
-                      }`}>
-                        <input type="checkbox" checked={sel} className="hidden"
-                          onChange={() => setSelectedSheets(prev => {
-                            const next = new Set(prev);
-                            if (next.has(s.name)) next.delete(s.name);
-                            else next.add(s.name);
-                            return next;
-                          })} />
+                      <label
+                        key={s.name}
+                        className={`flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full border cursor-pointer transition-colors select-none ${
+                          sel
+                            ? 'bg-emerald-100 dark:bg-emerald-900/40 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
+                            : 'bg-white dark:bg-slate-700 border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 line-through'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={sel}
+                          className="hidden"
+                          onChange={() =>
+                            setSelectedSheets(prev => {
+                              const next = new Set(prev);
+                              if (next.has(s.name)) next.delete(s.name);
+                              else next.add(s.name);
+                              return next;
+                            })
+                          }
+                        />
                         {sel ? '✓' : '○'} {s.name}
                       </label>
                     );
@@ -244,9 +299,7 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">
-                  Asigná un rol a cada columna
-                </p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-3">Asigná un rol a cada columna</p>
                 <div className="space-y-2">
                   {allCols.map(col => {
                     const samples = getSamples(col);
@@ -256,7 +309,11 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                         <div className="w-40 shrink-0">
                           <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 truncate">{col}</p>
                           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
-                            {samples.filter(v => v !== null).slice(0, 3).map(fmtSample).join(' · ') || '—'}
+                            {samples
+                              .filter(v => v !== null)
+                              .slice(0, 3)
+                              .map(fmtSample)
+                              .join(' · ') || '—'}
                           </p>
                         </div>
                         <select
@@ -271,7 +328,9 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                           <option value="ignore">— Ignorar —</option>
                           <optgroup label="Columnas base">
                             {META_ROLES.map(r => (
-                              <option key={r.value} value={r.value}>{r.label}</option>
+                              <option key={r.value} value={r.value}>
+                                {r.label}
+                              </option>
                             ))}
                           </optgroup>
                           {campos.length > 0 && (
@@ -285,10 +344,11 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                           )}
                         </select>
                         <div className="w-16 shrink-0 text-right">
-                          {numeric
-                            ? <span className="text-xs text-violet-500 font-medium">número</span>
-                            : <span className="text-xs text-slate-500 dark:text-slate-400">texto</span>
-                          }
+                          {numeric ? (
+                            <span className="text-xs text-violet-500 font-medium">número</span>
+                          ) : (
+                            <span className="text-xs text-slate-500 dark:text-slate-400">texto</span>
+                          )}
                         </div>
                       </div>
                     );
@@ -303,7 +363,9 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                     {Object.entries(colMapping)
                       .filter(([, v]) => v && v !== 'ignore')
                       .map(([col, role]) => (
-                        <li key={col}>• <strong>"{col}"</strong> → {roleLabel(role)}</li>
+                        <li key={col}>
+                          • <strong>"{col}"</strong> → {roleLabel(role)}
+                        </li>
                       ))}
                   </ul>
                 </div>
@@ -318,12 +380,18 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
               <div>
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">Tipo de documento</p>
                 <div className="flex rounded-lg border border-slate-200 dark:border-slate-600 overflow-hidden text-xs font-medium">
-                  <button type="button" onClick={() => setDocumento('factura')}
-                    className={`flex-1 py-2 transition-colors ${documento === 'factura' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setDocumento('factura')}
+                    className={`flex-1 py-2 transition-colors ${documento === 'factura' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
+                  >
                     Factura
                   </button>
-                  <button type="button" onClick={() => setDocumento('remito')}
-                    className={`flex-1 py-2 transition-colors ${documento === 'remito' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600'}`}>
+                  <button
+                    type="button"
+                    onClick={() => setDocumento('remito')}
+                    className={`flex-1 py-2 transition-colors ${documento === 'remito' ? 'bg-amber-500 text-white' : 'bg-white dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-600'}`}
+                  >
                     Remito
                   </button>
                 </div>
@@ -334,21 +402,32 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                 <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">Modo</p>
                 <div className="space-y-2">
                   {[
-                    { value: 'add',             label: 'Agregar todo',      desc: 'Importa todas las filas aunque existan.' },
+                    { value: 'add', label: 'Agregar todo', desc: 'Importa todas las filas aunque existan.' },
                     { value: 'skip_duplicates', label: 'Omitir duplicados', desc: 'Saltea filas con el mismo N° factura (o fecha+monto).' },
-                    { value: 'replace',         label: 'Reemplazar',        desc: 'Borra los movimientos existentes antes de importar.', danger: true },
+                    { value: 'replace', label: 'Reemplazar', desc: 'Borra los movimientos existentes antes de importar.', danger: true },
                   ].map(opt => (
-                    <label key={opt.value} className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
-                      mode === opt.value
-                        ? opt.danger
-                          ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/30'
-                          : 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30'
-                        : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
-                    }`}>
-                      <input type="radio" name="import-mode" value={opt.value} checked={mode === opt.value}
-                        onChange={() => setMode(opt.value)} className="mt-0.5 shrink-0" />
+                    <label
+                      key={opt.value}
+                      className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                        mode === opt.value
+                          ? opt.danger
+                            ? 'border-red-300 dark:border-red-700 bg-red-50 dark:bg-red-900/30'
+                            : 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/30'
+                          : 'border-slate-200 dark:border-slate-700 hover:border-slate-300 dark:hover:border-slate-600'
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="import-mode"
+                        value={opt.value}
+                        checked={mode === opt.value}
+                        onChange={() => setMode(opt.value)}
+                        className="mt-0.5 shrink-0"
+                      />
                       <div>
-                        <p className={`text-xs font-semibold ${opt.danger ? 'text-red-700 dark:text-red-400' : 'text-slate-700 dark:text-slate-200'}`}>{opt.label}</p>
+                        <p className={`text-xs font-semibold ${opt.danger ? 'text-red-700 dark:text-red-400' : 'text-slate-700 dark:text-slate-200'}`}>
+                          {opt.label}
+                        </p>
                         <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{opt.desc}</p>
                       </div>
                     </label>
@@ -357,7 +436,9 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
               </div>
 
               <div>
-                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">Filtro de fechas <span className="normal-case font-normal text-slate-500 dark:text-slate-400">(opcional)</span></p>
+                <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">
+                  Filtro de fechas <span className="normal-case font-normal text-slate-500 dark:text-slate-400">(opcional)</span>
+                </p>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs text-slate-500 dark:text-slate-400 mb-1">Desde</label>
@@ -383,7 +464,12 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                 )}
               </div>
 
-              {error && <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1"><AlertCircle size={14} />{error}</p>}
+              {error && (
+                <p className="text-sm text-red-600 dark:text-red-400 flex items-center gap-1">
+                  <AlertCircle size={14} />
+                  {error}
+                </p>
+              )}
             </div>
           )}
 
@@ -423,7 +509,10 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
                 ))}
               </div>
               <button
-                onClick={() => { onSuccess(); onClose(); }}
+                onClick={() => {
+                  onSuccess();
+                  onClose();
+                }}
                 className="w-full bg-blue-600 text-white py-2.5 rounded-xl text-sm hover:bg-blue-700 font-medium"
               >
                 Ver resultados
@@ -435,7 +524,11 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
         {step === 'map' && (
           <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-700 flex gap-2 shrink-0">
             <button
-              onClick={() => { setStep('upload'); setFile(null); setSheets([]); }}
+              onClick={() => {
+                setStep('upload');
+                setFile(null);
+                setSheets([]);
+              }}
               className="flex-1 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 py-2 rounded-xl text-sm hover:bg-slate-50 dark:hover:bg-slate-700"
             >
               ← Volver

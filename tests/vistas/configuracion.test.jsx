@@ -7,16 +7,25 @@ import SettingsView from '../../src/views/SettingsView';
 import { iniciarSesion } from '../ayudas';
 import { pedidosA, ruta, servidor } from '../servidor';
 
-const USUARIOS = [{ id: 1, usuario: 'jefa', role: 'superadmin', activo: true }, { id: 2, usuario: 'ayudante', role: 'viewer', activo: true }];
+const USUARIOS = [
+  { id: 1, usuario: 'jefa', role: 'superadmin', activo: true },
+  { id: 2, usuario: 'ayudante', role: 'viewer', activo: true },
+];
 
 const abrir = async (seccion, { role = 'superadmin' } = {}) => {
   iniciarSesion({ usuario: 'jefa', role });
   servidor.use(
     ruta('get', '/config', { email_alertas: 'prueba@example.com', alertas_activas: true, dias_anticipacion: 5, dashboard_tablas: [10] }),
     ruta('get', '/users', USUARIOS),
-    ruta('get', '/audit', { items: [], total: 0 }),
+    ruta('get', '/audit', { items: [], total: 0 })
   );
-  render(<><Toaster /><ConfirmHost /><SettingsView /></>);
+  render(
+    <>
+      <Toaster />
+      <ConfirmHost />
+      <SettingsView />
+    </>
+  );
   const user = userEvent.setup();
   if (seccion) await user.click(screen.getByRole('button', { name: seccion }));
   return user;
@@ -36,7 +45,13 @@ describe('alertas', () => {
 
 describe('dashboard', () => {
   it('guarda los rubros elegidos', async () => {
-    servidor.use(ruta('put', '/config', {}), ruta('get', '/rubros', [{ id: 10, nombre: 'Uno' }, { id: 20, nombre: 'Dos' }]));
+    servidor.use(
+      ruta('put', '/config', {}),
+      ruta('get', '/rubros', [
+        { id: 10, nombre: 'Uno' },
+        { id: 20, nombre: 'Dos' },
+      ])
+    );
     const user = await abrir('Dashboard');
     expect(await screen.findByLabelText('Uno')).toBeChecked();
     await user.click(screen.getByLabelText('Dos'));
@@ -96,10 +111,22 @@ describe('usuarios', () => {
 
 describe('auditoría', () => {
   it('"Ver historial" de una inconsistencia filtra por ese registro', async () => {
-    servidor.use(ruta('get', '/audit/inconsistencias', {
-      total_errores: 1, total_avisos: 0,
-      checks: [{ key: 'k', titulo: 'Pagos sin caja', descripcion: 'd', severidad: 'error', cantidad: 1, items: [{ concepto: 'Caso inventado', detalle: 'x', caja_id: 33 }] }],
-    }));
+    servidor.use(
+      ruta('get', '/audit/inconsistencias', {
+        total_errores: 1,
+        total_avisos: 0,
+        checks: [
+          {
+            key: 'k',
+            titulo: 'Pagos sin caja',
+            descripcion: 'd',
+            severidad: 'error',
+            cantidad: 1,
+            items: [{ concepto: 'Caso inventado', detalle: 'x', caja_id: 33 }],
+          },
+        ],
+      })
+    );
     const user = await abrir('Auditoría');
     await user.click(await screen.findByRole('tab', { name: 'Inconsistencias' }));
     const caso = (await screen.findByText('Caso inventado')).closest('li');

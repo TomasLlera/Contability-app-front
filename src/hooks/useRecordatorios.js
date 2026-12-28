@@ -32,7 +32,7 @@ export default function useRecordatorios(activo = true) {
 
   // Suma a la pila sin duplicar: un tick puede traer uno nuevo mientras otro sigue
   // en pantalla.
-  const apilar = useCallback((nuevos) => {
+  const apilar = useCallback(nuevos => {
     setPendientes(prev => {
       const vistos = new Set(prev.map(r => r.id));
       const suma = nuevos.filter(r => !vistos.has(r.id));
@@ -44,60 +44,74 @@ export default function useRecordatorios(activo = true) {
     if (!activo) return;
     let vivo = true;
 
-    const latido = async (motivo) => {
+    const latido = async motivo => {
       try {
-        const [push, hoy] = await Promise.all([
-          recordatoriosApi.getPendientes(motivo),
-          recordatoriosApi.getHoy(),
-        ]);
+        const [push, hoy] = await Promise.all([recordatoriosApi.getPendientes(motivo), recordatoriosApi.getHoy()]);
         if (!vivo) return;
         setTotalHoy(Array.isArray(hoy) ? hoy.length : 0);
         if (Array.isArray(push) && push.length) apilar(push);
-      } catch { /* sin recordatorios: la app funciona igual */ }
+      } catch {
+        /* sin recordatorios: la app funciona igual */
+      }
     };
 
     latido(yaSaludo ? 'intervalo' : 'login');
     yaSaludo = true;
 
     const timer = setInterval(() => latido('intervalo'), POLL_MS);
-    return () => { vivo = false; clearInterval(timer); };
+    return () => {
+      vivo = false;
+      clearInterval(timer);
+    };
   }, [activo, apilar]);
 
   // Sacarlo de la pila es local e inmediato; la acción se registra en el backend
   // detrás. Si esa llamada falla, el recordatorio vuelve en el próximo latido.
-  const quitar = useCallback((id) => setPendientes(prev => prev.filter(r => r.id !== id)), []);
+  const quitar = useCallback(id => setPendientes(prev => prev.filter(r => r.id !== id)), []);
 
-  const completar = useCallback((id) => {
-    quitar(id);
-    setTotalHoy(n => Math.max(0, n - 1));
-    recordatoriosApi.completar(id).catch(() => {});
-  }, [quitar]);
+  const completar = useCallback(
+    id => {
+      quitar(id);
+      setTotalHoy(n => Math.max(0, n - 1));
+      recordatoriosApi.completar(id).catch(() => {});
+    },
+    [quitar]
+  );
 
-  const postergar = useCallback((id) => {
-    quitar(id);
-    recordatoriosApi.postergar(id).catch(() => {});
-  }, [quitar]);
+  const postergar = useCallback(
+    id => {
+      quitar(id);
+      recordatoriosApi.postergar(id).catch(() => {});
+    },
+    [quitar]
+  );
 
   // Checklist: se pinta al instante y se confirma contra la BD, que es la fuente de
   // verdad (la respuesta trae la lista completa, así dos pestañas convergen). Si la
   // llamada falla, se revierte el tilde en vez de mentirle al usuario.
   const toggleItem = useCallback((id, subrubroId, hecho) => {
-    const aplicar = (lista) => setPendientes(prev =>
-      prev.map(r => (r.id === id ? { ...r, items_hechos: lista } : r)));
+    const aplicar = lista => setPendientes(prev => prev.map(r => (r.id === id ? { ...r, items_hechos: lista } : r)));
 
-    setPendientes(prev => prev.map(r => {
-      if (r.id !== id) return r;
-      const actual = r.items_hechos || [];
-      return { ...r, items_hechos: hecho ? [...new Set([...actual, subrubroId])] : actual.filter(x => x !== subrubroId) };
-    }));
-
-    recordatoriosApi.toggleItem(id, subrubroId, hecho)
-      .then(res => aplicar(res.items_hechos || []))
-      .catch(() => setPendientes(prev => prev.map(r => {
+    setPendientes(prev =>
+      prev.map(r => {
         if (r.id !== id) return r;
         const actual = r.items_hechos || [];
-        return { ...r, items_hechos: hecho ? actual.filter(x => x !== subrubroId) : [...new Set([...actual, subrubroId])] };
-      })));
+        return { ...r, items_hechos: hecho ? [...new Set([...actual, subrubroId])] : actual.filter(x => x !== subrubroId) };
+      })
+    );
+
+    recordatoriosApi
+      .toggleItem(id, subrubroId, hecho)
+      .then(res => aplicar(res.items_hechos || []))
+      .catch(() =>
+        setPendientes(prev =>
+          prev.map(r => {
+            if (r.id !== id) return r;
+            const actual = r.items_hechos || [];
+            return { ...r, items_hechos: hecho ? actual.filter(x => x !== subrubroId) : [...new Set([...actual, subrubroId])] };
+          })
+        )
+      );
   }, []);
 
   // Botón de la campana: muestra todo lo del día que siga sin completar, sin esperar
@@ -109,7 +123,9 @@ export default function useRecordatorios(activo = true) {
       if (!Array.isArray(data)) return;
       setTotalHoy(data.length);
       apilar(data);
-    } catch { /* el botón simplemente no abre nada */ }
+    } catch {
+      /* el botón simplemente no abre nada */
+    }
   }, [apilar]);
 
   return { pendientes, totalHoy, abrirTodos, completar, postergar, toggleItem, descartar: quitar };

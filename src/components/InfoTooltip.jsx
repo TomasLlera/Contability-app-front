@@ -26,7 +26,9 @@ export default function InfoTooltip({ text, side, size = 13, width = 'w-56' }) {
 
   useEffect(() => {
     if (!show) return;
-    const handler = (e) => { if (ref.current && !ref.current.contains(e.target)) setShow(false); };
+    const handler = e => {
+      if (ref.current && !ref.current.contains(e.target)) setShow(false);
+    };
     document.addEventListener('mousedown', handler);
     return () => document.removeEventListener('mousedown', handler);
   }, [show]);
@@ -46,18 +48,19 @@ export default function InfoTooltip({ text, side, size = 13, width = 'w-56' }) {
     const max = window.innerWidth - 8 - ancho / 2;
     setShift(centro < min ? min - centro : centro > max ? max - centro : 0);
   };
-  const toggle = () => { recalcPos(); setShow(v => !v); };
-  const open = () => { recalcPos(); setShow(true); };
+  const toggle = () => {
+    recalcPos();
+    setShow(v => !v);
+  };
+  const open = () => {
+    recalcPos();
+    setShow(true);
+  };
 
   const esTop = pos === 'top';
 
   return (
-    <div
-      ref={ref}
-      className="relative inline-flex shrink-0 align-middle"
-      onMouseEnter={open}
-      onMouseLeave={() => setShow(false)}
-    >
+    <div ref={ref} className="relative inline-flex shrink-0 align-middle" onMouseEnter={open} onMouseLeave={() => setShow(false)}>
       {/* `tap` lleva el área táctil a 44px sin agrandar el ícono de 13px ni
           empujar el texto que tiene al lado. */}
       <button

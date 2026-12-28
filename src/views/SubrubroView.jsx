@@ -5,7 +5,25 @@ import MovimientoForm from '../components/MovimientoForm';
 import CalendarioSubrubro from '../components/CalendarioSubrubro';
 import ConfirmModal from '../components/ConfirmModal';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Download, Trash2, FileText, Zap, ArrowDownCircle, CheckCircle2, Clock, Wallet, Banknote, ArrowLeftRight, Edit3, ChevronDown, Eye, EyeOff, Link2, PieChart } from 'lucide-react';
+import {
+  ArrowLeft,
+  Download,
+  Trash2,
+  FileText,
+  Zap,
+  ArrowDownCircle,
+  CheckCircle2,
+  Clock,
+  Wallet,
+  Banknote,
+  ArrowLeftRight,
+  Edit3,
+  ChevronDown,
+  Eye,
+  EyeOff,
+  Link2,
+  PieChart,
+} from 'lucide-react';
 import ExportModal from '../components/ExportModal';
 import DescuentosPanel from '../components/DescuentosPanel';
 import RowActions from '../components/RowActions';
@@ -22,7 +40,7 @@ const fmt = fmtMoneda;
 // subrubro con años de facturas tardaba en cargar y enterraba lo reciente.
 const DIAS_RANGO_DEFAULT = 30;
 
-const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const isoLocal = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 function hace(dias) {
   const d = new Date();
@@ -34,7 +52,10 @@ function hace(dias) {
 // programados desde la Caja se fechan en el vencimiento, que puede ser futuro, y
 // cortar en hoy los escondería.
 function paramsDeRango(rango, mesKey, custom) {
-  if (rango === 'mes') { const [anio, mes] = mesKey.split('-'); return { anio, mes }; }
+  if (rango === 'mes') {
+    const [anio, mes] = mesKey.split('-');
+    return { anio, mes };
+  }
   if (rango === 'custom') return { desde: custom.desde || undefined, hasta: custom.hasta || undefined };
   if (rango === '30d') return { desde: hace(DIAS_RANGO_DEFAULT) };
   return {}; // 'todo'
@@ -42,12 +63,15 @@ function paramsDeRango(rango, mesKey, custom) {
 
 function vencimientoLabel(fechaVenc) {
   if (!fechaVenc) return null;
-  const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
+  const hoy = new Date();
+  hoy.setHours(0, 0, 0, 0);
   const venc = new Date(fechaVenc + 'T00:00:00');
   const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
-  if (dias < 0) return { label: `Vencida ${Math.abs(dias)}d`, cls: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800' };
+  if (dias < 0)
+    return { label: `Vencida ${Math.abs(dias)}d`, cls: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800' };
   if (dias === 0) return { label: 'Vence hoy', cls: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800' };
-  if (dias <= 7) return { label: `Vence en ${dias}d`, cls: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800' };
+  if (dias <= 7)
+    return { label: `Vence en ${dias}d`, cls: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800' };
   return { label: fmtFecha(fechaVenc), cls: 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-600' };
 }
 
@@ -72,7 +96,11 @@ function mesActualKey() {
 
 function TipoBadge({ mov, deuda = false }) {
   if (mov.tipo === 'nota_credito')
-    return <span className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40 border border-purple-200 dark:border-purple-800 px-2 py-0.5 rounded-full"><FileText size={11} /> NC</span>;
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-purple-700 dark:text-purple-400 bg-purple-100 dark:bg-purple-900/40 border border-purple-200 dark:border-purple-800 px-2 py-0.5 rounded-full">
+        <FileText size={11} /> NC
+      </span>
+    );
   if (mov.tipo === 'ajuste')
     return (
       <span className="inline-flex items-center gap-1 text-xs font-medium text-orange-700 dark:text-orange-400 bg-orange-100 dark:bg-orange-900/40 border border-orange-200 dark:border-orange-800 px-2 py-0.5 rounded-full">
@@ -80,11 +108,21 @@ function TipoBadge({ mov, deuda = false }) {
       </span>
     );
   if (mov.tipo === 'pago' || ((mov.pago || 0) > 0 && !(mov.monto > 0)))
-    return deuda
-      ? <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 border border-green-200 dark:border-green-800 px-2 py-0.5 rounded-full"><ArrowDownCircle size={11} /> Abono</span>
-      : <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded-full"><ArrowDownCircle size={11} /> Pago</span>;
+    return deuda ? (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 border border-green-200 dark:border-green-800 px-2 py-0.5 rounded-full">
+        <ArrowDownCircle size={11} /> Abono
+      </span>
+    ) : (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded-full">
+        <ArrowDownCircle size={11} /> Pago
+      </span>
+    );
   if (mov.pagado)
-    return <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 border border-green-200 dark:border-green-800 px-2 py-0.5 rounded-full"><CheckCircle2 size={11} /> {deuda ? 'Cobrada' : 'Pagada'}</span>;
+    return (
+      <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 border border-green-200 dark:border-green-800 px-2 py-0.5 rounded-full">
+        <CheckCircle2 size={11} /> {deuda ? 'Cobrada' : 'Pagada'}
+      </span>
+    );
   // Saldada / PARCIAL / pendiente: una factura con pagos o NC que no la cubren del todo no es
   // lo mismo que una intacta.
   if (mov.saldo != null && mov.saldo > 0.005 && mov.saldo < (mov.monto || 0) - 0.005)
@@ -93,9 +131,15 @@ function TipoBadge({ mov, deuda = false }) {
         <PieChart size={11} /> Parcial
       </span>
     );
-  return deuda
-    ? <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/40 border border-red-200 dark:border-red-800 px-2 py-0.5 rounded-full"><Clock size={11} /> Por cobrar</span>
-    : <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded-full"><Clock size={11} /> Pendiente</span>;
+  return deuda ? (
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400 bg-red-100 dark:bg-red-900/40 border border-red-200 dark:border-red-800 px-2 py-0.5 rounded-full">
+      <Clock size={11} /> Por cobrar
+    </span>
+  ) : (
+    <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-900/40 border border-amber-200 dark:border-amber-800 px-2 py-0.5 rounded-full">
+      <Clock size={11} /> Pendiente
+    </span>
+  );
 }
 
 // Un pago/NC cuyo importe no llegó a imputarse contra ninguna factura queda como
@@ -119,28 +163,45 @@ function SinAplicarBadge({ mov }) {
 // contraparte en la lista. Los ajustes no se imputan contra facturas, así que
 // ahí va un espaciador para que las fechas sigan alineadas.
 function FocoBtn({ mov, activo, onToggle }) {
-  if (mov.tipo !== 'factura' && mov.tipo !== 'pago' && mov.tipo !== 'nota_credito')
-    return <span className="inline-block w-4 shrink-0" aria-hidden="true" />;
+  if (mov.tipo !== 'factura' && mov.tipo !== 'pago' && mov.tipo !== 'nota_credito') return <span className="inline-block w-4 shrink-0" aria-hidden="true" />;
   const vinculos = (mov.pagos_aplicados?.length || 0) + (mov.facturas_aplicadas?.length || 0);
   const Icono = activo ? EyeOff : Eye;
   return (
     <button
       type="button"
-      onClick={(e) => { e.stopPropagation(); onToggle(activo ? null : mov.id); }}
+      onClick={e => {
+        e.stopPropagation();
+        onToggle(activo ? null : mov.id);
+      }}
       aria-pressed={activo}
-      title={activo
-        ? 'Cerrar el desglose'
-        : mov.tipo === 'factura'
-          ? (vinculos ? `Ver los ${vinculos} pagos/NC de esta factura` : 'Ver el desglose (no tiene pagos aplicados)')
-          : (vinculos ? `Ver las ${vinculos} facturas que cubre` : 'Ver el desglose (no está imputado)')} aria-label={activo
-        ? 'Cerrar el desglose'
-        : mov.tipo === 'factura'
-          ? (vinculos ? `Ver los ${vinculos} pagos/NC de esta factura` : 'Ver el desglose (no tiene pagos aplicados)')
-          : (vinculos ? `Ver las ${vinculos} facturas que cubre` : 'Ver el desglose (no está imputado)')}
+      title={
+        activo
+          ? 'Cerrar el desglose'
+          : mov.tipo === 'factura'
+            ? vinculos
+              ? `Ver los ${vinculos} pagos/NC de esta factura`
+              : 'Ver el desglose (no tiene pagos aplicados)'
+            : vinculos
+              ? `Ver las ${vinculos} facturas que cubre`
+              : 'Ver el desglose (no está imputado)'
+      }
+      aria-label={
+        activo
+          ? 'Cerrar el desglose'
+          : mov.tipo === 'factura'
+            ? vinculos
+              ? `Ver los ${vinculos} pagos/NC de esta factura`
+              : 'Ver el desglose (no tiene pagos aplicados)'
+            : vinculos
+              ? `Ver las ${vinculos} facturas que cubre`
+              : 'Ver el desglose (no está imputado)'
+      }
       className={`tap shrink-0 rounded transition-colors ${
-        activo ? 'text-indigo-600 dark:text-indigo-400'
-          : vinculos ? 'text-indigo-300 dark:text-indigo-700 hover:text-indigo-500 dark:hover:text-indigo-400'
-          : 'text-slate-200 dark:text-slate-700 hover:text-indigo-500 dark:hover:text-indigo-400'
+        activo
+          ? 'text-indigo-600 dark:text-indigo-400'
+          : vinculos
+            ? 'text-indigo-300 dark:text-indigo-700 hover:text-indigo-500 dark:hover:text-indigo-400'
+            : 'text-slate-200 dark:text-slate-700 hover:text-indigo-500 dark:hover:text-indigo-400'
       }`}
     >
       <Icono size={15} />
@@ -156,8 +217,8 @@ function FocoBtn({ mov, activo, onToggle }) {
 // que es justo lo que el resaltado por sí solo no puede mostrar.
 function DesgloseVinculos({ mov, esDeudaSub, visibles }) {
   const esFactura = mov.tipo === 'factura';
-  const items = esFactura ? (mov.pagos_aplicados || []) : (mov.facturas_aplicadas || []);
-  const bruto = esFactura ? (mov.monto || 0) : (mov.pago || 0);
+  const items = esFactura ? mov.pagos_aplicados || [] : mov.facturas_aplicadas || [];
+  const bruto = esFactura ? mov.monto || 0 : mov.pago || 0;
   const resto = esFactura ? (mov.saldo ?? bruto) : (mov.sin_aplicar ?? 0);
 
   const fila = (label, valor, extra = '') => (
@@ -173,37 +234,61 @@ function DesgloseVinculos({ mov, esDeudaSub, visibles }) {
 
       {items.length === 0 ? (
         <p className="italic text-slate-500 dark:text-slate-400 py-1">
-          {esFactura
-            ? `Sin ${esDeudaSub ? 'abonos' : 'pagos'} ni notas de crédito aplicados`
-            : 'No está imputado a ninguna factura'}
+          {esFactura ? `Sin ${esDeudaSub ? 'abonos' : 'pagos'} ni notas de crédito aplicados` : 'No está imputado a ninguna factura'}
         </p>
-      ) : items.map(a => (
-        <div key={a.mov_id} className="flex items-baseline justify-between gap-3 pl-2 border-l-2 border-indigo-200 dark:border-indigo-800">
-          <span className="flex items-center gap-1.5 min-w-0 flex-wrap text-slate-600 dark:text-slate-300">
-            {esFactura
-              ? (a.tipo === 'nota_credito'
-                  ? <><FileText size={11} className="text-purple-500 shrink-0" /> NC</>
-                  : <><ArrowDownCircle size={11} className="text-blue-600 dark:text-blue-400 shrink-0" /> {esDeudaSub ? 'Abono' : 'Pago'}</>)
-              : <><FileText size={11} className="text-amber-600 dark:text-amber-400 shrink-0" /> {esDeudaSub ? 'Deuda' : 'Factura'}</>}
-            <span className="tabular-nums text-slate-500 dark:text-slate-400">{a.fecha || 'sin fecha'}</span>
-            {!a.explicito && (
-              <span title="Imputado automáticamente por antigüedad (FIFO): no hubo vinculación manual" className="text-xs px-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400">auto</span>
-            )}
-            {!visibles.has(a.mov_id) && (
-              <span title="Está fuera del período mostrado" className="text-xs px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400">fuera del período</span>
-            )}
-          </span>
-          <span className="tabular-nums font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">−{fmt(a.monto)}</span>
-        </div>
-      ))}
+      ) : (
+        items.map(a => (
+          <div key={a.mov_id} className="flex items-baseline justify-between gap-3 pl-2 border-l-2 border-indigo-200 dark:border-indigo-800">
+            <span className="flex items-center gap-1.5 min-w-0 flex-wrap text-slate-600 dark:text-slate-300">
+              {esFactura ? (
+                a.tipo === 'nota_credito' ? (
+                  <>
+                    <FileText size={11} className="text-purple-500 shrink-0" /> NC
+                  </>
+                ) : (
+                  <>
+                    <ArrowDownCircle size={11} className="text-blue-600 dark:text-blue-400 shrink-0" /> {esDeudaSub ? 'Abono' : 'Pago'}
+                  </>
+                )
+              ) : (
+                <>
+                  <FileText size={11} className="text-amber-600 dark:text-amber-400 shrink-0" /> {esDeudaSub ? 'Deuda' : 'Factura'}
+                </>
+              )}
+              <span className="tabular-nums text-slate-500 dark:text-slate-400">{a.fecha || 'sin fecha'}</span>
+              {!a.explicito && (
+                <span
+                  title="Imputado automáticamente por antigüedad (FIFO): no hubo vinculación manual"
+                  className="text-xs px-1 rounded bg-slate-200 dark:bg-slate-700 text-slate-500 dark:text-slate-400"
+                >
+                  auto
+                </span>
+              )}
+              {!visibles.has(a.mov_id) && (
+                <span
+                  title="Está fuera del período mostrado"
+                  className="text-xs px-1 rounded bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400"
+                >
+                  fuera del período
+                </span>
+              )}
+            </span>
+            <span className="tabular-nums font-semibold text-blue-600 dark:text-blue-400 whitespace-nowrap">−{fmt(a.monto)}</span>
+          </div>
+        ))
+      )}
 
       <div className="pt-1 border-t border-slate-200 dark:border-slate-700">
         {esFactura
           ? fila(
               'Saldo',
-              resto <= 0.005
-                ? <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400"><CheckCircle2 size={12} /> Saldada</span>
-                : <span className={items.length ? 'text-amber-600 dark:text-amber-400' : ''}>{fmt(resto)}</span>
+              resto <= 0.005 ? (
+                <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400">
+                  <CheckCircle2 size={12} /> Saldada
+                </span>
+              ) : (
+                <span className={items.length ? 'text-amber-600 dark:text-amber-400' : ''}>{fmt(resto)}</span>
+              )
             )
           : fila('Sin aplicar', resto <= 0.005 ? fmt(0) : <span className="text-amber-600 dark:text-amber-400">{fmt(resto)}</span>)}
       </div>
@@ -215,12 +300,15 @@ function DesgloseVinculos({ mov, esDeudaSub, visibles }) {
 // imputó y si fue una vinculación manual o el reparto FIFO automático.
 function AplicadoChip({ monto, explicito }) {
   return (
-    <span className={`inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${
-      explicito
-        ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300'
-        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-    }`}>
-      <Link2 size={10} /> {fmt(monto)}{explicito ? '' : ' auto'}
+    <span
+      className={`inline-flex items-center gap-1 text-xs font-semibold px-1.5 py-0.5 rounded whitespace-nowrap ${
+        explicito
+          ? 'bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300'
+          : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+      }`}
+    >
+      <Link2 size={10} /> {fmt(monto)}
+      {explicito ? '' : ' auto'}
     </span>
   );
 }
@@ -234,26 +322,38 @@ function MovimientoCard({ m, esDeudaSub, camposNumericos, camposTexto, venc, isA
   const [abierto, setAbierto] = useState(false);
 
   const esFactura = m.tipo === 'factura';
-  const esPago    = m.tipo === 'pago';
-  const esNC      = m.tipo === 'nota_credito';
-  const esAjuste  = m.tipo === 'ajuste';
+  const esPago = m.tipo === 'pago';
+  const esNC = m.tipo === 'nota_credito';
+  const esAjuste = m.tipo === 'ajuste';
   const esAutoAjuste = esAjuste && m._ajuste_pago_id;
 
   // Un movimiento suma (factura/deuda) o resta (pago/abono/NC/ajuste): se muestra
   // el que corresponda, no las dos columnas con un guion en una.
-  const suma  = (m.monto || 0) > 0;
+  const suma = (m.monto || 0) > 0;
   const valor = suma ? m.monto : m.pago;
   const signo = suma ? '+' : '−';
   const colorValor = suma
-    ? (esDeudaSub ? 'text-orange-600 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100')
-    : esNC ? 'text-purple-700 dark:text-purple-400' : esAjuste ? 'text-orange-700 dark:text-orange-400' : esDeudaSub ? 'text-green-700 dark:text-green-400' : 'text-blue-700 dark:text-blue-400';
+    ? esDeudaSub
+      ? 'text-orange-600 dark:text-orange-400'
+      : 'text-slate-800 dark:text-slate-100'
+    : esNC
+      ? 'text-purple-700 dark:text-purple-400'
+      : esAjuste
+        ? 'text-orange-700 dark:text-orange-400'
+        : esDeudaSub
+          ? 'text-green-700 dark:text-green-400'
+          : 'text-blue-700 dark:text-blue-400';
 
   const extras = [
     ...camposNumericos.map(c => {
       const val = m.campos_extra?.[c.nombre];
       const n = Number(val);
       if (val === undefined || val === '' || isNaN(n)) return null;
-      return { label: c.nombre, valor: `${c.tipo === 'suma' ? '+' : '−'}${fmt(n)}`, tono: c.tipo === 'suma' ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400' };
+      return {
+        label: c.nombre,
+        valor: `${c.tipo === 'suma' ? '+' : '−'}${fmt(n)}`,
+        tono: c.tipo === 'suma' ? 'text-green-700 dark:text-green-400' : 'text-red-600 dark:text-red-400',
+      };
     }),
     ...camposTexto.map(c => {
       const val = m.campos_extra?.[c.nombre];
@@ -263,21 +363,27 @@ function MovimientoCard({ m, esDeudaSub, camposNumericos, camposTexto, venc, isA
 
   const hayDetalle = extras.length > 0 || esFactura;
 
-  const fondoTipo = esFactura && m.pagado
-    ? 'bg-green-50/50 dark:bg-green-900/10'
-    : (esPago || esNC) ? (esDeudaSub ? 'bg-green-50/40 dark:bg-green-900/10' : 'bg-blue-50/30 dark:bg-blue-900/10')
-    : esAjuste ? 'bg-orange-50/30 dark:bg-orange-900/10'
-    : esDeudaSub && esFactura ? 'bg-orange-50/30 dark:bg-orange-900/10'
-    : '';
+  const fondoTipo =
+    esFactura && m.pagado
+      ? 'bg-green-50/50 dark:bg-green-900/10'
+      : esPago || esNC
+        ? esDeudaSub
+          ? 'bg-green-50/40 dark:bg-green-900/10'
+          : 'bg-blue-50/30 dark:bg-blue-900/10'
+        : esAjuste
+          ? 'bg-orange-50/30 dark:bg-orange-900/10'
+          : esDeudaSub && esFactura
+            ? 'bg-orange-50/30 dark:bg-orange-900/10'
+            : '';
 
   // Modo foco: el movimiento enfocado y sus vinculados quedan destacados, todo
   // lo demás se atenúa. Sin foco activo, el fondo por tipo de siempre.
   const fondo = foco.activo
-    ? (foco.esFoco
-        ? 'bg-indigo-100/70 dark:bg-indigo-900/40 border-l-4 border-indigo-500'
-        : foco.vinculado
-          ? 'bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-300 dark:border-indigo-700'
-          : `${fondoTipo} opacity-40`)
+    ? foco.esFoco
+      ? 'bg-indigo-100/70 dark:bg-indigo-900/40 border-l-4 border-indigo-500'
+      : foco.vinculado
+        ? 'bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-300 dark:border-indigo-700'
+        : `${fondoTipo} opacity-40`
     : fondoTipo;
 
   return (
@@ -295,27 +401,38 @@ function MovimientoCard({ m, esDeudaSub, camposNumericos, camposTexto, venc, isA
             {foco.aplicado && <AplicadoChip monto={foco.aplicado.monto} explicito={foco.aplicado.explicito} />}
             <SinAplicarBadge mov={m} />
             {esFactura && (esDeudaSub || m.documento) && (
-              <span className={`inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded ${
-                esDeudaSub ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400'
-                  : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-              }`}>
+              <span
+                className={`inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded ${
+                  esDeudaSub
+                    ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400'
+                    : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                }`}
+              >
                 {esDeudaSub ? 'Deuda' : m.documento === 'remito' ? 'Remito' : 'Factura'}
               </span>
             )}
             {esPago && m.metodo_pago && (
-              <span className={`inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded ${
-                m.metodo_pago === 'efectivo'
-                  ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400'
-                  : 'bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400'
-              }`}>
-                {m.metodo_pago === 'efectivo' ? <><Banknote size={10} /> Efvo</> : <><ArrowLeftRight size={10} /> Transf</>}
+              <span
+                className={`inline-flex items-center gap-1 text-xs font-medium px-1.5 py-0.5 rounded ${
+                  m.metodo_pago === 'efectivo'
+                    ? 'bg-green-100 dark:bg-green-900/40 text-green-700 dark:text-green-400'
+                    : 'bg-sky-100 dark:bg-sky-900/40 text-sky-700 dark:text-sky-400'
+                }`}
+              >
+                {m.metodo_pago === 'efectivo' ? (
+                  <>
+                    <Banknote size={10} /> Efvo
+                  </>
+                ) : (
+                  <>
+                    <ArrowLeftRight size={10} /> Transf
+                  </>
+                )}
               </span>
             )}
           </div>
           <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-            {m.fecha
-              ? <span className="tabular-nums whitespace-nowrap">{fmtFecha(m.fecha)}</span>
-              : <span className="text-amber-500 italic">Sin fecha</span>}
+            {m.fecha ? <span className="tabular-nums whitespace-nowrap">{fmtFecha(m.fecha)}</span> : <span className="text-amber-500 italic">Sin fecha</span>}
             {venc && <span className={`text-xs px-1.5 py-0.5 rounded-full border font-medium whitespace-nowrap ${venc.cls}`}>{venc.label}</span>}
             {hayDetalle && <ChevronDown size={12} className={`shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />}
           </p>
@@ -325,13 +442,18 @@ function MovimientoCard({ m, esDeudaSub, camposNumericos, camposTexto, venc, isA
           <p className={`text-base font-bold tabular-nums whitespace-nowrap ${colorValor}`}>
             {(valor || 0) > 0 ? `${signo === '+' ? '' : signo}${fmt(valor)}` : <span className="text-slate-300 dark:text-slate-600">—</span>}
           </p>
-          {esFactura && (
-            (m.saldo ?? m.monto) <= 0.005
-              ? <p className="inline-flex items-center gap-1 text-xs text-green-700 dark:text-green-400"><CheckCircle2 size={11} /> Saldada</p>
-              : <p className={`text-xs tabular-nums ${m.saldo != null && m.saldo < m.monto - 0.005 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}>
-                  Saldo {fmt(m.saldo ?? m.monto)}
-                </p>
-          )}
+          {esFactura &&
+            ((m.saldo ?? m.monto) <= 0.005 ? (
+              <p className="inline-flex items-center gap-1 text-xs text-green-700 dark:text-green-400">
+                <CheckCircle2 size={11} /> Saldada
+              </p>
+            ) : (
+              <p
+                className={`text-xs tabular-nums ${m.saldo != null && m.saldo < m.monto - 0.005 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'}`}
+              >
+                Saldo {fmt(m.saldo ?? m.monto)}
+              </p>
+            ))}
         </div>
 
         {isAdmin && (
@@ -385,7 +507,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
   const [foco, setFoco] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [editingMov, setEditingMov] = useState(null);
-  const [loading, setLoading] = useState(true);      // primera carga: pantalla completa
+  const [loading, setLoading] = useState(true); // primera carga: pantalla completa
   // Clave (subrubro + período) de los datos cargados; ver `recargando` más abajo.
   const [claveCargada, setClaveCargada] = useState(null);
   const [viewMode, setViewMode] = useState('tabla');
@@ -409,25 +531,39 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
   // Cadenas de promesas (no async/await): el estado solo se toca en los callbacks.
   const cargar = () => {
     const clave = claveDatos;
-    return movimientosApi.getBySubrubro(subrubro.id, params)
+    return movimientosApi
+      .getBySubrubro(subrubro.id, params)
       .then(setData)
-      .catch(err => { toast.error(getErrorMsg(err)); })
-      .finally(() => { setClaveCargada(clave); setLoading(false); });
+      .catch(err => {
+        toast.error(getErrorMsg(err));
+      })
+      .finally(() => {
+        setClaveCargada(clave);
+        setLoading(false);
+      });
   };
 
-  const cargarTodos = () => movimientosApi.getBySubrubro(subrubro.id).then(d => {
-    setTodosMovs(d.movimientos);
-    const pendientes = d.movimientos.filter(m =>
-      (m.tipo === 'factura' || (!m.tipo && (m.monto || 0) > 0)) && !m.pagado
-    );
-    setTodasFacturasPendientes(pendientes);
-  });
+  const cargarTodos = () =>
+    movimientosApi.getBySubrubro(subrubro.id).then(d => {
+      setTodosMovs(d.movimientos);
+      const pendientes = d.movimientos.filter(m => (m.tipo === 'factura' || (!m.tipo && (m.monto || 0) > 0)) && !m.pagado);
+      setTodasFacturasPendientes(pendientes);
+    });
 
-  useEffect(() => { camposApi.getByRubro(rubro.id).then(setCampos).catch(() => {}); }, [rubro.id]);
-  useEffect(() => { cargar(); }, [subrubro.id, rango, mesActual, custom.desde, custom.hasta]);
-  useEffect(() => { cargarTodos(); }, [subrubro.id]);
+  useEffect(() => {
+    camposApi
+      .getByRubro(rubro.id)
+      .then(setCampos)
+      .catch(() => {});
+  }, [rubro.id]);
+  useEffect(() => {
+    cargar();
+  }, [subrubro.id, rango, mesActual, custom.desde, custom.hasta]);
+  useEffect(() => {
+    cargarTodos();
+  }, [subrubro.id]);
 
-  const handleSave = async (formData) => {
+  const handleSave = async formData => {
     const { tipo, facturas_vinculadas_ids, concepto_diferencia, ...rest } = formData;
     const tieneVinculacion = facturas_vinculadas_ids?.length > 0;
     const esPagoONC = tipo === 'pago' || tipo === 'nota_credito';
@@ -438,7 +574,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
 
     try {
       if (esPagoONC && (tieneVinculacion || (editingMov && teniaVinculacion))) {
-
         const payload = {
           tipo,
           fecha: rest.fecha,
@@ -475,17 +610,28 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
     }
   };
 
-  const handleDelete = (mov) => {
-    const nombreTipo = mov._ajuste_pago_id ? 'el ajuste automático'
-      : mov.tipo === 'pago' ? (esDeudaSub ? 'el abono' : 'el pago')
-      : mov.tipo === 'nota_credito' ? 'la nota de crédito'
-      : mov.tipo === 'factura' ? (esDeudaSub ? 'la deuda' : mov.documento === 'remito' ? 'el remito' : 'la factura')
-      : 'el movimiento';
+  const handleDelete = mov => {
+    const nombreTipo = mov._ajuste_pago_id
+      ? 'el ajuste automático'
+      : mov.tipo === 'pago'
+        ? esDeudaSub
+          ? 'el abono'
+          : 'el pago'
+        : mov.tipo === 'nota_credito'
+          ? 'la nota de crédito'
+          : mov.tipo === 'factura'
+            ? esDeudaSub
+              ? 'la deuda'
+              : mov.documento === 'remito'
+                ? 'el remito'
+                : 'la factura'
+            : 'el movimiento';
     const importe = (mov.monto || 0) > 0 ? mov.monto : mov.pago;
     const message = `¿Borrar ${nombreTipo} del ${fmtFecha(mov.fecha) || 'sin fecha'} por ${fmt(importe)}?`;
-    const detail = (mov.tipo === 'pago' || mov.tipo === 'nota_credito') && !mov._ajuste_pago_id
-      ? 'También se borra su ajuste automático, si tiene uno. No se puede deshacer.'
-      : 'No se puede deshacer.';
+    const detail =
+      (mov.tipo === 'pago' || mov.tipo === 'nota_credito') && !mov._ajuste_pago_id
+        ? 'También se borra su ajuste automático, si tiene uno. No se puede deshacer.'
+        : 'No se puede deshacer.';
     setConfirmModal({
       message,
       detail,
@@ -499,7 +645,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
     });
   };
 
-  const handleEdit = (m) => {
+  const handleEdit = m => {
     if (m.tipo === 'ajuste' && m._ajuste_pago_id) {
       toast.error('Este ajuste fue generado automáticamente. Editá el pago vinculado para modificarlo.');
       return;
@@ -533,9 +679,8 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
 
   // Factura pendiente cuyo vencimiento es el más próximo. Se muestra su saldo
   // ACTUAL (monto original − pagos − NC aplicadas), no el monto original.
-  const proximaAVencer = todasFacturasPendientes
-    .filter(m => m.fecha_vencimiento)
-    .sort((a, b) => a.fecha_vencimiento.localeCompare(b.fecha_vencimiento))[0] || null;
+  const proximaAVencer =
+    todasFacturasPendientes.filter(m => m.fecha_vencimiento).sort((a, b) => a.fecha_vencimiento.localeCompare(b.fecha_vencimiento))[0] || null;
   const saldoAVencer = proximaAVencer ? (proximaAVencer.saldo ?? proximaAVencer.monto ?? 0) : 0;
   const vencProxima = vencimientoLabel(proximaAVencer?.fecha_vencimiento);
 
@@ -573,20 +718,20 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
   }, [foco, data.movimientos]);
 
   const SIN_FOCO = { activo: false, esFoco: false, vinculado: false, aplicado: null, visibles: new Set() };
-  const focoDe = (m) => vinculo
-    ? {
-        activo: true,
-        esFoco: m.id === vinculo.id,
-        vinculado: vinculo.montoPorId.has(m.id),
-        aplicado: vinculo.montoPorId.get(m.id) || null,
-        visibles: vinculo.visibles,
-      }
-    : SIN_FOCO;
+  const focoDe = m =>
+    vinculo
+      ? {
+          activo: true,
+          esFoco: m.id === vinculo.id,
+          vinculado: vinculo.montoPorId.has(m.id),
+          aplicado: vinculo.montoPorId.get(m.id) || null,
+          visibles: vinculo.visibles,
+        }
+      : SIN_FOCO;
 
   if (loading) return <Skeleton />;
 
-  const esFacturaPendiente = (m) =>
-    (m.tipo === 'factura' || (!m.tipo && (m.monto || 0) > 0)) && (m.saldo ?? m.monto ?? 0) > 0.005;
+  const esFacturaPendiente = m => (m.tipo === 'factura' || (!m.tipo && (m.monto || 0) > 0)) && (m.saldo ?? m.monto ?? 0) > 0.005;
 
   const movsDetallados = movsConTotal().filter(m => {
     if (estadoFiltro === 'todos') return true;
@@ -597,17 +742,24 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
 
   // Movimientos del subrubro que el rango activo está dejando afuera.
   const ocultosPorRango = Math.max(0, todosMovs.length - data.movimientos.length);
-  const etiquetaRango = rango === '30d' ? `últimos ${DIAS_RANGO_DEFAULT} días`
-    : rango === 'mes' ? parseMes(mesActual)
-    : rango === 'custom'
-      ? [custom.desde && `desde ${fmtFecha(custom.desde)}`, custom.hasta && `hasta ${fmtFecha(custom.hasta)}`].filter(Boolean).join(' ') || 'todo el historial'
-      : 'todo el historial';
+  const etiquetaRango =
+    rango === '30d'
+      ? `últimos ${DIAS_RANGO_DEFAULT} días`
+      : rango === 'mes'
+        ? parseMes(mesActual)
+        : rango === 'custom'
+          ? [custom.desde && `desde ${fmtFecha(custom.desde)}`, custom.hasta && `hasta ${fmtFecha(custom.hasta)}`].filter(Boolean).join(' ') ||
+            'todo el historial'
+          : 'todo el historial';
 
   return (
     <div>
       <div className="flex items-center gap-3 mb-5">
         <div className="min-w-0">
-          <button onClick={onBack} className="-ml-1 px-1 min-h-11 sm:min-h-8 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm flex items-center gap-1 max-w-full">
+          <button
+            onClick={onBack}
+            className="-ml-1 px-1 min-h-11 sm:min-h-8 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm flex items-center gap-1 max-w-full"
+          >
             <ArrowLeft size={15} className="shrink-0" /> <span className="truncate">{rubro.nombre}</span>
           </button>
           <div className="flex items-center gap-2 min-w-0">
@@ -626,7 +778,9 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-2 sm:gap-3 mb-6">
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 sm:p-4 min-w-0">
           <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">{esDeudaSub ? 'Total adeudado' : 'Total facturado'}</p>
-          <p className={`text-base sm:text-xl font-bold mt-1 tabular-nums whitespace-nowrap ${esDeudaSub ? 'text-orange-700 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}`}>
+          <p
+            className={`text-base sm:text-xl font-bold mt-1 tabular-nums whitespace-nowrap ${esDeudaSub ? 'text-orange-700 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}`}
+          >
             {fmt(data.movimientos.reduce((s, m) => s + (m.monto || 0), 0))}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{etiquetaRango}</p>
@@ -640,25 +794,40 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
         </div>
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 sm:p-4 min-w-0">
           <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">{esDeudaSub ? 'Deuda a vencer' : 'Saldo a vencer'}</p>
-          <p className="text-base sm:text-xl font-bold text-amber-700 dark:text-amber-400 mt-1 tabular-nums whitespace-nowrap">
-            {fmt(saldoAVencer)}
-          </p>
+          <p className="text-base sm:text-xl font-bold text-amber-700 dark:text-amber-400 mt-1 tabular-nums whitespace-nowrap">{fmt(saldoAVencer)}</p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{vencProxima ? vencProxima.label : 'Sin vencimientos'}</p>
         </div>
-        <div className={`rounded-xl p-3 sm:p-4 border min-w-0 ${saldoPositivo ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800'}`}>
+        <div
+          className={`rounded-xl p-3 sm:p-4 border min-w-0 ${saldoPositivo ? 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700' : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800'}`}
+        >
           <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">{esDeudaSub ? 'Saldo a cobrar' : 'Saldo pendiente'}</p>
-          <p className={`text-base sm:text-xl font-bold mt-1 tabular-nums whitespace-nowrap ${!saldoPositivo ? 'text-red-600 dark:text-red-400' : esDeudaSub && saldoFinal > 0.005 ? 'text-orange-700 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}`}>{fmt(saldoFinal)}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{todasFacturasPendientes.length} {esDeudaSub ? 'deuda' : 'factura'}{todasFacturasPendientes.length !== 1 ? 's' : ''}</p>
+          <p
+            className={`text-base sm:text-xl font-bold mt-1 tabular-nums whitespace-nowrap ${!saldoPositivo ? 'text-red-600 dark:text-red-400' : esDeudaSub && saldoFinal > 0.005 ? 'text-orange-700 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}`}
+          >
+            {fmt(saldoFinal)}
+          </p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            {todasFacturasPendientes.length} {esDeudaSub ? 'deuda' : 'factura'}
+            {todasFacturasPendientes.length !== 1 ? 's' : ''}
+          </p>
         </div>
       </div>
 
       <div className="flex bg-slate-100 dark:bg-slate-700 rounded-lg p-0.5 text-xs font-medium mb-4 w-fit">
-        {[['tabla', 'Tabla'], ['calendario', 'Calendario']].map(([v, l]) => (
+        {[
+          ['tabla', 'Tabla'],
+          ['calendario', 'Calendario'],
+        ].map(([v, l]) => (
           <button
             key={v}
-            onClick={() => { setViewMode(v); if (v === 'calendario') cargarTodos(); }}
+            onClick={() => {
+              setViewMode(v);
+              if (v === 'calendario') cargarTodos();
+            }}
             className={`px-4 py-1.5 pointer-coarse:min-h-11 rounded-md transition-colors ${viewMode === v ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
-          >{l}</button>
+          >
+            {l}
+          </button>
         ))}
       </div>
 
@@ -679,24 +848,37 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                   if (f.val === 'mes') setMesActual(mesActualKey());
                 }}
                 className={`px-2.5 py-1 min-h-10 sm:min-h-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-md text-xs font-medium transition-colors ${rango === f.val ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
-              >{f.label}</button>
+              >
+                {f.label}
+              </button>
             ))}
           </div>
           <InfoTooltip
             width="w-64"
-            text={<>Al entrar se muestran los <b>últimos {DIAS_RANGO_DEFAULT} días</b> para que la vista cargue rápido. Los importes del resumen y el total corrido se calculan sobre el período elegido; el <b>saldo pendiente</b> siempre es el del subrubro completo.<br /><br />“{DIAS_RANGO_DEFAULT}d” no corta hacia adelante: los pagos programados en la Caja se fechan en el vencimiento y pueden ser futuros.</>}
+            text={
+              <>
+                Al entrar se muestran los <b>últimos {DIAS_RANGO_DEFAULT} días</b> para que la vista cargue rápido. Los importes del resumen y el total corrido
+                se calculan sobre el período elegido; el <b>saldo pendiente</b> siempre es el del subrubro completo.
+                <br />
+                <br />“{DIAS_RANGO_DEFAULT}d” no corta hacia adelante: los pagos programados en la Caja se fechan en el vencimiento y pueden ser futuros.
+              </>
+            }
           />
           {rango === 'custom' && (
             <div className="flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1">
               <input
-                type="date" value={custom.desde} max={custom.hasta || undefined}
+                type="date"
+                value={custom.desde}
+                max={custom.hasta || undefined}
                 onChange={e => setCustom(c => ({ ...c, desde: e.target.value }))}
                 aria-label="Desde"
                 className="bg-transparent text-xs text-slate-700 dark:text-slate-200 outline-none"
               />
               <span className="text-slate-300 dark:text-slate-600 text-xs">→</span>
               <input
-                type="date" value={custom.hasta} min={custom.desde || undefined}
+                type="date"
+                value={custom.hasta}
+                min={custom.desde || undefined}
                 onChange={e => setCustom(c => ({ ...c, hasta: e.target.value }))}
                 aria-label="Hasta"
                 className="bg-transparent text-xs text-slate-700 dark:text-slate-200 outline-none"
@@ -713,20 +895,30 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                 key={f.val}
                 onClick={() => setEstadoFiltro(f.val)}
                 className={`px-2.5 py-1 min-h-10 sm:min-h-0 pointer-coarse:min-h-11 pointer-coarse:min-w-11 rounded-md text-xs font-medium transition-colors ${estadoFiltro === f.val ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`}
-              >{f.label}</button>
+              >
+                {f.label}
+              </button>
             ))}
           </div>
           {/* Navegación por mes (solo en el rango "Este mes") */}
           {rango === 'mes' && (
             <div className="flex items-center gap-1 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg p-1">
-              <button onClick={() => setMesActual(mesAnterior(mesActual))} aria-label="Mes anterior" className="px-3 py-1 min-h-10 sm:min-h-0 pointer-coarse:min-h-11 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 text-base sm:text-sm font-medium">‹</button>
+              <button
+                onClick={() => setMesActual(mesAnterior(mesActual))}
+                aria-label="Mes anterior"
+                className="px-3 py-1 min-h-10 sm:min-h-0 pointer-coarse:min-h-11 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 text-base sm:text-sm font-medium"
+              >
+                ‹
+              </button>
               <span className="px-3 py-1 text-sm font-semibold text-slate-700 dark:text-slate-200 min-w-20 text-center">{parseMes(mesActual)}</span>
               <button
                 onClick={() => setMesActual(mesSiguiente(mesActual))}
                 disabled={mesActual >= mesActualKey()}
                 aria-label="Mes siguiente"
                 className="px-3 py-1 min-h-10 sm:min-h-0 pointer-coarse:min-h-11 rounded text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 text-sm font-medium disabled:opacity-30"
-              >›</button>
+              >
+                ›
+              </button>
             </div>
           )}
         </div>
@@ -734,39 +926,48 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
           <button
             onClick={() => setShowExportModal(true)}
             className="bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 px-3 py-1.5 min-h-11 sm:min-h-0 pointer-coarse:min-h-11 rounded-lg text-sm hover:bg-emerald-100 dark:hover:bg-emerald-900/50 flex items-center gap-1.5"
-          ><Download size={14} /> Excel</button>
+          >
+            <Download size={14} /> Excel
+          </button>
           {isAdmin && (
             <button
-              onClick={() => setConfirmModal({
-                message: `¿Borrar TODOS los movimientos de "${subrubro.nombre}"?`,
-                detail: `Se eliminan ${todosMovs.length} movimientos (facturas, pagos y notas de crédito). No se puede deshacer.`,
-                requireText: 'BORRAR',
-                confirmLabel: 'Borrar todo',
-                onConfirm: async () => {
-                  await subrubrosApi.clearMovimientos(subrubro.id);
-                  setConfirmModal(null);
-                  cargar();
-                  cargarTodos();
-                  toast.success('Movimientos eliminados');
-                },
-              })}
+              onClick={() =>
+                setConfirmModal({
+                  message: `¿Borrar TODOS los movimientos de "${subrubro.nombre}"?`,
+                  detail: `Se eliminan ${todosMovs.length} movimientos (facturas, pagos y notas de crédito). No se puede deshacer.`,
+                  requireText: 'BORRAR',
+                  confirmLabel: 'Borrar todo',
+                  onConfirm: async () => {
+                    await subrubrosApi.clearMovimientos(subrubro.id);
+                    setConfirmModal(null);
+                    cargar();
+                    cargarTodos();
+                    toast.success('Movimientos eliminados');
+                  },
+                })
+              }
               className="order-last sm:order-first text-red-600 dark:text-red-400 px-3 py-1.5 min-h-11 sm:min-h-0 pointer-coarse:min-h-11 rounded-lg text-sm hover:bg-red-50 dark:hover:bg-red-900/30 flex items-center gap-1.5 sm:mr-2"
-            ><Trash2 size={14} /> Vaciar</button>
+            >
+              <Trash2 size={14} /> Vaciar
+            </button>
           )}
           {isAdmin && (
             <button
-              onClick={() => { setEditingMov(null); setShowForm(true); }}
+              onClick={() => {
+                setEditingMov(null);
+                setShowForm(true);
+              }}
               className="bg-blue-600 text-white px-4 py-1.5 min-h-11 sm:min-h-0 pointer-coarse:min-h-11 rounded-lg text-sm font-medium hover:bg-blue-700 shadow-sm"
-            >+ Movimiento</button>
+            >
+              + Movimiento
+            </button>
           )}
         </div>
       </div>
 
       {/* Historial de descuentos por pago del proveedor (solo si aplica y hubo alguno).
           Sin rango: muestra el histórico completo del subrubro. */}
-      {subrubro.aplica_descuento && (
-        <DescuentosPanel subrubroId={subrubro.id} titulo="Descuentos obtenidos" compact />
-      )}
+      {subrubro.aplica_descuento && <DescuentosPanel subrubroId={subrubro.id} titulo="Descuentos obtenidos" compact />}
 
       {viewMode === 'calendario' && <CalendarioSubrubro movimientos={todosMovs} />}
 
@@ -775,7 +976,12 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 px-3 py-2 rounded-lg bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/60 text-xs text-amber-800 dark:text-amber-300">
           <span>
             Mostrando <b>{etiquetaRango}</b>
-            {ocultosPorRango > 0 && <> · {ocultosPorRango} movimiento{ocultosPorRango !== 1 ? 's' : ''} fuera del período</>}
+            {ocultosPorRango > 0 && (
+              <>
+                {' '}
+                · {ocultosPorRango} movimiento{ocultosPorRango !== 1 ? 's' : ''} fuera del período
+              </>
+            )}
           </span>
           <button onClick={() => setRango('todo')} className="font-semibold underline hover:no-underline">
             Ver todo
@@ -792,273 +998,337 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
             {vinculo.fueraDeRango > 0 && <> · {vinculo.fueraDeRango} fuera del período mostrado</>}
           </span>
           {vinculo.fueraDeRango > 0 && (
-            <button onClick={() => setRango('todo')} className="font-semibold underline hover:no-underline">Ver todo</button>
+            <button onClick={() => setRango('todo')} className="font-semibold underline hover:no-underline">
+              Ver todo
+            </button>
           )}
-          <button onClick={() => setFoco(null)} className="font-semibold underline hover:no-underline">Quitar resaltado</button>
+          <button onClick={() => setFoco(null)} className="font-semibold underline hover:no-underline">
+            Quitar resaltado
+          </button>
         </div>
       )}
 
       {/* Tabla. Al cambiar de filtro solo se atenúa la lista: la vista no se
           desmonta ni vuelve al estado "Cargando..." de pantalla completa. */}
       {viewMode === 'tabla' && (
-      <div className={recargando ? 'opacity-50 pointer-events-none transition-opacity' : 'transition-opacity'}>
-      {movsDetallados.length === 0 ? (
-        <div className="text-center py-16 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
-          <Wallet size={40} className="mx-auto mb-3 text-slate-300 dark:text-slate-600" />
-          <p className="font-medium">
-            {estadoFiltro !== 'todos'
-              ? `Sin facturas ${estadoFiltro} en ${etiquetaRango}`
-              : `Sin movimientos en ${etiquetaRango}`}
-          </p>
-          {ocultosPorRango > 0 && (
-            <button onClick={() => setRango('todo')} className="mt-2 text-blue-600 hover:underline text-sm block mx-auto">
-              Ver los {ocultosPorRango} movimientos del historial
-            </button>
-          )}
-          {isAdmin && (
-            <button onClick={() => setShowForm(true)} className="mt-3 text-blue-600 hover:underline text-sm">
-              Agregar el primero
-            </button>
-          )}
-        </div>
-      ) : (
-        <div>
-        {/* Mobile: una card por movimiento (ver MovimientoCard). */}
-        <div className="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800 divide-y divide-slate-100 dark:divide-slate-700 overflow-hidden">
-          {movsDetallados.map(m => {
-            const esFact = m.tipo === 'factura';
-            const saldada = esFact && ((m.saldo ?? m.monto) <= 0.005 || m.pagado === true);
-            return (
-              <MovimientoCard
-                key={m.id}
-                m={m}
-                esDeudaSub={esDeudaSub}
-                camposNumericos={camposNumericos}
-                camposTexto={camposTexto}
-                venc={saldada ? null : vencimientoLabel(m.fecha_vencimiento)}
-                isAdmin={isAdmin}
-                onEdit={handleEdit}
-                onDelete={handleDelete}
-                foco={focoDe(m)}
-                onFoco={setFoco}
-              />
-            );
-          })}
-        </div>
+        <div className={recargando ? 'opacity-50 pointer-events-none transition-opacity' : 'transition-opacity'}>
+          {movsDetallados.length === 0 ? (
+            <div className="text-center py-16 text-slate-500 dark:text-slate-400 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl">
+              <Wallet size={40} className="mx-auto mb-3 text-slate-300 dark:text-slate-600" />
+              <p className="font-medium">
+                {estadoFiltro !== 'todos' ? `Sin facturas ${estadoFiltro} en ${etiquetaRango}` : `Sin movimientos en ${etiquetaRango}`}
+              </p>
+              {ocultosPorRango > 0 && (
+                <button onClick={() => setRango('todo')} className="mt-2 text-blue-600 hover:underline text-sm block mx-auto">
+                  Ver los {ocultosPorRango} movimientos del historial
+                </button>
+              )}
+              {isAdmin && (
+                <button onClick={() => setShowForm(true)} className="mt-3 text-blue-600 hover:underline text-sm">
+                  Agregar el primero
+                </button>
+              )}
+            </div>
+          ) : (
+            <div>
+              {/* Mobile: una card por movimiento (ver MovimientoCard). */}
+              <div className="lg:hidden rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800 divide-y divide-slate-100 dark:divide-slate-700 overflow-hidden">
+                {movsDetallados.map(m => {
+                  const esFact = m.tipo === 'factura';
+                  const saldada = esFact && ((m.saldo ?? m.monto) <= 0.005 || m.pagado === true);
+                  return (
+                    <MovimientoCard
+                      key={m.id}
+                      m={m}
+                      esDeudaSub={esDeudaSub}
+                      camposNumericos={camposNumericos}
+                      camposTexto={camposTexto}
+                      venc={saldada ? null : vencimientoLabel(m.fecha_vencimiento)}
+                      isAdmin={isAdmin}
+                      onEdit={handleEdit}
+                      onDelete={handleDelete}
+                      foco={focoDe(m)}
+                      onFoco={setFoco}
+                    />
+                  );
+                })}
+              </div>
 
-        <TableScroll className="hidden lg:block rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800 overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-50 dark:bg-slate-700/60 border-b border-slate-200 dark:border-slate-700">
-                <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide sticky left-0 z-10 bg-slate-50 dark:bg-slate-700/60">Fecha</th>
-                <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{esDeudaSub ? 'Deuda' : 'Monto'}</th>
-                <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{esDeudaSub ? 'Abono' : 'Pago'}</th>
-                <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Saldo</th>
-                {camposNumericos.map(c => (
-                  <th key={c.id} className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{c.nombre}</th>
-                ))}
-                <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide" title="Saldo corrido del período: facturas menos pagos y notas de crédito">Saldo acum.</th>
-                <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Estado</th>
-                {camposTexto.map(c => (
-                  <th key={c.id} className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">{c.nombre}</th>
-                ))}
-                {hayVencimientos && (
-                  <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Vencimiento</th>
-                )}
-                <th className="px-3 sm:px-4 py-3 sticky right-0 z-10 bg-slate-50 dark:bg-slate-700"><span className="sr-only">Acciones</span></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
-              {movsDetallados.map(m => {
-                const esFactura = m.tipo === 'factura';
-                const esPago = m.tipo === 'pago';
-                const esNC = m.tipo === 'nota_credito';
-                const esAjuste = m.tipo === 'ajuste';
-                const esAutoAjuste = esAjuste && m._ajuste_pago_id;
-                // Una factura saldada (sin saldo pendiente o marcada como pagada) ya no
-                // tiene vencimiento que mostrar, aunque conserve su fecha_vencimiento.
-                const saldada = esFactura && ((m.saldo ?? m.monto) <= 0.005 || m.pagado === true);
-                const venc = saldada ? null : vencimientoLabel(m.fecha_vencimiento);
-
-                const f = focoDe(m);
-                const destacado = f.esFoco || f.vinculado;
-
-                const rowCls = esFactura && m.pagado
-                  ? 'bg-green-50/50 dark:bg-green-900/10'
-                  : (esPago || esNC) ? (esDeudaSub ? 'bg-green-50/40 dark:bg-green-900/10' : 'bg-blue-50/30 dark:bg-blue-900/10')
-                  : esAjuste ? 'bg-orange-50/30 dark:bg-orange-900/10'
-                  : esDeudaSub && esFactura ? 'bg-orange-50/30 dark:bg-orange-900/10'
-                  : '';
-
-                // En modo foco el fondo por tipo cede al del resaltado, y el resto
-                // de las filas se atenúa para que el vínculo salte a la vista.
-                const focoBg = f.esFoco ? 'bg-indigo-100/70 dark:bg-indigo-900/40'
-                  : f.vinculado ? 'bg-indigo-50 dark:bg-indigo-950/40'
-                  : '';
-                const rowFinal = f.activo
-                  ? (destacado ? focoBg : `${rowCls} opacity-40`)
-                  : rowCls;
-                // La celda sticky tapa el fondo de la fila, así que lleva el suyo.
-                const stickyBg = f.activo && destacado
-                  ? (f.esFoco ? 'bg-indigo-100 dark:bg-indigo-900/70' : 'bg-indigo-50 dark:bg-indigo-950/70')
-                  : 'bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-700/50';
-                const acento = f.esFoco ? 'border-l-4 border-indigo-500'
-                  : f.vinculado ? 'border-l-4 border-indigo-300 dark:border-indigo-700'
-                  : '';
-
-                return (
-                  <Fragment key={m.id}>
-                  <tr className={`group hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${rowFinal}`}>
-                    {/* El 👁 vive en la columna sticky: queda a mano aunque la tabla
-                        esté scrolleada a la derecha. */}
-                    <td className={`px-3 sm:px-4 py-3 whitespace-nowrap font-medium sticky left-0 z-10 ${stickyBg} ${acento}`}>
-                      <span className="flex items-center gap-1.5">
-                        <FocoBtn mov={m} activo={f.esFoco} onToggle={setFoco} />
-                        {m.fecha
-                          ? <span className="text-slate-600 dark:text-slate-300">{fmtFecha(m.fecha)}</span>
-                          : <span className="text-amber-600 dark:text-amber-400 text-xs italic">Sin fecha</span>
-                        }
-                      </span>
-                    </td>
-
-                    <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
-                      {(m.monto || 0) > 0
-                        ? <span className={esDeudaSub ? 'text-orange-700 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}>{fmt(m.monto)}</span>
-                        : <span className="text-slate-300 dark:text-slate-600">—</span>
-                      }
-                    </td>
-
-                    <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
-                      {(m.pago || 0) > 0 ? (
-                        <span className={esNC ? 'text-purple-700 dark:text-purple-400' : esAjuste ? 'text-orange-700 dark:text-orange-400' : esDeudaSub ? 'text-green-700 dark:text-green-400' : 'text-blue-700 dark:text-blue-400'}>
-                          −{fmt(m.pago)}
-                        </span>
-                      ) : <span className="text-slate-300">—</span>
-                      }
-                      {esPago && m.metodo_pago && (
-                        <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
-                          {m.metodo_pago === 'efectivo' ? 'Efectivo' : 'Transferencia'}
-                        </span>
+              <TableScroll className="hidden lg:block rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800 overflow-hidden">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="bg-slate-50 dark:bg-slate-700/60 border-b border-slate-200 dark:border-slate-700">
+                      <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide sticky left-0 z-10 bg-slate-50 dark:bg-slate-700/60">
+                        Fecha
+                      </th>
+                      <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                        {esDeudaSub ? 'Deuda' : 'Monto'}
+                      </th>
+                      <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                        {esDeudaSub ? 'Abono' : 'Pago'}
+                      </th>
+                      <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Saldo</th>
+                      {camposNumericos.map(c => (
+                        <th
+                          key={c.id}
+                          className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+                        >
+                          {c.nombre}
+                        </th>
+                      ))}
+                      <th
+                        className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+                        title="Saldo corrido del período: facturas menos pagos y notas de crédito"
+                      >
+                        Saldo acum.
+                      </th>
+                      <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Estado</th>
+                      {camposTexto.map(c => (
+                        <th key={c.id} className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                          {c.nombre}
+                        </th>
+                      ))}
+                      {hayVencimientos && (
+                        <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                          Vencimiento
+                        </th>
                       )}
-                    </td>
-
-                    {/* Saldo pendiente por factura (monto − NC/pagos vinculados) */}
-                    <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
-                      {esFactura ? (
-                        (m.saldo ?? m.monto) <= 0.005
-                          ? <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400 text-xs"><CheckCircle2 size={12} /> Saldada</span>
-                          : <span className={m.saldo != null && m.saldo < m.monto - 0.005 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-200'}>
-                              {fmt(m.saldo ?? m.monto)}
-                            </span>
-                      ) : <span className="text-slate-300">—</span>}
-                    </td>
-
-                    {camposNumericos.map(c => {
-                      const val = m.campos_extra?.[c.nombre];
-                      const n = Number(val);
-                      return (
-                        <td key={c.id} className="px-3 sm:px-4 py-3 text-right whitespace-nowrap">
-                          {val !== undefined && val !== '' && !isNaN(n)
-                            ? <span className={c.tipo === 'suma' ? 'text-green-700 dark:text-green-400 font-medium' : 'text-red-600 dark:text-red-400 font-medium'}>
-                                {c.tipo === 'suma' ? '+' : '−'}{fmt(n)}
-                              </span>
-                            : <span className="text-slate-300">—</span>
-                          }
-                        </td>
-                      );
-                    })}
-
-                    <td className={`px-3 sm:px-4 py-3 text-right font-bold whitespace-nowrap ${m._total >= 0 ? 'text-slate-800 dark:text-slate-100' : 'text-red-600'}`}>
-                      {fmt(m._total)}
-                    </td>
-
-                    <td className="px-3 sm:px-4 py-3">
-                      <span className="flex flex-wrap items-center gap-1">
-                        <TipoBadge mov={m} deuda={esDeudaSub} />
-                          {esFactura && (esDeudaSub || m.documento) && (
-                            <span
-                              className={`inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded ${
-                                esDeudaSub
-                                  ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400'
-                                  : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-                              }`}
-                            >
-                              {esDeudaSub ? 'Deuda' : m.documento === 'remito' ? 'Remito' : 'Factura'}
-                            </span>
-                          )}
-                        {f.aplicado && <AplicadoChip monto={f.aplicado.monto} explicito={f.aplicado.explicito} />}
-                        <SinAplicarBadge mov={m} />
-                      </span>
-                    </td>
-
-                    {camposTexto.map(c => {
-                      const val = m.campos_extra?.[c.nombre];
-                      return (
-                        // title: el texto se trunca a 9rem, así el valor completo queda accesible al hover.
-                        <td key={c.id} title={val || undefined}
-                          className="px-3 sm:px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 max-w-36 truncate">
-                          {val || <span className="text-slate-300 dark:text-slate-600 font-normal">—</span>}
-                        </td>
-                      );
-                    })}
-
-                    {hayVencimientos && (
-                      <td className="px-3 sm:px-4 py-3">
-                        {venc
-                          ? <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${venc.cls}`}>{venc.label}</span>
-                          : <span className="text-slate-300">—</span>
-                        }
-                      </td>
-                    )}
-
-                    <td className={`px-3 sm:px-4 py-3 text-right whitespace-nowrap sticky right-0 z-10 ${stickyBg}`}>
-                      {isAdmin && (
-                        <>
-                          {!esAutoAjuste && (
-                            <button onClick={() => handleEdit(m)} className="text-blue-600 dark:text-blue-400 hover:underline text-xs px-1.5 py-1 mr-2">Editar</button>
-                          )}
-                          <button onClick={() => handleDelete(m)} className="text-red-600 dark:text-red-400 hover:underline text-xs px-1.5 py-1">Borrar</button>
-                        </>
-                      )}
-                    </td>
-                  </tr>
-
-                  {/* Desglose del movimiento enfocado, justo debajo de su fila. */}
-                  {f.esFoco && (
-                    <tr className="bg-indigo-50/60 dark:bg-indigo-950/30">
-                      <td colSpan={totalCols} className="px-4 sm:px-6 py-3 border-l-4 border-indigo-500">
-                        <DesgloseVinculos mov={m} esDeudaSub={esDeudaSub} visibles={vinculo.visibles} />
-                      </td>
+                      <th className="px-3 sm:px-4 py-3 sticky right-0 z-10 bg-slate-50 dark:bg-slate-700">
+                        <span className="sr-only">Acciones</span>
+                      </th>
                     </tr>
-                  )}
-                  </Fragment>
-                );
-              })}
-            </tbody>
-          </table>
-        </TableScroll>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-slate-700">
+                    {movsDetallados.map(m => {
+                      const esFactura = m.tipo === 'factura';
+                      const esPago = m.tipo === 'pago';
+                      const esNC = m.tipo === 'nota_credito';
+                      const esAjuste = m.tipo === 'ajuste';
+                      const esAutoAjuste = esAjuste && m._ajuste_pago_id;
+                      // Una factura saldada (sin saldo pendiente o marcada como pagada) ya no
+                      // tiene vencimiento que mostrar, aunque conserve su fecha_vencimiento.
+                      const saldada = esFactura && ((m.saldo ?? m.monto) <= 0.005 || m.pagado === true);
+                      const venc = saldada ? null : vencimientoLabel(m.fecha_vencimiento);
+
+                      const f = focoDe(m);
+                      const destacado = f.esFoco || f.vinculado;
+
+                      const rowCls =
+                        esFactura && m.pagado
+                          ? 'bg-green-50/50 dark:bg-green-900/10'
+                          : esPago || esNC
+                            ? esDeudaSub
+                              ? 'bg-green-50/40 dark:bg-green-900/10'
+                              : 'bg-blue-50/30 dark:bg-blue-900/10'
+                            : esAjuste
+                              ? 'bg-orange-50/30 dark:bg-orange-900/10'
+                              : esDeudaSub && esFactura
+                                ? 'bg-orange-50/30 dark:bg-orange-900/10'
+                                : '';
+
+                      // En modo foco el fondo por tipo cede al del resaltado, y el resto
+                      // de las filas se atenúa para que el vínculo salte a la vista.
+                      const focoBg = f.esFoco ? 'bg-indigo-100/70 dark:bg-indigo-900/40' : f.vinculado ? 'bg-indigo-50 dark:bg-indigo-950/40' : '';
+                      const rowFinal = f.activo ? (destacado ? focoBg : `${rowCls} opacity-40`) : rowCls;
+                      // La celda sticky tapa el fondo de la fila, así que lleva el suyo.
+                      const stickyBg =
+                        f.activo && destacado
+                          ? f.esFoco
+                            ? 'bg-indigo-100 dark:bg-indigo-900/70'
+                            : 'bg-indigo-50 dark:bg-indigo-950/70'
+                          : 'bg-white dark:bg-slate-800 group-hover:bg-slate-50 dark:group-hover:bg-slate-700/50';
+                      const acento = f.esFoco ? 'border-l-4 border-indigo-500' : f.vinculado ? 'border-l-4 border-indigo-300 dark:border-indigo-700' : '';
+
+                      return (
+                        <Fragment key={m.id}>
+                          <tr className={`group hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${rowFinal}`}>
+                            {/* El 👁 vive en la columna sticky: queda a mano aunque la tabla
+                        esté scrolleada a la derecha. */}
+                            <td className={`px-3 sm:px-4 py-3 whitespace-nowrap font-medium sticky left-0 z-10 ${stickyBg} ${acento}`}>
+                              <span className="flex items-center gap-1.5">
+                                <FocoBtn mov={m} activo={f.esFoco} onToggle={setFoco} />
+                                {m.fecha ? (
+                                  <span className="text-slate-600 dark:text-slate-300">{fmtFecha(m.fecha)}</span>
+                                ) : (
+                                  <span className="text-amber-600 dark:text-amber-400 text-xs italic">Sin fecha</span>
+                                )}
+                              </span>
+                            </td>
+
+                            <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
+                              {(m.monto || 0) > 0 ? (
+                                <span className={esDeudaSub ? 'text-orange-700 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}>
+                                  {fmt(m.monto)}
+                                </span>
+                              ) : (
+                                <span className="text-slate-300 dark:text-slate-600">—</span>
+                              )}
+                            </td>
+
+                            <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
+                              {(m.pago || 0) > 0 ? (
+                                <span
+                                  className={
+                                    esNC
+                                      ? 'text-purple-700 dark:text-purple-400'
+                                      : esAjuste
+                                        ? 'text-orange-700 dark:text-orange-400'
+                                        : esDeudaSub
+                                          ? 'text-green-700 dark:text-green-400'
+                                          : 'text-blue-700 dark:text-blue-400'
+                                  }
+                                >
+                                  −{fmt(m.pago)}
+                                </span>
+                              ) : (
+                                <span className="text-slate-300">—</span>
+                              )}
+                              {esPago && m.metodo_pago && (
+                                <span className="block text-xs font-normal text-slate-500 dark:text-slate-400">
+                                  {m.metodo_pago === 'efectivo' ? 'Efectivo' : 'Transferencia'}
+                                </span>
+                              )}
+                            </td>
+
+                            {/* Saldo pendiente por factura (monto − NC/pagos vinculados) */}
+                            <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
+                              {esFactura ? (
+                                (m.saldo ?? m.monto) <= 0.005 ? (
+                                  <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400 text-xs">
+                                    <CheckCircle2 size={12} /> Saldada
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={
+                                      m.saldo != null && m.saldo < m.monto - 0.005 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-200'
+                                    }
+                                  >
+                                    {fmt(m.saldo ?? m.monto)}
+                                  </span>
+                                )
+                              ) : (
+                                <span className="text-slate-300">—</span>
+                              )}
+                            </td>
+
+                            {camposNumericos.map(c => {
+                              const val = m.campos_extra?.[c.nombre];
+                              const n = Number(val);
+                              return (
+                                <td key={c.id} className="px-3 sm:px-4 py-3 text-right whitespace-nowrap">
+                                  {val !== undefined && val !== '' && !isNaN(n) ? (
+                                    <span
+                                      className={
+                                        c.tipo === 'suma' ? 'text-green-700 dark:text-green-400 font-medium' : 'text-red-600 dark:text-red-400 font-medium'
+                                      }
+                                    >
+                                      {c.tipo === 'suma' ? '+' : '−'}
+                                      {fmt(n)}
+                                    </span>
+                                  ) : (
+                                    <span className="text-slate-300">—</span>
+                                  )}
+                                </td>
+                              );
+                            })}
+
+                            <td
+                              className={`px-3 sm:px-4 py-3 text-right font-bold whitespace-nowrap ${m._total >= 0 ? 'text-slate-800 dark:text-slate-100' : 'text-red-600'}`}
+                            >
+                              {fmt(m._total)}
+                            </td>
+
+                            <td className="px-3 sm:px-4 py-3">
+                              <span className="flex flex-wrap items-center gap-1">
+                                <TipoBadge mov={m} deuda={esDeudaSub} />
+                                {esFactura && (esDeudaSub || m.documento) && (
+                                  <span
+                                    className={`inline-flex items-center text-xs font-medium px-1.5 py-0.5 rounded ${
+                                      esDeudaSub
+                                        ? 'bg-orange-100 dark:bg-orange-900/40 text-orange-700 dark:text-orange-400'
+                                        : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                                    }`}
+                                  >
+                                    {esDeudaSub ? 'Deuda' : m.documento === 'remito' ? 'Remito' : 'Factura'}
+                                  </span>
+                                )}
+                                {f.aplicado && <AplicadoChip monto={f.aplicado.monto} explicito={f.aplicado.explicito} />}
+                                <SinAplicarBadge mov={m} />
+                              </span>
+                            </td>
+
+                            {camposTexto.map(c => {
+                              const val = m.campos_extra?.[c.nombre];
+                              return (
+                                // title: el texto se trunca a 9rem, así el valor completo queda accesible al hover.
+                                <td
+                                  key={c.id}
+                                  title={val || undefined}
+                                  className="px-3 sm:px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 max-w-36 truncate"
+                                >
+                                  {val || <span className="text-slate-300 dark:text-slate-600 font-normal">—</span>}
+                                </td>
+                              );
+                            })}
+
+                            {hayVencimientos && (
+                              <td className="px-3 sm:px-4 py-3">
+                                {venc ? (
+                                  <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${venc.cls}`}>{venc.label}</span>
+                                ) : (
+                                  <span className="text-slate-300">—</span>
+                                )}
+                              </td>
+                            )}
+
+                            <td className={`px-3 sm:px-4 py-3 text-right whitespace-nowrap sticky right-0 z-10 ${stickyBg}`}>
+                              {isAdmin && (
+                                <>
+                                  {!esAutoAjuste && (
+                                    <button onClick={() => handleEdit(m)} className="text-blue-600 dark:text-blue-400 hover:underline text-xs px-1.5 py-1 mr-2">
+                                      Editar
+                                    </button>
+                                  )}
+                                  <button onClick={() => handleDelete(m)} className="text-red-600 dark:text-red-400 hover:underline text-xs px-1.5 py-1">
+                                    Borrar
+                                  </button>
+                                </>
+                              )}
+                            </td>
+                          </tr>
+
+                          {/* Desglose del movimiento enfocado, justo debajo de su fila. */}
+                          {f.esFoco && (
+                            <tr className="bg-indigo-50/60 dark:bg-indigo-950/30">
+                              <td colSpan={totalCols} className="px-4 sm:px-6 py-3 border-l-4 border-indigo-500">
+                                <DesgloseVinculos mov={m} esDeudaSub={esDeudaSub} visibles={vinculo.visibles} />
+                              </td>
+                            </tr>
+                          )}
+                        </Fragment>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </TableScroll>
+            </div>
+          )}
         </div>
-      )}
-      </div>
       )}
 
       {confirmModal && (
-        <ConfirmModal
-          {...confirmModal}
-          message={confirmModal.message}
-          onConfirm={confirmModal.onConfirm}
-          onCancel={() => setConfirmModal(null)}
-        />
+        <ConfirmModal {...confirmModal} message={confirmModal.message} onConfirm={confirmModal.onConfirm} onCancel={() => setConfirmModal(null)} />
       )}
 
-      {showExportModal && (
-        <ExportModal subrubro={subrubro} onClose={() => setShowExportModal(false)} />
-      )}
+      {showExportModal && <ExportModal subrubro={subrubro} onClose={() => setShowExportModal(false)} />}
 
       {showForm && (
         <Modal
           title={editingMov ? 'Editar movimiento' : `Nuevo movimiento — ${subrubro.nombre}`}
-          onClose={() => { setShowForm(false); setEditingMov(null); }}
+          onClose={() => {
+            setShowForm(false);
+            setEditingMov(null);
+          }}
           closeOnBackdrop={false}
         >
           <MovimientoForm
@@ -1082,7 +1352,10 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
               });
             })()}
             onSave={handleSave}
-            onCancel={() => { setShowForm(false); setEditingMov(null); }}
+            onCancel={() => {
+              setShowForm(false);
+              setEditingMov(null);
+            }}
           />
         </Modal>
       )}

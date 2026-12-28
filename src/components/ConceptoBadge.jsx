@@ -27,9 +27,7 @@ export function OrigenBadge({ origen, compacto = false }) {
     <span
       title={caja ? 'Cargado desde la Caja del Día: descontó de la caja' : 'Cargado desde el subrubro: no toca la Caja del Día'}
       className={`inline-flex items-center gap-1 text-xs leading-4.5 px-1.5 rounded-full font-medium shrink-0 ${
-        caja
-          ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300'
-          : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+        caja ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
       }`}
     >
       <Icon size={11} aria-hidden />

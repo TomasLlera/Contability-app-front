@@ -17,19 +17,13 @@ import { Check } from 'lucide-react';
  * opciones:  [{ key, label, count, hint }]
  * seleccion: string[] — vacío = todas
  */
-export default function FiltroSheet({
-  title = 'Filtrar',
-  todasLabel = 'Todas',
-  opciones = [],
-  seleccion = [],
-  onToggle,
-  onTodas,
-  onClose,
-}) {
+export default function FiltroSheet({ title = 'Filtrar', todasLabel = 'Todas', opciones = [], seleccion = [], onToggle, onTodas, onClose }) {
   const dialogRef = useRef(null);
   useDialogFocus(dialogRef);
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const onKey = e => {
+      if (e.key === 'Escape') onClose?.();
+    };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -40,16 +34,13 @@ export default function FiltroSheet({
   }, [onClose]);
 
   const todas = seleccion.length === 0;
-  const fila = (activo) =>
+  const fila = activo =>
     `w-full flex items-center gap-3 px-3 min-h-13 rounded-xl text-left
      active:bg-slate-100 dark:active:bg-slate-700/60 transition-colors
      ${activo ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`;
 
   return createPortal(
-    <div
-      className="fixed inset-0 z-60 flex items-end bg-slate-950/50 backdrop-blur-[2px] animate-fade-in"
-      onClick={onClose}
-    >
+    <div className="fixed inset-0 z-60 flex items-end bg-slate-950/50 backdrop-blur-[2px] animate-fade-in" onClick={onClose}>
       <div
         ref={dialogRef}
         role="dialog"
@@ -65,17 +56,13 @@ export default function FiltroSheet({
           <span className="w-9 h-1 rounded-full bg-slate-300 dark:bg-slate-600" />
         </div>
 
-        <p className="px-5 pt-1 pb-2 text-sm font-semibold text-slate-500 dark:text-slate-400 truncate">
-          {title}
-        </p>
+        <p className="px-5 pt-1 pb-2 text-sm font-semibold text-slate-500 dark:text-slate-400 truncate">{title}</p>
 
         {/* La lista scrollea sola: con muchos tipos la hoja no puede crecer más
             allá del viewport o el botón "Listo" queda fuera de alcance. */}
         <div className="px-2 pb-2 max-h-[55vh] overflow-y-auto overscroll-contain">
           <button type="button" onClick={onTodas} className={fila(todas)}>
-            <span className="shrink-0 w-5 flex justify-center">
-              {todas && <Check size={16} className="text-blue-600 dark:text-blue-400" />}
-            </span>
+            <span className="shrink-0 w-5 flex justify-center">{todas && <Check size={16} className="text-blue-600 dark:text-blue-400" />}</span>
             <span className={`flex-1 min-w-0 text-sm font-medium ${todas ? 'text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-200'}`}>
               {todasLabel}
             </span>
@@ -85,9 +72,7 @@ export default function FiltroSheet({
             const activo = seleccion.includes(o.key);
             return (
               <button key={o.key} type="button" onClick={() => onToggle?.(o.key)} className={fila(activo)}>
-                <span className="shrink-0 w-5 flex justify-center">
-                  {activo && <Check size={16} className="text-blue-600 dark:text-blue-400" />}
-                </span>
+                <span className="shrink-0 w-5 flex justify-center">{activo && <Check size={16} className="text-blue-600 dark:text-blue-400" />}</span>
                 <span className="flex-1 min-w-0">
                   <span className={`block truncate text-sm font-medium ${activo ? 'text-blue-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-200'}`}>
                     {o.label}
@@ -113,7 +98,6 @@ export default function FiltroSheet({
           </button>
         </div>
       </div>
-
     </div>,
     document.body
   );

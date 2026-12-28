@@ -29,24 +29,24 @@ const SUBMENUS = {
     label: 'IVA',
     items: [
       { view: 'iva-compras', label: 'Compras', hint: 'Comprobantes recibidos y crédito fiscal' },
-      { view: 'iva-ventas',  label: 'Ventas',  hint: 'Comprobantes emitidos y débito fiscal' },
+      { view: 'iva-ventas', label: 'Ventas', hint: 'Comprobantes emitidos y débito fiscal' },
     ],
   },
   registro: {
     label: 'Registro',
     items: [
-      { view: 'registro-ventas',   label: 'Venta Sistema', hint: 'Registro diario de ventas' },
-      { view: 'registro-tarjetas', label: 'Tarjetas',      hint: 'QR, débito, crédito, prepagas y Mercado Pago' },
+      { view: 'registro-ventas', label: 'Venta Sistema', hint: 'Registro diario de ventas' },
+      { view: 'registro-tarjetas', label: 'Tarjetas', hint: 'QR, débito, crédito, prepagas y Mercado Pago' },
     ],
   },
 };
 
 const ITEMS = [
-  { key: 'inicio',    label: 'Inicio',    icon: Home,          view: 'inicio' },
-  { key: 'caja',      label: 'Caja',      icon: Wallet,        view: 'caja' },
-  { key: 'locales',   label: 'Rubros',    icon: Building2,     drawer: true },
-  { key: 'iva',       label: 'IVA',       icon: Receipt,       submenu: 'iva' },
-  { key: 'registro',  label: 'Registro',  icon: ClipboardList, submenu: 'registro' },
+  { key: 'inicio', label: 'Inicio', icon: Home, view: 'inicio' },
+  { key: 'caja', label: 'Caja', icon: Wallet, view: 'caja' },
+  { key: 'locales', label: 'Rubros', icon: Building2, drawer: true },
+  { key: 'iva', label: 'IVA', icon: Receipt, submenu: 'iva' },
+  { key: 'registro', label: 'Registro', icon: ClipboardList, submenu: 'registro' },
 ];
 
 export default function BottomNav({ activeView, onNavigate, onOpenDrawer }) {
@@ -54,7 +54,7 @@ export default function BottomNav({ activeView, onNavigate, onOpenDrawer }) {
 
   // Un rubro abierto (activeView es el objeto rubro) marca "Rubros" como activo.
   const esRubro = typeof activeView === 'object' && activeView !== null;
-  const activo = (it) => {
+  const activo = it => {
     if (it.drawer) return esRubro;
     if (it.submenu) return SUBMENUS[it.submenu].items.some(s => s.view === activeView);
     return activeView === it.view;
@@ -65,10 +65,7 @@ export default function BottomNav({ activeView, onNavigate, onOpenDrawer }) {
   return createPortal(
     <>
       {abierto && (
-        <div
-          className="lg:hidden fixed inset-0 z-50 flex items-end bg-slate-950/50 backdrop-blur-[2px] animate-fade-in"
-          onClick={() => setSubmenu(null)}
-        >
+        <div className="lg:hidden fixed inset-0 z-50 flex items-end bg-slate-950/50 backdrop-blur-[2px] animate-fade-in" onClick={() => setSubmenu(null)}>
           <div
             role="menu"
             aria-label={abierto.label}
@@ -83,13 +80,18 @@ export default function BottomNav({ activeView, onNavigate, onOpenDrawer }) {
                 onClick={() => setSubmenu(null)}
                 aria-label="Cerrar"
                 className="w-11 h-11 -mr-3 flex items-center justify-center rounded-full text-slate-500 dark:text-slate-400 active:bg-slate-100 dark:active:bg-slate-700/60"
-              ><X size={18} /></button>
+              >
+                <X size={18} />
+              </button>
             </div>
             <div className="px-2 pb-2">
               {abierto.items.map(s => (
                 <button
                   key={s.view}
-                  onClick={() => { setSubmenu(null); onNavigate(s.view); }}
+                  onClick={() => {
+                    setSubmenu(null);
+                    onNavigate(s.view);
+                  }}
                   className={`w-full flex flex-col justify-center px-3 min-h-14 rounded-xl text-left
                               active:bg-slate-100 dark:active:bg-slate-700/60
                               ${activeView === s.view ? 'bg-blue-50 dark:bg-blue-900/20' : ''}`}
@@ -136,7 +138,6 @@ export default function BottomNav({ activeView, onNavigate, onOpenDrawer }) {
           })}
         </div>
       </nav>
-
     </>,
     document.body
   );

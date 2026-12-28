@@ -23,7 +23,12 @@ describe('cargar un movimiento', () => {
     expect(await screen.findByText('Pago ingresado ✓')).toBeInTheDocument();
     expect(altas()).toHaveLength(1);
     expect(altas()[0].body).toEqual({
-      fecha: HOY, tipo: 'gasto', concepto: 'bolsas', monto: 1500.5, metodo: 'efectivo', es_especial: false,
+      fecha: HOY,
+      tipo: 'gasto',
+      concepto: 'bolsas',
+      monto: 1500.5,
+      metodo: 'efectivo',
+      es_especial: false,
       idempotency_key: expect.any(String),
     });
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
@@ -71,7 +76,7 @@ describe('cargar un movimiento', () => {
   it('un pago vinculado toma el saldo de la boleta elegida', async () => {
     servidor.use(
       ruta('post', '/caja', { id: 1 }),
-      ruta('get', '/caja/facturas-pendientes', [{ id: 55, concepto: 'Factura de prueba', monto: 1000, saldo: 700, fecha_vencimiento: '2026-10-20' }]),
+      ruta('get', '/caja/facturas-pendientes', [{ id: 55, concepto: 'Factura de prueba', monto: 1000, saldo: 700, fecha_vencimiento: '2026-10-20' }])
     );
     const { user } = await abrirCaja();
     const form = await nuevo(user, 'Gastos y proveedores');
@@ -111,13 +116,15 @@ describe('cierre del día', () => {
         { id: 5, tipo: 'ingreso_extra', concepto: 'Deuda', monto: 9999, metodo: 'efectivo', confirmado: false, movimiento_id: 901 },
       ],
     });
-    await waitFor(() => expect(cuadro(cierre, 'Efectivo')).toEqual({
-      'Disponible': '$ 1.700,00',
-      'Gastos': '− $ 300,00',
-      'Sin confirmar': '$ 250,00',
-      'Resta': '$ 1.400,00',
-      'Si confirmás todo': '$ 1.150,00',
-    }));
+    await waitFor(() =>
+      expect(cuadro(cierre, 'Efectivo')).toEqual({
+        'Disponible': '$ 1.700,00',
+        'Gastos': '− $ 300,00',
+        'Sin confirmar': '$ 250,00',
+        'Resta': '$ 1.400,00',
+        'Si confirmás todo': '$ 1.150,00',
+      })
+    );
   });
 
   it('un saldo inicial cargado a mano manda sobre el calculado', async () => {
@@ -134,9 +141,13 @@ describe('cierre del día', () => {
         gasto({ id: 3, concepto: 'LUZ', monto: 1200, metodo: 'transferencia' }),
       ],
     });
-    await waitFor(() => expect(cuadro(cierre, 'Transferencia')).toEqual({
-      'Ingreso del día': '$ 5.000,00', 'Gastos': '− $ 1.200,00', 'Resta': '$ 3.800,00',
-    }));
+    await waitFor(() =>
+      expect(cuadro(cierre, 'Transferencia')).toEqual({
+        'Ingreso del día': '$ 5.000,00',
+        'Gastos': '− $ 1.200,00',
+        'Resta': '$ 3.800,00',
+      })
+    );
   });
 
   it('transferencia: sin saldo en cuenta, el disponible son los ingresos del día', async () => {
@@ -173,11 +184,19 @@ describe('confirmar pagos', () => {
   });
 
   it('dos clics en el mismo instante confirman una sola vez', async () => {
-    servidor.use(ruta('post', '/caja/:id/confirmar', async () => { await new Promise(r => setTimeout(r, 50)); return {}; }));
+    servidor.use(
+      ruta('post', '/caja/:id/confirmar', async () => {
+        await new Promise(r => setTimeout(r, 50));
+        return {};
+      })
+    );
     await abrirCaja({ movs: [pendiente({ id: 4, concepto: 'Distribuidora Ejemplo', monto: 250 })] });
     const confirmar = await boton();
     // Dentro del mismo act React todavía no deshabilitó el botón.
-    act(() => { confirmar.click(); confirmar.click(); });
+    act(() => {
+      confirmar.click();
+      confirmar.click();
+    });
     await screen.findByText('Pago confirmado');
     expect(pedidosA('POST', '/caja/4/confirmar')).toHaveLength(1);
   });
@@ -213,11 +232,13 @@ describe('confirmar pagos', () => {
 
   it('varios a la vez piden confirmación y saltean los que no tienen método', async () => {
     servidor.use(ruta('post', '/caja/:id/confirmar', {}));
-    const { user } = await abrirCaja({ movs: [
-      pendiente({ id: 4, concepto: 'Uno', monto: 250 }),
-      pendiente({ id: 5, concepto: 'Dos', monto: 100, metodo: 'transferencia' }),
-      pendiente({ id: 6, concepto: 'Tres', monto: 70, metodo: null }),
-    ] });
+    const { user } = await abrirCaja({
+      movs: [
+        pendiente({ id: 4, concepto: 'Uno', monto: 250 }),
+        pendiente({ id: 5, concepto: 'Dos', monto: 100, metodo: 'transferencia' }),
+        pendiente({ id: 6, concepto: 'Tres', monto: 70, metodo: null }),
+      ],
+    });
     await user.click(await screen.findByRole('button', { name: 'Seleccionar pendientes' }));
     const panel = screen.getByRole('region', { name: 'Selección' });
     expect(panel).toHaveTextContent('$ 350,00');
@@ -251,7 +272,7 @@ describe('confirmar pagos', () => {
   it('editar boleta guarda el importe y las percepciones', async () => {
     servidor.use(
       ruta('get', '/caja/:id/boleta', { monto: 250, pagado: 50, documento: 'factura', percepcion_iva: 10, ingresos_brutos: 0 }),
-      ruta('put', '/caja/:id/boleta', {}),
+      ruta('put', '/caja/:id/boleta', {})
     );
     const { user } = await abrirCaja({ movs: [pendiente({ id: 4, concepto: 'Distribuidora Ejemplo', monto: 200 })] });
     await user.click(await screen.findByRole('button', { name: 'Editar boleta' }));
@@ -301,10 +322,12 @@ describe('moverse entre días', () => {
 describe('próximos vencimientos', () => {
   it('los agrupa por fecha, los filtra por método y los paga con fecha de hoy', async () => {
     servidor.use(ruta('post', '/caja/:id/confirmar', {}));
-    const { user, cierre } = await abrirCaja({ proximos: [
-      pendiente({ id: 8, concepto: 'Uno', monto: 100, fecha: '2026-10-15' }),
-      pendiente({ id: 9, concepto: 'Dos', monto: 40, fecha: '2026-10-16', metodo: 'transferencia' }),
-    ] });
+    const { user, cierre } = await abrirCaja({
+      proximos: [
+        pendiente({ id: 8, concepto: 'Uno', monto: 100, fecha: '2026-10-15' }),
+        pendiente({ id: 9, concepto: 'Dos', monto: 40, fecha: '2026-10-16', metodo: 'transferencia' }),
+      ],
+    });
     await user.click(await within(cierre).findByRole('button', { name: /Próximos/ }));
     const modal = screen.getByRole('dialog', { name: /Próximos vencimientos · \$\s140,00/ });
     expect(within(modal).getAllByText(/^Vence /)).toHaveLength(2);

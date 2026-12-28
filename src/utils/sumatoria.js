@@ -21,7 +21,7 @@ export const sumarMeses = (mes, n) => {
 
 // Filtros de la API a partir del período elegido en pantalla.
 //   periodo: { modo: 'mes' | 'rango' | 'todo', mes, desde, hasta }
-export const paramsPeriodo = (periodo) => {
+export const paramsPeriodo = periodo => {
   if (periodo.modo === 'mes') return { mes: periodo.mes };
   if (periodo.modo === 'rango') return { desde: periodo.desde || undefined, hasta: periodo.hasta || undefined };
   return {};

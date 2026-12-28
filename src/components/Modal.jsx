@@ -24,7 +24,9 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
   const vh = useViewportHeight();
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
+    const onKey = e => {
+      if (e.key === 'Escape') onClose?.();
+    };
     window.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
@@ -34,7 +36,8 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
     };
   }, [onClose]);
 
-  const maxW = { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-xl', '2xl': 'max-w-2xl', '3xl': 'max-w-3xl', '4xl': 'max-w-4xl' }[size] || 'max-w-lg';
+  const maxW =
+    { sm: 'max-w-sm', md: 'max-w-md', lg: 'max-w-lg', xl: 'max-w-xl', '2xl': 'max-w-2xl', '3xl': 'max-w-3xl', '4xl': 'max-w-4xl' }[size] || 'max-w-lg';
 
   return (
     <div
@@ -54,9 +57,7 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
         className={`relative bg-white dark:bg-slate-800 shadow-2xl w-full
                     overflow-hidden flex flex-col
                     ring-1 ring-slate-200 dark:ring-slate-700
-                    ${isMobile
-                      ? 'rounded-t-2xl h-dvh animate-sheet-in'
-                      : `${maxW} max-h-[90vh] rounded-2xl animate-modal-in`}`}
+                    ${isMobile ? 'rounded-t-2xl h-dvh animate-sheet-in' : `${maxW} max-h-[90vh] rounded-2xl animate-modal-in`}`}
       >
         <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-3 sm:py-3.5 border-b border-slate-200 dark:border-slate-700/80">
           <h2 className="text-base font-semibold text-slate-800 dark:text-slate-100 tracking-tight min-w-0 truncate">{title}</h2>
@@ -74,14 +75,15 @@ export default function Modal({ title, ariaLabel, onClose, children, footer, siz
         <div className="flex-1 min-h-0 p-4 sm:p-5 overflow-y-auto overscroll-contain">{children}</div>
 
         {footer && (
-          <div className="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-700/80
+          <div
+            className="shrink-0 px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-700/80
                           bg-white dark:bg-slate-800
-                          pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3">
+                          pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3"
+          >
             {footer}
           </div>
         )}
       </div>
-
     </div>
   );
 }

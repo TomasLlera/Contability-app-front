@@ -25,9 +25,15 @@ export async function abrirCaja({ movs = [], anterior = null, cuentaAyer = null,
       proximos,
       bancos,
     })),
-    ...extra,
+    ...extra
   );
-  render(<><Toaster /><ConfirmHost /><CajaView rubros={[RUBRO]} /></>);
+  render(
+    <>
+      <Toaster />
+      <ConfirmHost />
+      <CajaView rubros={[RUBRO]} />
+    </>
+  );
   const cierre = screen.getByRole('complementary', { name: 'Cierre del día' });
   // Los pendientes automáticos se habilitan cuando termina la sincronización.
   await screen.findByTitle(/^Refrescar ahora/);
