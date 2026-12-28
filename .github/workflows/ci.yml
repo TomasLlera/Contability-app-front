@@ -19,4 +19,5 @@ jobs:
       - run: npm ci
       - run: npm run lint
         continue-on-error: true   # errores preexistentes; falla suave hasta limpieza
+      - run: npm test
       - run: npm run build
