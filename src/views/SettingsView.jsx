@@ -83,7 +83,10 @@ function AuditoriaSection() {
     }
   };
 
-  useEffect(() => { cargar(1); }, []); // eslint-disable-line
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    cargar(1);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const totalPages = Math.max(1, Math.ceil(total / limit));
   const accionColor = (a) => ({
