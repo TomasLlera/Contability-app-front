@@ -1705,6 +1705,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
   useEffect(() => {
     cargarConfig();
     cargarSubrubros();
+    // Una sola vez al abrir la Caja; después los actualiza el botón "Refrescar".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-refresh: al volver el foco a la ventana o reactivar la pestaña, recarga
