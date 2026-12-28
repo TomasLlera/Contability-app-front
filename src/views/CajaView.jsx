@@ -1691,6 +1691,9 @@ export default function CajaView({ rubros = [], onNavigate }) {
 
   useEffect(() => {
     cargar();
+    // `cargar` se recrea en cada render: como dependencia, cada respuesta volvería a pedir el
+    // día y a correr el auto-sync. Lo único que usa y cambia es la fecha.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fecha]);
   // Cambiar de día vacía la selección múltiple. Ajuste durante el render (patrón de
   // React en vez de un setState dentro del efecto).
