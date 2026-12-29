@@ -57,6 +57,20 @@ describe.each(['xlsx', 'xls'])('importar movimientos desde un .%s', extension =>
   });
 });
 
+// Esos dos días Argentina adelantó el reloj a la medianoche. xlsx 0.18.5 los leía como el día
+// anterior (29/12/2007 y 18/10/2008); se corrigió al pasar a la 0.20.3.
+it('lee bien las fechas en que cambió la hora en Argentina', async () => {
+  expect(process.env.TZ).toBe('America/Argentina/Buenos_Aires');
+  servidor.use(ruta('get', '/rubros/:id/import-config', { mapping: {} }));
+  render(<ImportModal rubro={{ id: 3, nombre: 'Proveedores' }} onClose={vi.fn()} onSuccess={vi.fn()} />);
+  await subir('cambio-de-hora.xlsx');
+  await screen.findByText('Asigná un rol a cada columna');
+  expect(columnas()).toEqual([
+    ['Fecha', '30/12/2007 · 19/10/2008', 'fecha'],
+    ['Importe', '100,5 · 200,25', 'monto'],
+  ]);
+});
+
 describe.each(['xlsx', 'xls'])('importar compras de IVA desde un .%s', extension => {
   const abrir = async () => {
     servidor.use(
