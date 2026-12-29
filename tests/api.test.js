@@ -123,6 +123,37 @@ describe('interceptores', () => {
     expect(localStorage.getItem('token')).toBeNull();
   });
 
+  it('si no puede renovar, rechaza también los pedidos que estaban en la cola', async () => {
+    avisosDeNavegacion();
+    localStorage.setItem('token', 'vencido');
+    servidor.use(
+      ruta('get', '/locales', fallo(401, 'x')),
+      ruta('get', '/rubros', fallo(401, 'x')),
+      ruta('post', '/auth/refresh', async () => {
+        await new Promise(r => setTimeout(r, 50));
+        return HttpResponse.json({ error: 'x' }, { status: 401 });
+      })
+    );
+    const resultados = await Promise.allSettled([localesApi.getAll(), rubrosApi.getAll()]);
+    expect(resultados.map(r => r.status)).toEqual(['rejected', 'rejected']);
+    expect(pedidosA('POST', '/auth/refresh')).toHaveLength(1);
+    expect(localStorage.getItem('token')).toBeNull();
+  });
+
+  it('un alta que recibe 401 se repite con los mismos datos y el token nuevo', async () => {
+    localStorage.setItem('token', 'vencido');
+    servidor.use(
+      ruta('post', '/caja', () => (localStorage.getItem('token') === 'vencido' ? HttpResponse.json({ error: 'x' }, { status: 401 }) : { id: 5 })),
+      ruta('post', '/auth/refresh', { token: 'nuevo' })
+    );
+    const alta = { concepto: 'Venta', monto: 1234.56, idempotency_key: 'clave-1' };
+    await expect(cajaApi.create(alta)).resolves.toEqual({ id: 5 });
+    expect(pedidosA('POST', '/caja').map(p => [p.auth, p.body])).toEqual([
+      ['Bearer vencido', alta],
+      ['Bearer nuevo', alta],
+    ]);
+  });
+
   it('un error que no es 401 llega tal cual y no toca la sesión', async () => {
     localStorage.setItem('token', 'abc');
     servidor.use(ruta('get', '/locales', fallo(500, 'roto')));
