@@ -4,7 +4,6 @@ import toast from 'react-hot-toast';
 import RowActions from '../components/RowActions';
 import { confirmar } from '../utils/confirmar';
 import {
-  Plus,
   Pencil,
   Trash2,
   ArrowDownCircle,
@@ -36,22 +35,6 @@ const unidadDe = p => (Math.abs(Number(p.stock_actual)) === 1 ? p.unidad : PLURA
 const inputCls =
   'w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-slate-400';
 const labelCls = 'block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1';
-
-const UNIDADES = [
-  { value: 'unidad', label: 'Unidad' },
-  { value: 'kg', label: 'Kilogramo' },
-  { value: 'g', label: 'Gramo' },
-  { value: 'litro', label: 'Litro' },
-  { value: 'ml', label: 'Mililitro' },
-  { value: 'm', label: 'Metro' },
-  { value: 'cm', label: 'Centímetro' },
-  { value: 'm2', label: 'Metro cuadrado' },
-  { value: 'caja', label: 'Caja' },
-  { value: 'bolsa', label: 'Bolsa' },
-  { value: 'rollo', label: 'Rollo' },
-  { value: 'par', label: 'Par' },
-  { value: 'docena', label: 'Docena' },
-];
 
 function SubrubroSelector({ value, valueName, onChange, rubros }) {
   const [open, setOpen] = useState(false);
