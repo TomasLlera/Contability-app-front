@@ -12,7 +12,7 @@ import Skeleton from '../components/Skeleton';
 
 const fmt = fmtMoneda;
 
-// "12 unidades" / "1 unidad": antes decía "0 unidad" para cualquier cantidad.
+// "12 unidades" / "1 unidad".
 const PLURALES = { unidad: 'unidades', litro: 'litros', caja: 'cajas', bolsa: 'bolsas', rollo: 'rollos', par: 'pares', paquete: 'paquetes', docena: 'docenas' };
 const unidadDe = (p) => (Math.abs(Number(p.stock_actual)) === 1 ? p.unidad : (PLURALES[p.unidad] || p.unidad));
 
@@ -217,7 +217,6 @@ function ProductoForm({ rubros, inicial, onSave, onCancel }) {
 
   return (
     <div className="space-y-4">
-      {/* Nombre | Código de barra */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>Nombre *</label>
@@ -229,7 +228,6 @@ function ProductoForm({ rubros, inicial, onSave, onCancel }) {
         </div>
       </div>
 
-      {/* Subrubro */}
       <div>
         <label className={labelCls}>Subrubro <span className="font-normal text-slate-500 dark:text-slate-400">(opcional)</span></label>
         <SubrubroSelector
@@ -240,7 +238,6 @@ function ProductoForm({ rubros, inicial, onSave, onCancel }) {
         />
       </div>
 
-      {/* Stock */}
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className={labelCls}>{inicial ? 'Stock actual' : 'Stock inicial'}</label>
@@ -260,7 +257,6 @@ function ProductoForm({ rubros, inicial, onSave, onCancel }) {
         </div>
       </div>
 
-      {/* Precios */}
       <div className="bg-slate-50 dark:bg-slate-700/40 rounded-xl p-3 space-y-3">
         <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Precios</p>
         {(() => {
@@ -391,7 +387,6 @@ function PreciosTab({ productos, onActualizar }) {
 
   return (
     <div className="space-y-4">
-      {/* Filtros */}
       <div className="flex flex-wrap gap-2 items-center">
         <select value={filtroSub} onChange={e => { setFiltroSub(e.target.value); setSeleccionados(new Set()); }}
           className="border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500">
@@ -412,7 +407,6 @@ function PreciosTab({ productos, onActualizar }) {
         <span className="ml-auto text-xs text-slate-500 dark:text-slate-400">{filtrados.length} productos</span>
       </div>
 
-      {/* Panel de ajuste */}
       <div className="bg-slate-50 dark:bg-slate-700/40 border border-slate-200 dark:border-slate-600 rounded-xl p-4 space-y-3">
         <div className="flex items-center gap-2">
           <span className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Ajuste de precios</span>
@@ -462,7 +456,6 @@ function PreciosTab({ productos, onActualizar }) {
         </div>
       </div>
 
-      {/* Tabla */}
       {filtrados.length === 0 ? (
         <div className="text-center py-12 text-slate-500 dark:text-slate-400 text-sm">Sin productos para mostrar</div>
       ) : (
@@ -632,7 +625,7 @@ export default function StockView({ role }) {
   };
 
   const handleDelete = async (p) => {
-    // Antes borraba al primer toque, con un ícono de 14px pegado al de editar.
+    // Se confirma: el ícono de borrar está pegado al de editar.
     const ok = await confirmar({
       message: `¿Eliminar el producto "${p.nombre}"?`,
       detail: `Stock actual: ${fmtNum(p.stock_actual)} ${unidadDe(p)}. Se pierde también su historial de movimientos. No se puede deshacer.`,
@@ -671,7 +664,6 @@ export default function StockView({ role }) {
   return (
     <div className="max-w-5xl mx-auto space-y-5">
 
-      {/* Alertas de stock bajo */}
       {alertas.length > 0 && (
         <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 rounded-2xl p-4">
           <div className="flex items-center gap-2 mb-2">
@@ -688,7 +680,6 @@ export default function StockView({ role }) {
         </div>
       )}
 
-      {/* Tabs */}
       <div className="flex bg-slate-100 dark:bg-slate-800 rounded-xl p-1 gap-1">
         {[
           ['productos', `Productos (${productos.length})`],
@@ -703,14 +694,12 @@ export default function StockView({ role }) {
         ))}
       </div>
 
-      {/* Tab: Agregar producto */}
       {tab === 'agregar' && isAdmin && (
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-6">
           <ProductoForm key={formKey} rubros={rubros} onSave={handleCreate} onCancel={() => setTab('productos')} />
         </div>
       )}
 
-      {/* Tab: Productos */}
       {tab === 'productos' && (
         <div className="space-y-4">
           <div className="flex gap-2">
@@ -811,12 +800,10 @@ export default function StockView({ role }) {
         </div>
       )}
 
-      {/* Tab: Actualizar precios */}
       {tab === 'precios' && isAdmin && (
         <PreciosTab productos={productos} onActualizar={cargar} />
       )}
 
-      {/* Tab: Historial */}
       {tab === 'historial' && (() => {
         const filtrados = productos.filter(p =>
           !historialSearch.trim() || p.nombre.toLowerCase().includes(historialSearch.toLowerCase())
@@ -824,7 +811,6 @@ export default function StockView({ role }) {
         const selNombre = productos.find(p => p.id === historialId)?.nombre;
         return (
           <div className="space-y-3">
-            {/* Buscador + lista */}
             <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl overflow-hidden">
               <div className="p-2 border-b border-slate-100 dark:border-slate-700">
                 <input
@@ -850,7 +836,6 @@ export default function StockView({ role }) {
               </div>
             </div>
 
-            {/* Tabla de movimientos */}
             {historialId && (
               <>
                 {selNombre && (

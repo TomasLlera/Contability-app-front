@@ -29,7 +29,6 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
   return (
     <Modal title="Registro mensual — Tarjetas" onClose={onClose} size="4xl">
       <div className="space-y-4">
-        {/* Navegador de mes */}
         <div className="flex items-center justify-center">
           <div className="inline-flex items-center h-8 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 overflow-hidden text-xs">
             <button onClick={() => onMesChange(-1)} title="Mes anterior" aria-label="Mes anterior"
@@ -40,7 +39,6 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
           </div>
         </div>
 
-        {/* Totales por tipo + total del mes */}
         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
           {tipos.map(({ key, label, text }) => {
             const g = por_tipo[key] || { total: 0 };
@@ -69,7 +67,6 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
           </div>
         </div>
 
-        {/* Composición diaria apilada */}
         <div>
           <p className="text-xs font-semibold text-slate-500 mb-2">Composición por tipo — {labelMes(mes)}</p>
           <div className="h-72 text-slate-500 dark:text-slate-400">
@@ -90,7 +87,6 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
           </div>
         </div>
 
-        {/* Acumulado por empleado */}
         {por_empleado.length > 0 && (
           <div className="border border-slate-200 dark:border-slate-700 rounded-xl overflow-hidden">
             <div className="px-3 py-2 bg-slate-50 dark:bg-slate-900/40">

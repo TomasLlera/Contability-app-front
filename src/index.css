@@ -1,5 +1,9 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
-@import "tailwindcss";
+/* Solo se buscan clases en el código de la app: si no, una palabra suelta de un test
+   o de la documentación ("table", "hidden") suma CSS que nadie usa. */
+@import "tailwindcss" source(none);
+@source "./";
+@source "../index.html";
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
@@ -12,8 +16,7 @@
   --shadow-card-hover: 0 4px 12px -2px rgb(15 23 42 / 0.08), 0 2px 6px -2px rgb(15 23 42 / 0.05);
   --shadow-pop: 0 10px 30px -10px rgb(15 23 42 / 0.25);
 
-  /* Animaciones compartidas por Modal, ConfirmModal y las hojas inferiores.
-     Antes cada componente redefinía sus @keyframes en un <style> propio. */
+  /* Animaciones compartidas por Modal, ConfirmModal y las hojas inferiores. */
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-modal-in: modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-sheet-in: sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -26,7 +29,7 @@
   @keyframes sheet-in { from { transform: translateY(100%) } to { transform: translateY(0) } }
 }
 
-/* Tokens semánticos (ver auditoria-ui/AUDITORIA-RESPONSIVE-DISENO.md §5).
+/* Tokens semánticos.
    Los colores de ESTADO se reservan para estado: pagado/confirmado (success),
    vencido/negativo (danger), por vencer/sin método (warning). En claro van en
    -700 porque -600 no llega a 4,5:1 sobre blanco en verde y ámbar. */
@@ -161,8 +164,7 @@ body {
 
 /* Alto de la bottom navigation, en un solo lugar: lo consume la barra
    (`h-(--bottomnav-h)` en BottomNav) y lo consume el espacio que le reserva el
-   contenido (`.pb-bottomnav`). Antes el 3.5rem estaba escrito a mano en los dos
-   lados y podían desfasarse. */
+   contenido (`.pb-bottomnav`). */
 :root { --bottomnav-h: 3.5rem; }
 
 /* Reserva el alto de la bottom navigation (+ el home indicator de iOS) para que

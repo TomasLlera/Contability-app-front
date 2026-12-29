@@ -23,7 +23,6 @@ function getDayInfo(movimientos, dateStr) {
   return { movs, montos, pagos, count: movs.length };
 }
 
-// ─── Vista MES ───────────────────────────────────────────────────────────────
 function VistaMes({ fecha, movimientos, diaSeleccionado, onSelectDay }) {
   const año  = fecha.getFullYear();
   const mes  = fecha.getMonth();
@@ -96,7 +95,6 @@ function VistaMes({ fecha, movimientos, diaSeleccionado, onSelectDay }) {
         })}
       </div>
 
-      {/* Panel de día seleccionado */}
       {diaSeleccionado && panelInfo && (
         <div className="mt-4 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-4">
           <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 mb-3">
@@ -154,7 +152,6 @@ function VistaMes({ fecha, movimientos, diaSeleccionado, onSelectDay }) {
   );
 }
 
-// ─── Vista SEMANA ─────────────────────────────────────────────────────────────
 function VistaSemana({ fecha, movimientos }) {
   const lunes = getMonday(fecha);
   const hoy   = toDateStr(new Date());
@@ -220,7 +217,6 @@ function VistaSemana({ fecha, movimientos }) {
   );
 }
 
-// ─── Vista AÑO ────────────────────────────────────────────────────────────────
 function VistaAño({ fecha, movimientos, onSelectMes }) {
   const año = fecha.getFullYear();
 
@@ -264,7 +260,6 @@ function VistaAño({ fecha, movimientos, onSelectMes }) {
   );
 }
 
-// ─── Componente principal ─────────────────────────────────────────────────────
 export default function CalendarioSubrubro({ movimientos }) {
   const [view, setView]           = useState('mes');
   const [fecha, setFecha]         = useState(new Date());

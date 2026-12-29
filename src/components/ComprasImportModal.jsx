@@ -59,7 +59,6 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
   const sheet = sheets.find(s => s.name === sheetName) || sheets[0];
   const headers = (sheet?.headers || []).filter(h => h.length > 0);
 
-  // Re-parsea el preview cuando cambia skipRows
   useEffect(() => {
     if (step !== 'map' || !wbRef.current) return;
     const data = parseWorkbook(wbRef.current, skipRows, IVA_TOKENS);
@@ -166,7 +165,6 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
   return (
     <DialogShell onClose={onClose} label="Importar compras">
       <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col" onClick={e => e.stopPropagation()}>
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-200 dark:border-slate-700 shrink-0">
           <div className="flex items-center gap-3">
             <div className="w-8 h-8 bg-emerald-100 dark:bg-emerald-900/40 rounded-lg flex items-center justify-center">
@@ -181,7 +179,6 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
-          {/* Step: upload */}
           {step === 'upload' && (
             <div>
               <div
@@ -199,7 +196,6 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
             </div>
           )}
 
-          {/* Step: map */}
           {step === 'map' && sheet && (
             <div className="space-y-5">
               {files.length > 1 && (
@@ -278,7 +274,6 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
             </div>
           )}
 
-          {/* Step: importing */}
           {step === 'importing' && (
             <div className="py-10 text-center">
               <div className="w-10 h-10 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
@@ -286,7 +281,6 @@ export default function ComprasImportModal({ initialFiles = [], onClose, onDone 
             </div>
           )}
 
-          {/* Step: done */}
           {step === 'done' && result && (
             <div>
               <div className="flex items-center gap-3 mb-5">

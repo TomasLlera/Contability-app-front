@@ -8,8 +8,6 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([t
  *    (un input con `autoFocus` ya enfocado se respeta);
  *  - Tab / Shift+Tab ciclan dentro del diálogo en vez de irse a la página de atrás;
  *  - al cerrar devuelve el foco al elemento que lo abrió.
- * Antes Modal y ConfirmModal no hacían nada de esto: con teclado o lector de
- * pantalla el foco quedaba detrás del overlay.
  */
 export default function useDialogFocus(ref) {
   useEffect(() => {

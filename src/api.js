@@ -3,7 +3,6 @@ import axios from 'axios';
 const BASE = import.meta.env.VITE_API_URL || '/api';
 const api = axios.create({ baseURL: BASE });
 
-// --- Token refresh queue ---
 let isRefreshing = false;
 let failedQueue = [];
 
@@ -387,10 +386,8 @@ export const stockApi = {
 };
 
 export const ivaApi = {
-  // Config de columnas
   getConfig: () => api.get('/iva/config').then(r => r.data),
   saveConfig: (mapping) => api.put('/iva/config', { mapping }).then(r => r.data),
-  // Compras
   getCompras: () => api.get('/iva/compras').then(r => r.data),
   getLotes: () => api.get('/iva/compras/lotes').then(r => r.data),
   importCompras: (file, sheet = null, { dryRun = false, incluirDuplicados = false } = {}) => {
@@ -415,7 +412,6 @@ export const ivaApi = {
   // Ajuste manual del saldo del mes ('YYYY-MM'); borrarlo restaura el calculado
   saveAjuste: (mes, monto) => api.put(`/iva/ajuste/${mes}`, { monto }).then(r => r.data),
   deleteAjuste: (mes) => api.delete(`/iva/ajuste/${mes}`).then(r => r.data),
-  // Cruce mensual
   getResumen: () => api.get('/iva/resumen').then(r => r.data),
   exportResumenExcel: async () => {
     const res = await api.get('/iva/export-resumen', { responseType: 'blob' });

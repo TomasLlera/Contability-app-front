@@ -302,7 +302,6 @@ export default function Dashboard({ locales = [], rubros = [], rubroStats = {}, 
     setLocalesSel(new Set());
   };
 
-  // Cierra el dropdown de locales al hacer click fuera.
   useEffect(() => {
     if (!localesDropOpen) return;
     const onClick = (e) => {
@@ -337,7 +336,6 @@ export default function Dashboard({ locales = [], rubros = [], rubroStats = {}, 
 
   const irAVencimientos = () => vencCardRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
-  // Caja hoy
   const gastosHoy          = cajaHoy.filter(m => m.tipo === 'gasto');
   const gastosConfirmados  = gastosHoy.filter(m => m.confirmado !== false);
   const gastosPendientes   = gastosHoy.filter(m => m.confirmado === false);
@@ -366,7 +364,6 @@ export default function Dashboard({ locales = [], rubros = [], rubroStats = {}, 
   return (
     <div className="max-w-5xl mx-auto space-y-6">
 
-      {/* Header */}
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div className="min-w-0">
           <h1 className="text-xl font-bold text-slate-800 dark:text-slate-100">{greeting()}</h1>
@@ -444,10 +441,8 @@ export default function Dashboard({ locales = [], rubros = [], rubroStats = {}, 
           onClick={() => onViewChange?.('caja')} />
       </div>
 
-      {/* Caja + Vencimientos */}
       <div className={`grid gap-4 ${vencimientos.length > 0 ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1 lg:grid-cols-2'}`}>
 
-        {/* Caja del día */}
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
@@ -546,7 +541,6 @@ export default function Dashboard({ locales = [], rubros = [], rubroStats = {}, 
           )}
         </div>
 
-        {/* Vencimientos */}
         <div ref={vencCardRef} className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-5 scroll-mt-20">
           {/* El título y el contador no se separan de los chips de rango: en 375px
               `flex-wrap` los mandaba a una segunda línea y el header perdía el
@@ -713,10 +707,8 @@ export default function Dashboard({ locales = [], rubros = [], rubroStats = {}, 
         </div>
       </div>
 
-      {/* Saldos mensuales — una tabla por rubro configurado, cada una con su gráfica.
-          "Rendimiento mensual" era un banner de ancho completo para lo que es un
-          link a Gráficas: ahora acompaña al encabezado de esta sección, que es de
-          lo que habla (los números del mes). */}
+      {/* Saldos mensuales: una tabla por rubro configurado, cada una con su gráfica. El link a
+          Gráficas acompaña al encabezado porque habla de los mismos números. */}
       <div>
         <div className="flex items-center justify-between gap-3 mb-3">
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">

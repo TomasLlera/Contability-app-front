@@ -17,7 +17,7 @@ import Skeleton from '../components/Skeleton';
 
 const fmt = fmtMoneda;
 
-// --- Rango de fechas mostrado ---------------------------------------------
+// Rango de fechas mostrado
 // Al entrar se muestran los últimos 30 días, no el histórico completo: un
 // subrubro con años de facturas tardaba en cargar y enterraba lo reciente.
 const DIAS_RANGO_DEFAULT = 30;
@@ -85,8 +85,8 @@ function TipoBadge({ mov, deuda = false }) {
       : <span className="inline-flex items-center gap-1 text-xs font-medium text-blue-700 dark:text-blue-400 bg-blue-100 dark:bg-blue-900/40 border border-blue-200 dark:border-blue-800 px-2 py-0.5 rounded-full"><ArrowDownCircle size={11} /> Pago</span>;
   if (mov.pagado)
     return <span className="inline-flex items-center gap-1 text-xs font-medium text-green-700 dark:text-green-400 bg-green-100 dark:bg-green-900/40 border border-green-200 dark:border-green-800 px-2 py-0.5 rounded-full"><CheckCircle2 size={11} /> {deuda ? 'Cobrada' : 'Pagada'}</span>;
-  // Saldada / PARCIAL / pendiente: una factura con pagos o NC que no la cubren
-  // del todo no es lo mismo que una intacta, y antes las dos decían "Pendiente".
+  // Saldada / PARCIAL / pendiente: una factura con pagos o NC que no la cubren del todo no es
+  // lo mismo que una intacta.
   if (mov.saldo != null && mov.saldo > 0.005 && mov.saldo < (mov.monto || 0) - 0.005)
     return (
       <span className="inline-flex items-center gap-1 text-xs font-medium text-sky-700 dark:text-sky-400 bg-sky-100 dark:bg-sky-900/40 border border-sky-200 dark:border-sky-800 px-2 py-0.5 rounded-full">
@@ -225,7 +225,7 @@ function AplicadoChip({ monto, explicito }) {
   );
 }
 
-// ── Movimiento como card (solo mobile) ───────────────────────────────────────
+// Movimiento como card (solo mobile)
 // La tabla del detalle arranca en 10 columnas y crece con los campos
 // personalizados del rubro: 900px o más contra los 351px útiles de un teléfono.
 // Debajo de sm cada movimiento se muestra como card con lo que se consulta
@@ -417,7 +417,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
 
   const cargarTodos = () => movimientosApi.getBySubrubro(subrubro.id).then(d => {
     setTodosMovs(d.movimientos);
-    // Facturas pendientes para vinculación en el form
     const pendientes = d.movimientos.filter(m =>
       (m.tipo === 'factura' || (!m.tipo && (m.monto || 0) > 0)) && !m.pagado
     );
@@ -547,7 +546,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
   // + Vencimiento? + acciones. Lo usa el colSpan de la fila de desglose.
   const totalCols = 7 + camposNumericos.length + camposTexto.length + (hayVencimientos ? 1 : 0);
 
-  // --- Vinculación visual factura ↔ pagos/NC -------------------------------
+  // Vinculación visual factura ↔ pagos/NC
   // Resuelve el foco en los dos sentidos: enfocar una factura resalta los pagos
   // que la cubrieron (`pagos_aplicados`), y enfocar un pago resalta las facturas
   // a las que se imputó (`facturas_aplicadas`). `montoPorId` alimenta el chip.
@@ -606,7 +605,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
 
   return (
     <div>
-      {/* Header */}
       <div className="flex items-center gap-3 mb-5">
         <div className="min-w-0">
           <button onClick={onBack} className="-ml-1 px-1 min-h-11 sm:min-h-8 text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 text-sm flex items-center gap-1 max-w-full">
@@ -654,7 +652,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
         </div>
       </div>
 
-      {/* Toggle vista */}
       <div className="flex bg-slate-100 dark:bg-slate-700 rounded-lg p-0.5 text-xs font-medium mb-4 w-fit">
         {[['tabla', 'Tabla'], ['calendario', 'Calendario']].map(([v, l]) => (
           <button
@@ -665,7 +662,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
         ))}
       </div>
 
-      {/* Selector mes + acciones */}
       <div className={`flex flex-wrap gap-2 items-center justify-between mb-4 ${viewMode === 'calendario' ? 'hidden' : ''}`}>
         <div className="flex items-center gap-2 flex-wrap">
           {/* Rango de fechas. Por defecto '30d'. */}
@@ -690,7 +686,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
             width="w-64"
             text={<>Al entrar se muestran los <b>últimos {DIAS_RANGO_DEFAULT} días</b> para que la vista cargue rápido. Los importes del resumen y el total corrido se calculan sobre el período elegido; el <b>saldo pendiente</b> siempre es el del subrubro completo.<br /><br />“{DIAS_RANGO_DEFAULT}d” no corta hacia adelante: los pagos programados en la Caja se fechan en el vencimiento y pueden ser futuros.</>}
           />
-          {/* Rango personalizado */}
           {rango === 'custom' && (
             <div className="flex items-center gap-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1">
               <input
@@ -708,7 +703,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
               />
             </div>
           )}
-          {/* Filtro de estado de las facturas del período */}
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-700 rounded-lg p-0.5">
             {[
               { val: 'todos', label: 'Todas' },
@@ -852,7 +846,6 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
           })}
         </div>
 
-        {/* Desktop: la tabla completa. */}
         <TableScroll className="hidden lg:block rounded-xl border border-slate-200 dark:border-slate-700 shadow-sm bg-white dark:bg-slate-800 overflow-hidden">
           <table className="w-full text-sm">
             <thead>

@@ -53,8 +53,6 @@ function textoFrecuencia(rec) {
   }
 }
 
-// --- Formulario -------------------------------------------------------------
-
 const FORM_VACIO = {
   titulo: '',
   mensaje: '',
@@ -200,7 +198,6 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
           />
         </div>
 
-        {/* Programación */}
         <div>
           <label className={`${labelCls} flex items-center gap-1.5`}>
             <CalendarDays size={12} /> Cuándo se activa
@@ -234,7 +231,6 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
           )}
         </div>
 
-        {/* Frecuencia */}
         <div>
           <label className={`${labelCls} flex items-center gap-1.5`}>
             <Clock size={12} /> Cada cuánto reaparece
@@ -293,7 +289,6 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
           )}
         </div>
 
-        {/* Vínculo con rubro/subrubros */}
         <div>
           <label className={labelCls}>
             Rubro vinculado <span className="text-slate-500 dark:text-slate-400 font-normal">(opcional)</span>
@@ -349,7 +344,6 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
           )}
         </div>
 
-        {/* Alcance */}
         <div>
           <label className={labelCls}>
             Para quién
@@ -391,8 +385,6 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
   );
 }
 
-// --- Historial --------------------------------------------------------------
-
 function Historial() {
   const [items, setItems] = useState(null);
 
@@ -427,8 +419,6 @@ function Historial() {
     </ul>
   );
 }
-
-// --- Sección ----------------------------------------------------------------
 
 export default function RecordatoriosManager() {
   const isAdmin = authApi.getRole() !== 'viewer';

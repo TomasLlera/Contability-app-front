@@ -14,7 +14,7 @@ import { fmtMoneda } from '../utils/formato';
 const today = () => hoyAR();
 const fmt = fmtMoneda;
 
-// ── Vencimiento automático del subrubro (espejo de calcularVencimientoSub del backend) ──
+// Vencimiento automático del subrubro (espejo de calcularVencimientoSub del backend)
 // 'dias' → emisión + N días; 'dia_semana' → próximo día fijo de la semana (nunca el
 // mismo día); 'dia_mes' → día fijo del mes (o el del mes siguiente si ya pasó).
 const addDias = (fechaStr, dias) => {
@@ -58,7 +58,7 @@ const selectCls = inputCls;
 
 export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
   const uid = useId();
-  // Errores visibles junto a cada campo (antes: botón deshabilitado o un toast).
+  // Errores visibles junto a cada campo.
   const [errores, setErrores] = useState({});
   const limpiarError = (c) => setErrores(e => (e[c] ? { ...e, [c]: null } : e));
   const montoRef = useRef(null);
@@ -287,8 +287,7 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
   }
 
   return (
-    // <Modal> como el resto de la app: full-screen en mobile con Guardar fijo al pie
-    // (antes era una tarjeta flotante propia, sin role="dialog" ni Escape).
+    // <Modal> como el resto de la app: full-screen en mobile con Guardar fijo al pie.
     <Modal
       title={<span className="inline-flex items-center gap-2"><Zap size={16} className="text-blue-600 dark:text-blue-400" /> Carga rápida</span>}
       ariaLabel="Carga rápida"
@@ -310,7 +309,6 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
       }
     >
         <form id={`${uid}-form`} onSubmit={handleSubmit} noValidate className="space-y-4">
-          {/* Tipo */}
           <div role="radiogroup" aria-label="Tipo" className={segWrap}>
             {TIPOS.map(t => (
               <button key={t.value} type="button" role="radio" aria-checked={tipo === t.value}
@@ -326,7 +324,6 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
             </button>
           )}
 
-          {/* Proveedor: rubro + subrubro */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
               <label htmlFor={`${uid}-rubro`} className={labelCls}>Rubro</label>
@@ -377,7 +374,6 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
                 )
           )}
 
-          {/* Monto */}
           <div>
             <label htmlFor={`${uid}-monto`} className={labelCls}>
               {tipo === 'factura' ? 'Monto' : tipo === 'pago' ? 'Monto del pago' : 'Monto de la nota de crédito'}

@@ -78,10 +78,9 @@ export default function App() {
   const editingLocalRef = useRef(null);
   const newRubroRef = useRef(null);
 
-  // El que scrollea es <main> (el shell mide h-dvh): así el header queda fijo
-  // arriba con Buscar y Carga rápida siempre a mano. Antes el shell era
-  // min-h-screen, scrolleaba el document y este listener nunca se disparaba.
-  // Depende de `loggedIn`: sin sesión <main> no existe y el ref está vacío.
+  // El que scrollea es <main> (el shell mide h-dvh): así el header queda fijo arriba con
+  // Buscar y Carga rápida siempre a mano. Depende de `loggedIn`: sin sesión <main> no existe y
+  // el ref está vacío.
   useEffect(() => {
     const el = mainRef.current;
     if (!el) return;
@@ -104,7 +103,6 @@ export default function App() {
     return () => window.removeEventListener('keydown', handler);
   }, []);
 
-  // Local CRUD
   const [showNewLocal, setShowNewLocal] = useState(false);
   const [nuevoLocal, setNuevoLocal] = useState('');
   const [editingLocal, setEditingLocal] = useState(null);
@@ -112,7 +110,6 @@ export default function App() {
   const [editLocalIcon, setEditLocalIcon] = useState('🏠');
   const [showLocalIconPicker, setShowLocalIconPicker] = useState(false);
 
-  // Rubro CRUD
   const [showNewRubro, setShowNewRubro] = useState(null);
   const [nuevoRubro, setNuevoRubro] = useState('');
   const [graficaRubroId, setGraficaRubroId] = useState(null); // rubro a preseleccionar al abrir Gráficas
@@ -155,10 +152,8 @@ export default function App() {
     return () => document.removeEventListener('mousedown', handler);
   }, [editingLocal]);
 
-  // Declarada antes del efecto que la usa (antes estaba más abajo: funcionaba, pero
-  // el efecto accedía a una constante todavía no declarada en el código).
-  // Cadena de promesas (no async/await): el estado solo se toca en los callbacks,
-  // así el efecto que la llama no hace setState síncrono. Devuelve la promesa.
+  // Cadena de promesas (no async/await): el estado solo se toca en los callbacks, así el
+  // efecto que la llama no hace setState síncrono. Devuelve la promesa.
   const cargar = () => Promise.all([localesApi.getAll(), rubrosApi.getAll()])
     .then(([ls, rs]) => {
       setLocales(ls);
@@ -221,7 +216,6 @@ export default function App() {
     });
   };
 
-  // --- Local handlers ---
   const handleAddLocal = async () => {
     if (!nuevoLocal.trim()) return;
     const local = await localesApi.create(nuevoLocal.trim(), '🏠');
@@ -259,7 +253,6 @@ export default function App() {
     });
   };
 
-  // --- Rubro handlers ---
   const handleAddRubro = async (localId) => {
     if (!nuevoRubro.trim()) return;
     try {
@@ -358,18 +351,15 @@ export default function App() {
         scrollea es <main>. Así el header queda fijo sin depender de `sticky`,
         que el overflow-hidden de la columna anulaba. */}
     <div className={`h-dvh bg-slate-50 dark:bg-slate-900 flex ${sidebarRight ? 'flex-row-reverse' : ''}`}>
-      {/* Overlay mobile */}
       {sidebarOpen && (
         <div className="fixed inset-0 bg-black/50 z-20 lg:hidden" onClick={closeSidebar} />
       )}
 
-      {/* Sidebar */}
       <aside className={`fixed lg:static top-0 z-30 bg-slate-900 flex flex-col shrink-0 h-dvh transition-[width,transform] duration-200
         ${sidebarCollapsed ? 'w-64 lg:w-6' : 'w-64'}
         ${sidebarRight ? 'right-0 left-auto' : 'left-0'}
         ${sidebarOpen ? 'translate-x-0' : sidebarRight ? 'translate-x-full' : '-translate-x-full'} lg:translate-x-0`}>
 
-        {/* Strip colapsado — solo desktop */}
         <button
           type="button"
           onClick={toggleSidebarCollapsed}
@@ -382,7 +372,6 @@ export default function App() {
             : <ChevronRight size={12} className="text-slate-500 group-hover:text-blue-400 transition-colors" />}
         </button>
 
-        {/* Contenido completo */}
         <div className={`${sidebarCollapsed ? 'lg:hidden' : ''} flex flex-col flex-1 min-h-0`}>
         <div className="px-4 py-3 border-b border-slate-700/50">
           <div className="flex items-center justify-between">
@@ -651,7 +640,6 @@ export default function App() {
         </div>{/* fin contenido completo */}
       </aside>
 
-      {/* Main */}
       <div className="flex-1 flex flex-col min-w-0 min-h-0">
         <header className="shrink-0 z-10 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 lg:px-6 py-3 flex items-center gap-3">
           {!sidebarRight && (
@@ -661,9 +649,8 @@ export default function App() {
             </button>
           )}
           {isRubroActive ? (
-            // Breadcrumb Local › Rubro. Antes había dos "volver" apilados (la
-            // flecha del header iba a Inicio y la del contenido al rubro); ahora el
-            // header dice dónde estás y el nombre del rubro lleva a su lista.
+            // Breadcrumb Local › Rubro: el header dice dónde estás y el nombre del rubro lleva
+            // a su lista.
             <nav aria-label="Ubicación" className="flex items-center gap-2.5 min-w-0">
               <span className="shrink-0 text-slate-500 dark:text-slate-400"><EntityIcon value={getRubroIcon(activeView)} size={20} /></span>
               <div className="min-w-0">
@@ -835,9 +822,7 @@ export default function App() {
   );
 }
 
-// ── Piezas del sidebar ──────────────────────────────────────────────────────
-// Antes cada entrada repetía la misma cadena de clases de ~200 caracteres.
-
+// Clases compartidas por todas las entradas del sidebar.
 const NAV_ACTIVO = 'bg-linear-to-b from-blue-500 to-blue-600 text-white shadow-sm shadow-blue-500/30 ring-1 ring-blue-400/30';
 const NAV_INACTIVO = 'text-slate-300 hover:bg-slate-700/60 hover:text-white';
 
@@ -870,10 +855,9 @@ function NavSubItem({ label, active, onClick }) {
   );
 }
 
-// Fila del árbol Locales/Rubros con editar y borrar. Las acciones son botones
-// HERMANOS del botón principal (antes eran <span role=button> anidados dentro de
-// otro <button>: HTML inválido y fuera del alcance del teclado). Con mouse
-// aparecen al pasar por encima y ceden el lugar del contador; en touch están
+// Fila del árbol Locales/Rubros con editar y borrar. Las acciones son botones hermanos del
+// botón principal: anidarlos sería HTML inválido y quedarían fuera del alcance del teclado.
+// Con mouse aparecen al pasar por encima y ceden el lugar del contador; en touch están
 // siempre, separadas 8px para que sus áreas de 44px no se pisen.
 function SidebarRow({ children, onClick, className, count, onEdit, onDelete, editLabel, deleteLabel, current, ariaExpanded }) {
   return (

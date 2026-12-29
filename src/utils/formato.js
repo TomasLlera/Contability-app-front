@@ -1,6 +1,5 @@
-// Formatos numéricos de la app, en un solo lugar. Antes había 14 copias locales
-// de `fmt` con opciones distintas (con y sin centavos) y los porcentajes salían
-// de `toFixed`, con punto decimal: "+3.1%" al lado de "$ 1.523.450,75".
+// Formatos numéricos de la app, en un solo lugar: mismos centavos y coma decimal en todas las
+// pantallas.
 
 const moneda2 = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const moneda0 = new Intl.NumberFormat('es-AR', { style: 'currency', currency: 'ARS', minimumFractionDigits: 0, maximumFractionDigits: 0 });

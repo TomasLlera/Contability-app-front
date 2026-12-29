@@ -142,7 +142,7 @@ export default function IvaView({ initialTab = 'compras', role }) {
     } catch (err) { toast.error(getErrorMsg(err)); }
   };
 
-  // --- Créditos fiscales -----------------------------------------------------
+  // Créditos fiscales
   // Restan del saldo mensual igual que las percepciones, pero se cargan a mano:
   // no salen de ningún comprobante.
   const ordenarCreditos = (lista) =>
@@ -170,7 +170,7 @@ export default function IvaView({ initialTab = 'compras', role }) {
     } catch (err) { toast.error(getErrorMsg(err)); }
   };
 
-  // --- Ajuste manual del saldo del mes ---------------------------------------
+  // Ajuste manual del saldo del mes
   const handleSaveAjuste = async (mes, monto) => {
     await ivaApi.saveAjuste(mes, monto);
     await refrescarDerivados();
@@ -250,7 +250,6 @@ export default function IvaView({ initialTab = 'compras', role }) {
   );
 }
 
-// ---------------------------------------------------------------------------
 
 // Etiqueta explícita del signo. El número solo no alcanza: "+$120.000" no dice si
 // hay que pagarlo o si sobra, y el signo acá significa lo contrario de lo intuitivo.
@@ -717,7 +716,7 @@ function CrucePanel({ resumen, isViewer, onSaveAjuste, onRestaurarAjuste }) {
   );
 }
 
-// ── Mes del cruce como card (solo mobile) ────────────────────────────────────
+// Mes del cruce como card (solo mobile)
 // La tabla de Diferencia tiene 8 columnas (~900px) contra los 351px útiles de un
 // teléfono: entraban Mes, Compras e IVA Compras, y Ventas y Diferencia —los dos
 // datos que se vienen a buscar— quedaban detrás de un scroll horizontal. La card
@@ -793,7 +792,7 @@ function MesCard({ m, esActual, puedeAjustar, onAjustar }) {
 // montar miles de <tr> ni obligar a scrollear el mes entero para llegar al que sigue.
 const FILAS_POR_PAGINA = 50;
 
-// ── Comprobante como card (solo mobile) ──────────────────────────────────────
+// Comprobante como card (solo mobile)
 // La tabla de compras tiene 11 columnas (14 con el detalle completo): unos 990px
 // contra los 351px útiles de un teléfono. Scrollear tres pantallas por fila no es
 // leer una tabla, así que debajo de sm cada comprobante se muestra como card con
@@ -1090,7 +1089,6 @@ function ComprasTab({ isViewer, onOpenWizard, compras, lotes, onDeleteCompra, on
           <ArrowUp size={18} strokeWidth={2.5} />
         </button>
       )}
-      {/* Formulario de carga manual (modal) */}
       {showManual && !isViewer && (
         <Modal title="Cargar comprobante manual" onClose={() => setShowManual(false)} size="2xl">
           <CompraManualForm
@@ -1100,7 +1098,7 @@ function ComprasTab({ isViewer, onOpenWizard, compras, lotes, onDeleteCompra, on
         </Modal>
       )}
 
-      {/* ── Grupo 1 · Período ─────────────────────────────────────────────────
+      {/* Grupo 1 · Período
           El mes abre la zona de carga porque es el filtro de uso diario. Va
           etiquetado para no confundirse con el resumen de arriba, que muestra
           todos los meses: sin etiqueta parecían el mismo control desincronizado. */}
@@ -1216,7 +1214,7 @@ function ComprasTab({ isViewer, onOpenWizard, compras, lotes, onDeleteCompra, on
         </div>
       </div>
 
-      {/* ── Grupo 2 · Buscar y filtrar ────────────────────────────────────────
+      {/* Grupo 2 · Buscar y filtrar
           Apilado y a ancho completo en mobile: buscador y select mezclados con
           los botones de acción en la misma fila no se leían como un grupo. */}
       <div>
@@ -1243,7 +1241,7 @@ function ComprasTab({ isViewer, onOpenWizard, compras, lotes, onDeleteCompra, on
         </div>
       </div>
 
-      {/* ── Grupo 3 · Acciones ────────────────────────────────────────────────
+      {/* Grupo 3 · Acciones
           Con etiqueta también en mobile: + y ⬆ sueltos no decían qué hacían. */}
       {!isViewer && (
         <div className="flex items-center gap-2">
@@ -1264,10 +1262,8 @@ function ComprasTab({ isViewer, onOpenWizard, compras, lotes, onDeleteCompra, on
         {' · '}IVA total: <strong className="text-slate-600 dark:text-slate-300">{fmt(ivaAcum)}</strong>
       </p>
 
-      {/* Archivos cargados (lotes) */}
       <LotesCard lotes={lotes} isViewer={isViewer} onDeleteLote={onDeleteLote} />
 
-      {/* Tablas por mes con todas las columnas */}
       {meses.length === 0 ? (
         <p className="text-sm text-slate-500 dark:text-slate-400 text-center py-8">
           {mesSel ? `Sin comprobantes en ${labelMes(mesSel)}.`
@@ -1400,7 +1396,6 @@ function ComprasTab({ isViewer, onOpenWizard, compras, lotes, onDeleteCompra, on
   );
 }
 
-// ---------------------------------------------------------------------------
 
 // Carga manual de un comprobante de compra. Percepción IVA e Ingresos Brutos se
 // guardan aparte y NO se suman al Imp. Total ni a ningún otro total del comprobante.
@@ -1592,7 +1587,6 @@ function VentasTab({ isViewer, vFecha, setVFecha, vTotal, setVTotal, vConcepto, 
   );
 }
 
-// ---------------------------------------------------------------------------
 
 // Créditos fiscales: carga manual por mes, misma mecánica que Ventas pero con
 // edición además de borrado (son ajustes contables que suelen corregirse). El

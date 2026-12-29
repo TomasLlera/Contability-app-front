@@ -9,7 +9,7 @@ const mesActual = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
-// Exporta el historial de caja de un mes a Excel (S2): hojas Resumen, Detalle y Comparativas.
+// Exporta el historial de caja de un mes a Excel: hojas Resumen, Detalle y Comparativas.
 export default function CajaExportModal({ onClose }) {
   const [mes, setMes] = useState(mesActual());
   const [loading, setLoading] = useState(false);

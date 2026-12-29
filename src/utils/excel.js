@@ -4,13 +4,13 @@ import * as XLSX from 'xlsx';
 // (ImportModal de Proveedores y ComprasImportModal de IVA).
 
 // Tokens que delatan la fila de encabezado real de un Excel genérico de movimientos.
-export const DEFAULT_HEADER_TOKENS = [
+const DEFAULT_HEADER_TOKENS = [
   'fecha', 'importe', 'monto', 'debe', 'haber', 'pago', 'abono', 'cobrado', 'pagado',
   'factura', 'comprobante', 'saldo', 'total', 'vencimiento', 'venc', 'vto', 'concepto', 'descripcion', 'detalle',
 ];
 
 // Rellena celdas combinadas con el valor de la celda de origen.
-export function expandMergedCells(sheet) {
+function expandMergedCells(sheet) {
   const merges = sheet['!merges'] || [];
   for (const merge of merges) {
     const origin = XLSX.utils.encode_cell(merge.s);
@@ -39,7 +39,7 @@ function scoreHeaderRow(row, tokens) {
 
 // Detecta la fila de encabezado escaneando desde `desde`. Cada hoja se alinea
 // sola aunque tenga filas de título por encima.
-export function detectHeaderRow(matrix, desde = 0, maxScan = 15, tokens = DEFAULT_HEADER_TOKENS) {
+function detectHeaderRow(matrix, desde = 0, maxScan = 15, tokens = DEFAULT_HEADER_TOKENS) {
   let bestIdx = desde, bestScore = -1;
   const end = Math.min(matrix.length, desde + maxScan);
   for (let i = desde; i < end; i++) {

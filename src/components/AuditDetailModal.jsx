@@ -1,9 +1,7 @@
 import { X, ArrowRight, User, Calendar, Globe, FileText } from 'lucide-react';
 import DialogShell from './DialogShell';
 
-/* ─────────────────────────────────────────────────────────────
-   Formateadores: traducen valores crudos a algo legible para un cliente.
-   ───────────────────────────────────────────────────────────── */
+/* Formateadores: traducen valores crudos a algo legible para un cliente. */
 const money = (v) => {
   const n = Number(v);
   if (v === null || v === undefined || v === '' || Number.isNaN(n)) return '—';
@@ -35,12 +33,12 @@ const MODO_VENC     = { dias: 'Días desde la emisión', dia_semana: 'Día fijo 
 const METODO_DEF    = { efectivo: 'Efectivo', transferencia: 'Transferencia', ambas: 'El usuario elige' };
 const DIA_SEMANA    = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
 
-/* ─────────────────────────────────────────────────────────────
+/*
    Definición de campos legibles por recurso. Cada entrada:
      { key, label, fmt }
    `fmt` puede recibir (valor, record, lookups). Devolver null en un def
    (desde la función movimiento) lo omite.
-   ───────────────────────────────────────────────────────────── */
+   */
 const subrubroName = (id, lookups) =>
   id == null ? '—' : (lookups?.subrubros?.[id]?.nombre || `#${id}`);
 
@@ -260,7 +258,6 @@ export default function AuditDetailModal({ item, onClose, lookups }) {
   return (
     <DialogShell onClose={onClose} label="Detalle de auditoría">
       <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-xl w-full max-w-3xl max-h-[85vh] flex flex-col" onClick={e => e.stopPropagation()}>
-        {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 dark:border-slate-700">
           <div className="flex items-center gap-2.5">
             <span className={`text-xs font-bold px-2.5 py-1 rounded-full tracking-wide ${meta.cls}`}>{meta.label}</span>
@@ -269,7 +266,6 @@ export default function AuditDetailModal({ item, onClose, lookups }) {
           <button onClick={onClose} aria-label="Cerrar" className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"><X size={18} /></button>
         </div>
 
-        {/* Metadata */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 px-5 py-3 text-xs border-b border-slate-100 dark:border-slate-700/60 bg-slate-50/50 dark:bg-slate-800/40">
           <div className="flex items-start gap-1.5"><User size={13} className="mt-0.5 text-slate-500 dark:text-slate-400 shrink-0" /><div><p className="text-slate-500 dark:text-slate-400 mb-0.5">Usuario</p><p className="font-medium text-slate-700 dark:text-slate-200">{item.usuario}</p></div></div>
           <div className="flex items-start gap-1.5"><Calendar size={13} className="mt-0.5 text-slate-500 dark:text-slate-400 shrink-0" /><div><p className="text-slate-500 dark:text-slate-400 mb-0.5">Fecha y hora</p><p className="font-medium text-slate-700 dark:text-slate-200">{new Date(item.fecha).toLocaleString('es-AR', { timeZone: 'America/Argentina/Buenos_Aires' })}</p></div></div>
@@ -277,7 +273,6 @@ export default function AuditDetailModal({ item, onClose, lookups }) {
           <div className="flex items-start gap-1.5"><Globe size={13} className="mt-0.5 text-slate-500 dark:text-slate-400 shrink-0" /><div><p className="text-slate-500 dark:text-slate-400 mb-0.5">IP</p><p className="font-medium text-slate-700 dark:text-slate-200 font-mono">{item.ip || '—'}</p></div></div>
         </div>
 
-        {/* Body */}
         <div className="p-5 overflow-y-auto space-y-5">
           {/* Panel de información contextual del dato (solo para recursos conocidos) */}
           {!esGenerico && !isEmpty(refRec) && (
@@ -292,7 +287,6 @@ export default function AuditDetailModal({ item, onClose, lookups }) {
             </div>
           )}
 
-          {/* Cambios (updates) */}
           {item.accion === 'update' && (before || afterUpdate) && (
             <div>
               <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide mb-2">Cambios realizados</p>
@@ -323,12 +317,10 @@ export default function AuditDetailModal({ item, onClose, lookups }) {
             <p className="text-xs text-slate-500 dark:text-slate-400">Los valores mostrados corresponden al estado del registro antes de eliminarlo.</p>
           )}
 
-          {/* Login / logout */}
           {['login', 'logout', 'login_failed'].includes(item.accion) && diff.payload && (
             <InfoPanel recurso={recurso} rec={diff.payload} lookups={lookups} />
           )}
 
-          {/* Respaldo técnico */}
           {diff.payload && (
             <details className="text-xs">
               <summary className="cursor-pointer text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Ver datos técnicos (JSON enviado)</summary>

@@ -164,7 +164,6 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
 
   return (
     <div>
-      {/* Barra de herramientas */}
       <div className="flex flex-wrap items-center gap-2 mb-6">
         <input
           className="flex-1 min-w-40 border border-slate-300 dark:border-slate-600 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 placeholder-slate-400"
@@ -226,7 +225,6 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
         )}
       </div>
 
-      {/* Grid de subrubros */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
         {filtrados.map(sub => (
           <div
@@ -275,7 +273,6 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                   onClick={() => setSelectedSubrubro(sub)}
                   className="w-full text-left p-4"
                 >
-                  {/* Nombre + flecha */}
                   <div className="relative flex items-center justify-center mb-2">
                     <div className="flex items-center gap-2 min-w-0">
                       {sub.icon && <span className="shrink-0 text-slate-700 dark:text-slate-200"><EntityIcon value={sub.icon} size={20} /></span>}

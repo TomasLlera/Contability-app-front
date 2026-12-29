@@ -22,9 +22,7 @@ export const sumarDias = (fecha, n) => {
   return d.toISOString().slice(0, 10);
 };
 
-// ── Presentación ────────────────────────────────────────────────────────────
-// Formato argentino en toda la app. Antes convivían '2026-09-01', '23 May',
-// '30/09' y 'Mié, 30 sept' según la pantalla. Todas reciben 'YYYY-MM-DD' (o un
+// Presentación: formato argentino en toda la app. Todas reciben 'YYYY-MM-DD' (o un
 // ISO con hora, del que se toma la fecha) y devuelven '' si no hay fecha.
 const partes = (f) => {
   if (!f) return null;

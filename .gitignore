@@ -23,3 +23,8 @@ coverage
 *.njsproj
 *.sln
 *.sw?
+
+# Variables de entorno: solo se versiona el ejemplo
+.env
+.env.*
+!.env.example

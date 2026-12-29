@@ -9,7 +9,7 @@ const mesActual = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
-// Modal de exportación del análisis mensual de subrubros (S1).
+// Modal de exportación del análisis mensual de subrubros.
 export default function ReporteMensualModal({ rubro, subrubros = [], onClose }) {
   const [mes, setMes] = useState(mesActual());
   const [subrubroId, setSubrubroId] = useState('');
