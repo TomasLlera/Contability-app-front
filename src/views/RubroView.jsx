@@ -61,6 +61,9 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
 
   useEffect(() => {
     cargar();
+    // `cargar` se recrea en cada render: como dependencia, pediría los subrubros sin parar.
+    // Lo único que usa y cambia es el rubro.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rubro.id]);
 
   // Otro rubro u otro subrubro inicial (navegación desde fuera) → se abre ese.

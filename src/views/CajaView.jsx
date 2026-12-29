@@ -1691,6 +1691,9 @@ export default function CajaView({ rubros = [], onNavigate }) {
 
   useEffect(() => {
     cargar();
+    // `cargar` se recrea en cada render: como dependencia, cada respuesta volvería a pedir el
+    // día y a correr el auto-sync. Lo único que usa y cambia es la fecha.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fecha]);
   // Cambiar de día vacía la selección múltiple. Ajuste durante el render (patrón de
   // React en vez de un setState dentro del efecto).
@@ -1702,6 +1705,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
   useEffect(() => {
     cargarConfig();
     cargarSubrubros();
+    // Una sola vez al abrir la Caja; después los actualiza el botón "Refrescar".
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Auto-refresh: al volver el foco a la ventana o reactivar la pestaña, recarga
@@ -1721,6 +1726,9 @@ export default function CajaView({ rubros = [], onNavigate }) {
       window.removeEventListener('focus', onFocus);
       document.removeEventListener('visibilitychange', onVisible);
     };
+    // Sin `refrescarTodo`: se recrea en cada render y volvería a suscribir los eventos cada
+    // vez. Se renueva con la fecha, que es lo que define qué día recarga.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [fecha, showForm, editandoSaldo, editandoSaldoCuenta]);
 
   useEffect(() => {

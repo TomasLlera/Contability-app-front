@@ -67,6 +67,9 @@ export default function ImportModal({ rubro, onClose, onSuccess }) {
     }
     setColMapping(mapping);
     setSheets(sheetData);
+    // Sin `campos`: si llegan después, volver a detectar las columnas pisaría el mapeo que
+    // el usuario ya eligió a mano.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skipRows, step]);
 
   const handleFile = async f => {

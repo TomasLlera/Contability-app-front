@@ -558,9 +558,13 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
   }, [rubro.id]);
   useEffect(() => {
     cargar();
+    // `cargar` se recrea en cada render; lo que usa sale todo de estas dependencias.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subrubro.id, rango, mesActual, custom.desde, custom.hasta]);
   useEffect(() => {
     cargarTodos();
+    // `cargarTodos` se recrea en cada render y solo usa el subrubro.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [subrubro.id]);
 
   const handleSave = async formData => {
