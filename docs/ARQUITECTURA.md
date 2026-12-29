@@ -71,6 +71,21 @@ flowchart TD
 
 El token vive en `localStorage` y dura 7 días: se renueva si le quedan menos de 3, y la sesión se cierra tras una hora sin actividad. `localStorage` también guarda preferencias de pantalla (tema, lado y ancho del menú, secciones abiertas de la Caja).
 
+## Por qué `xlsx` está en `vendor/`
+
+`xlsx` (SheetJS) lee el Excel del usuario en los dos importadores. Su autor dejó de publicar en npm: ahí la última versión es la 0.18.5, que tiene dos fallas de seguridad conocidas, corregidas en la 0.19.3 y la 0.20.2. Las versiones nuevas están solo en el sitio oficial, `https://cdn.sheetjs.com`.
+
+Por eso el paquete oficial está guardado en `vendor/xlsx-0.20.3.tgz` y `package.json` apunta a ese archivo. Así, instalar no depende de que ese sitio funcione, y `package-lock.json` guarda la huella del archivo: si cambia, `npm ci` falla.
+
+**No instalar `xlsx` desde npm** (`npm install xlsx` volvería a la 0.18.5) ni copias publicadas por terceros.
+
+Las actualizaciones no aparecen solas: hay que mirar cada tanto los [avisos de seguridad](https://cdn.sheetjs.com/advisories/) y las versiones en el sitio oficial. Para actualizar, reemplazando `X.Y.Z`:
+
+1. `curl -o vendor/xlsx-X.Y.Z.tgz https://cdn.sheetjs.com/xlsx-X.Y.Z/xlsx-X.Y.Z.tgz`
+2. `npm install ./vendor/xlsx-X.Y.Z.tgz`
+3. Borrar el `.tgz` anterior y revisar que en `package-lock.json` solo cambie `xlsx`.
+4. `npm test`. `tests/vistas/importar-excel.test.jsx` lee archivos guardados en `tests/archivos/`: si cambia una fecha o un monto, no seguir hasta entender por qué.
+
 ## Deuda técnica
 
 | Tema | Detalle |
