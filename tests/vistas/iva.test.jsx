@@ -7,18 +7,51 @@ import IvaView from '../../src/views/IvaView';
 import { pedidosA, ruta, servidor } from '../servidor';
 
 const COMPRAS = [
-  { id: 1, mes: '2026-10', fecha: '2026-10-02', tipo: 'Factura A', documento: 'A-1', nro_doc: '1', razon_social: 'Mayorista Uno', neto_gravado: 1000, total_iva: 210, imp_total: 1210, lote: 'l1' },
-  { id: 2, mes: '2026-10', fecha: '2026-10-03', tipo: 'Nota de Crédito A', documento: 'NC-1', nro_doc: '2', razon_social: 'Mayorista Dos', neto_gravado: 100, total_iva: 21, imp_total: 121, lote: 'l1' },
+  {
+    id: 1,
+    mes: '2026-10',
+    fecha: '2026-10-02',
+    tipo: 'Factura A',
+    documento: 'A-1',
+    nro_doc: '1',
+    razon_social: 'Mayorista Uno',
+    neto_gravado: 1000,
+    total_iva: 210,
+    imp_total: 1210,
+    lote: 'l1',
+  },
+  {
+    id: 2,
+    mes: '2026-10',
+    fecha: '2026-10-03',
+    tipo: 'Nota de Crédito A',
+    documento: 'NC-1',
+    nro_doc: '2',
+    razon_social: 'Mayorista Dos',
+    neto_gravado: 100,
+    total_iva: 21,
+    imp_total: 121,
+    lote: 'l1',
+  },
 ];
 const RESUMEN = {
-  tipos: [{ tipo: 'Factura A', es_nc: false }, { tipo: 'Nota de Crédito A', es_nc: true }],
-  meses: [{
-    mes: '2026-10', ventas: 500, creditos_fiscales: 30, diferencia_ajustada: null,
-    compras: {
-      percepcion_iva: 11, ingresos_brutos: 999,
-      por_tipo: { 'Factura A': { imp_total: 1210, total_iva: 210, items: 1 }, 'Nota de Crédito A': { imp_total: 121, total_iva: 21, items: 1, es_nc: true } },
+  tipos: [
+    { tipo: 'Factura A', es_nc: false },
+    { tipo: 'Nota de Crédito A', es_nc: true },
+  ],
+  meses: [
+    {
+      mes: '2026-10',
+      ventas: 500,
+      creditos_fiscales: 30,
+      diferencia_ajustada: null,
+      compras: {
+        percepcion_iva: 11,
+        ingresos_brutos: 999,
+        por_tipo: { 'Factura A': { imp_total: 1210, total_iva: 210, items: 1 }, 'Nota de Crédito A': { imp_total: 121, total_iva: 21, items: 1, es_nc: true } },
+      },
     },
-  }],
+  ],
   totales: { ventas: 500, creditos_fiscales: 30 },
 };
 
@@ -28,9 +61,15 @@ const abrir = async ({ role = 'admin', initialTab, resumen = RESUMEN } = {}) => 
     ruta('get', '/iva/compras/lotes', [{ lote: 'l1', archivo: 'compras.xlsx', filas: 2, fecha: '2026-10-04T12:00:00Z' }]),
     ruta('get', '/iva/ventas', [{ id: 5, mes: '2026-10', fecha: '2026-10-01', total: 500, concepto: 'Ventas' }]),
     ruta('get', '/iva/creditos', [{ id: 7, mes: '2026-10', fecha: '2026-10-01', monto: 30, concepto: 'Retención' }]),
-    ruta('get', '/iva/resumen', resumen),
+    ruta('get', '/iva/resumen', resumen)
   );
-  render(<><Toaster /><ConfirmHost /><IvaView role={role} initialTab={initialTab} /></>);
+  render(
+    <>
+      <Toaster />
+      <ConfirmHost />
+      <IvaView role={role} initialTab={initialTab} />
+    </>
+  );
   await screen.findByRole('heading', { name: 'Diferencia mensual IVA' });
   return userEvent.setup();
 };

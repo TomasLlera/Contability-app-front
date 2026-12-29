@@ -33,7 +33,10 @@ export default function TableScroll({ children, className = '', hint = 'Deslizá
     const ro = new ResizeObserver(medir);
     ro.observe(el);
     if (el.firstElementChild) ro.observe(el.firstElementChild);
-    return () => { el.removeEventListener('scroll', medir); ro.disconnect(); };
+    return () => {
+      el.removeEventListener('scroll', medir);
+      ro.disconnect();
+    };
   }, [medir]);
 
   const hayScroll = edges.left || edges.right;
@@ -47,11 +50,7 @@ export default function TableScroll({ children, className = '', hint = 'Deslizá
       )}
 
       <div className="relative">
-        <div
-          ref={ref}
-          onScroll={() => !tocada && setTocada(true)}
-          className="overflow-x-auto overscroll-x-contain"
-        >
+        <div ref={ref} onScroll={() => !tocada && setTocada(true)} className="overflow-x-auto overscroll-x-contain">
           {children}
         </div>
 

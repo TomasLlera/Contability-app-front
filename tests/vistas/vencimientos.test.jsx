@@ -4,8 +4,14 @@ import { describe, expect, it, vi } from 'vitest';
 import Dashboard from '../../src/views/Dashboard';
 import { pedidosA, ruta, servidor } from '../servidor';
 
-const LOCALES = [{ id: 1, nombre: 'Centro' }, { id: 2, nombre: 'Norte' }];
-const RUBROS = [{ id: 10, nombre: 'Rubro centro', local_id: 1 }, { id: 20, nombre: 'Rubro norte', local_id: 2 }];
+const LOCALES = [
+  { id: 1, nombre: 'Centro' },
+  { id: 2, nombre: 'Norte' },
+];
+const RUBROS = [
+  { id: 10, nombre: 'Rubro centro', local_id: 1 },
+  { id: 20, nombre: 'Rubro norte', local_id: 2 },
+];
 const venc = (id, dias_restantes, monto, rubro = RUBROS[0]) => ({ id, dias_restantes, monto, rubro, subrubro: { id: id * 100, nombre: `Proveedor ${id}` } });
 
 const abrir = async (vencimientos, props = {}) => {

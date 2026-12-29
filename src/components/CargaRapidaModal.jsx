@@ -31,8 +31,15 @@ const proximoDiaSemana = (fechaStr, target) => {
 const proximoDiaMes = (fechaStr, target) => {
   const t = Number(target);
   const d = new Date(fechaStr + 'T00:00:00');
-  let anio = d.getFullYear(), mes = d.getMonth();
-  if (t < d.getDate()) { mes += 1; if (mes > 11) { mes = 0; anio += 1; } }
+  let anio = d.getFullYear(),
+    mes = d.getMonth();
+  if (t < d.getDate()) {
+    mes += 1;
+    if (mes > 11) {
+      mes = 0;
+      anio += 1;
+    }
+  }
   const ultimo = new Date(anio, mes + 1, 0).getDate(); // último día del mes destino
   return `${anio}-${String(mes + 1).padStart(2, '0')}-${String(Math.min(t, ultimo)).padStart(2, '0')}`;
 };
@@ -48,19 +55,20 @@ const calcVencimientoSub = (fechaStr, sub) => {
 };
 
 const TIPOS = [
-  { value: 'factura',      label: 'Factura',       color: 'bg-amber-500' },
-  { value: 'pago',         label: 'Pago',          color: 'bg-blue-500' },
+  { value: 'factura', label: 'Factura', color: 'bg-amber-500' },
+  { value: 'pago', label: 'Pago', color: 'bg-blue-500' },
   { value: 'nota_credito', label: 'Nota de crédito', color: 'bg-purple-500' },
 ];
 
-const inputCls = 'w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+const inputCls =
+  'w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
 const selectCls = inputCls;
 
 export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
   const uid = useId();
   // Errores visibles junto a cada campo.
   const [errores, setErrores] = useState({});
-  const limpiarError = (c) => setErrores(e => (e[c] ? { ...e, [c]: null } : e));
+  const limpiarError = c => setErrores(e => (e[c] ? { ...e, [c]: null } : e));
   const montoRef = useRef(null);
   const subRef = useRef(null);
   const vencRef = useRef(null);
@@ -99,16 +107,20 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
   if (idemKeyRef.current === null) idemKeyRef.current = newIdemKey();
 
   // Al elegir rubro se cargan sus subrubros (en el handler, no en un efecto).
-  const elegirRubro = (id) => {
+  const elegirRubro = id => {
     setRubroId(id);
     setSubrubros([]);
     setSubrubroId('');
     if (!id) return;
     setLoadingSubs(true);
-    subrubrosApi.getByRubro(id)
+    subrubrosApi
+      .getByRubro(id)
       // Se preselecciona el primero de facturas/deuda: uno Sumatoria abre su propio
       // formulario, y no tiene que pasar solo por elegir el rubro.
-      .then(s => { setSubrubros(s); setSubrubroId(s.find(x => x.tipo_subrubro !== 'sumatoria')?.id || ''); })
+      .then(s => {
+        setSubrubros(s);
+        setSubrubroId(s.find(x => x.tipo_subrubro !== 'sumatoria')?.id || '');
+      })
       .finally(() => setLoadingSubs(false));
   };
 
@@ -118,14 +130,16 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
 
   // Al cambiar de subrubro, el override manual del vencimiento pierde sentido.
   // (Declarado antes del efecto de abajo: los refs se actualizan en forma síncrona.)
-  useEffect(() => { vencManualRef.current = false; }, [subrubroId]);
+  useEffect(() => {
+    vencManualRef.current = false;
+  }, [subrubroId]);
 
   // Auto-vencimiento: pre-llenar con el criterio del subrubro cada vez que cambia
   // el subrubro o la fecha de emisión, salvo que el usuario lo haya editado a mano.
   useEffect(() => {
     if (vencManualRef.current) return;
     const sub = subrubros.find(s => String(s.id) === String(subrubroId));
-    setFechaVenc((sub && fecha) ? (calcVencimientoSub(fecha, sub) || '') : '');
+    setFechaVenc(sub && fecha ? calcVencimientoSub(fecha, sub) || '' : '');
   }, [subrubroId, fecha, subrubros]);
 
   // Boletas pendientes del subrubro: permiten aplicar el pago/NC a una factura
@@ -136,9 +150,11 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
   const [respFacturas, setRespFacturas] = useState({ clave: null, items: [] });
   const facturas = claveFacturas && respFacturas.clave === claveFacturas ? respFacturas.items : [];
   const loadingFacturas = !!claveFacturas && respFacturas.clave !== claveFacturas;
-  const recargarFacturas = (clave) => cajaApi.getFacturasPendientes(clave)
-    .then(items => setRespFacturas({ clave, items }))
-    .catch(() => setRespFacturas({ clave, items: [] }));
+  const recargarFacturas = clave =>
+    cajaApi
+      .getFacturasPendientes(clave)
+      .then(items => setRespFacturas({ clave, items }))
+      .catch(() => setRespFacturas({ clave, items: [] }));
   useEffect(() => {
     if (claveFacturas) recargarFacturas(claveFacturas);
   }, [claveFacturas]);
@@ -151,14 +167,14 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
     setFacturaSel('');
   }
 
-  const handleFacturaSel = (id) => {
+  const handleFacturaSel = id => {
     setFacturaSel(id);
     const f = facturas.find(f => String(f.id) === String(id));
     // Prefill con el SALDO restante (no el monto original), editable para parciales.
     if (f) setMonto(String(f.saldo != null ? f.saldo : f.monto));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
     if (saving) return;
     const n = Number(monto);
@@ -166,9 +182,7 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
     const nuevos = {
       subrubro: !subrubroId ? 'Elegí el rubro y el subrubro' : null,
       monto: !n ? 'Ingresá un monto mayor a 0' : null,
-      venc: tipo !== 'factura' ? null
-        : !fechaVenc ? 'Ingresá la fecha de vencimiento'
-        : fechaVenc < fecha ? 'No puede ser anterior a la emisión' : null,
+      venc: tipo !== 'factura' ? null : !fechaVenc ? 'Ingresá la fecha de vencimiento' : fechaVenc < fecha ? 'No puede ser anterior a la emisión' : null,
     };
     if (nuevos.subrubro || nuevos.monto || nuevos.venc) {
       setErrores(nuevos);
@@ -197,8 +211,8 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
           metodo_pago: tipo === 'pago' ? metodoPago : null,
           ...bancoPago,
           // Percepciones solo para NC (backend las ignora si es 'pago').
-          percepcion_iva: tipo === 'nota_credito' ? (Number(percepcionIva) || 0) : 0,
-          ingresos_brutos: tipo === 'nota_credito' ? (Number(ingresosBrutos) || 0) : 0,
+          percepcion_iva: tipo === 'nota_credito' ? Number(percepcionIva) || 0 : 0,
+          ingresos_brutos: tipo === 'nota_credito' ? Number(ingresosBrutos) || 0 : 0,
           idempotency_key: idemKeyRef.current,
         });
       } else {
@@ -208,18 +222,18 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
           pago: esPago ? n : 0,
           fecha,
           // Vencimiento: solo aplica a facturas (elegido a mano o auto del subrubro).
-          fecha_vencimiento: tipo === 'factura' ? (fechaVenc || null) : null,
+          fecha_vencimiento: tipo === 'factura' ? fechaVenc || null : null,
           campos_extra: {},
           facturas_vinculadas_ids: [],
           // metodo_pago: en 'pago' es el método del pago; en 'factura' es el método que
           // viajará a la Caja del Día al vencer (remito = efectivo). En NC no aplica.
-          metodo_pago: tipo === 'pago' ? metodoPago : (esRemito ? 'efectivo' : (tipo === 'factura' ? metodoFactura : null)),
+          metodo_pago: tipo === 'pago' ? metodoPago : esRemito ? 'efectivo' : tipo === 'factura' ? metodoFactura : null,
           ...bancoPago,
           // documento solo aplica al tipo 'factura'
           documento: tipo === 'factura' ? documento : null,
           // Percepciones para factura / NC (el backend guarda 0 en pago y en remito).
-          percepcion_iva: (tipo === 'pago' || esRemito) ? 0 : (Number(percepcionIva) || 0),
-          ingresos_brutos: (tipo === 'pago' || esRemito) ? 0 : (Number(ingresosBrutos) || 0),
+          percepcion_iva: tipo === 'pago' || esRemito ? 0 : Number(percepcionIva) || 0,
+          ingresos_brutos: tipo === 'pago' || esRemito ? 0 : Number(ingresosBrutos) || 0,
           idempotency_key: idemKeyRef.current,
         });
       }
@@ -250,11 +264,14 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
   const labelCls = 'block text-sm font-medium text-slate-700 dark:text-slate-200 mb-1';
   const hintCls = 'font-normal text-slate-500 dark:text-slate-400';
   const errCls = 'mt-1 text-xs text-red-600 dark:text-red-400';
-  const conError = (c) => errores[c] ? 'border-red-400 dark:border-red-500 focus:ring-red-500' : '';
+  const conError = c => (errores[c] ? 'border-red-400 dark:border-red-500 focus:ring-red-500' : '');
   const segWrap = 'flex rounded-lg bg-slate-100 dark:bg-slate-700/60 p-0.5 text-sm font-medium';
-  const segCls = (activo) => `flex-1 min-h-11 sm:min-h-9 px-1 rounded-md transition-colors ${
-    activo ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm' : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
-  }`;
+  const segCls = activo =>
+    `flex-1 min-h-11 sm:min-h-9 px-1 rounded-md transition-colors ${
+      activo
+        ? 'bg-white dark:bg-slate-600 text-slate-800 dark:text-slate-100 shadow-sm'
+        : 'text-slate-500 dark:text-slate-300 hover:text-slate-700 dark:hover:text-slate-100'
+    }`;
   const hayPercepciones = (tipo === 'factura' && !esRemito) || tipo === 'nota_credito';
 
   // Subrubro Sumatoria: no tiene facturas ni pagos. Se carga por concepto y el método
@@ -268,7 +285,10 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
         bancoDe={bancoDe}
         fechaDefault={today()}
         onClose={() => setMovBanco(false)}
-        onSaved={() => { setMovBanco(false); onSaved?.(); }}
+        onSaved={() => {
+          setMovBanco(false);
+          onSaved?.();
+        }}
       />
     );
   }
@@ -281,7 +301,10 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
         origen="subrubro"
         elegirOrigen
         onClose={() => setSubrubroId('')}
-        onSaved={() => { onSaved?.(); setSubrubroId(''); }}
+        onSaved={() => {
+          onSaved?.();
+          setSubrubroId('');
+        }}
       />
     );
   }
@@ -289,196 +312,328 @@ export default function CargaRapidaModal({ rubros, onClose, onSaved }) {
   return (
     // <Modal> como el resto de la app: full-screen en mobile con Guardar fijo al pie.
     <Modal
-      title={<span className="inline-flex items-center gap-2"><Zap size={16} className="text-blue-600 dark:text-blue-400" /> Carga rápida</span>}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Zap size={16} className="text-blue-600 dark:text-blue-400" /> Carga rápida
+        </span>
+      }
       ariaLabel="Carga rápida"
       size="md"
       onClose={onClose}
       closeOnBackdrop={false}
       footer={
         <div className="flex gap-2">
-          <button type="button" onClick={onClose}
-            className="flex-1 min-h-11 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 py-2 rounded-lg text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-600">
+          <button
+            type="button"
+            onClick={onClose}
+            className="flex-1 min-h-11 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 py-2 rounded-lg text-sm font-medium hover:bg-slate-200 dark:hover:bg-slate-600"
+          >
             Cerrar
           </button>
-          <button type="submit" form={`${uid}-form`} disabled={saving}
-            className="flex-1 min-h-11 bg-blue-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 flex items-center justify-center gap-1.5">
+          <button
+            type="submit"
+            form={`${uid}-form`}
+            disabled={saving}
+            className="flex-1 min-h-11 bg-blue-600 text-white py-2 rounded-lg text-sm font-semibold hover:bg-blue-700 disabled:opacity-60 flex items-center justify-center gap-1.5"
+          >
             {saving && <Loader2 size={14} className="animate-spin" />}
             {saving ? 'Guardando...' : 'Guardar'}
           </button>
         </div>
       }
     >
-        <form id={`${uid}-form`} onSubmit={handleSubmit} noValidate className="space-y-4">
-          <div role="radiogroup" aria-label="Tipo" className={segWrap}>
-            {TIPOS.map(t => (
-              <button key={t.value} type="button" role="radio" aria-checked={tipo === t.value}
-                onClick={() => setTipo(t.value)} className={segCls(tipo === t.value)}>
-                {t.label}
-              </button>
-            ))}
-          </div>
-          {multiBanco && (
-            <button type="button" onClick={() => setMovBanco(true)}
-              className="-mt-2 min-h-11 sm:min-h-0 text-xs font-medium text-blue-700 dark:text-blue-300 hover:underline">
-              ↔ Movimiento entre bancos
+      <form id={`${uid}-form`} onSubmit={handleSubmit} noValidate className="space-y-4">
+        <div role="radiogroup" aria-label="Tipo" className={segWrap}>
+          {TIPOS.map(t => (
+            <button
+              key={t.value}
+              type="button"
+              role="radio"
+              aria-checked={tipo === t.value}
+              onClick={() => setTipo(t.value)}
+              className={segCls(tipo === t.value)}
+            >
+              {t.label}
             </button>
-          )}
+          ))}
+        </div>
+        {multiBanco && (
+          <button
+            type="button"
+            onClick={() => setMovBanco(true)}
+            className="-mt-2 min-h-11 sm:min-h-0 text-xs font-medium text-blue-700 dark:text-blue-300 hover:underline"
+          >
+            ↔ Movimiento entre bancos
+          </button>
+        )}
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label htmlFor={`${uid}-rubro`} className={labelCls}>Rubro</label>
-              <select id={`${uid}-rubro`} className={`${selectCls} ${conError('subrubro')}`} value={rubroId} onChange={e => { elegirRubro(e.target.value); limpiarError('subrubro'); }}>
-                <option value="">— Elegir —</option>
-                {rubrosSorted.map(r => (
-                  <option key={r.id} value={r.id}>{r.nombre}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label htmlFor={`${uid}-sub`} className={labelCls}>Subrubro</label>
-              <select id={`${uid}-sub`} ref={subRef} className={`${selectCls} ${conError('subrubro')}`} value={subrubroId}
-                onChange={e => { setSubrubroId(e.target.value); setBancoElegido(null); limpiarError('subrubro'); }}
-                disabled={!rubroId || loadingSubs}
-                aria-invalid={!!errores.subrubro} aria-describedby={errores.subrubro ? `${uid}-sub-err` : undefined}>
-                <option value="">— {loadingSubs ? 'Cargando...' : 'Elegir'} —</option>
-                {subrubros.map(s => (
-                  <option key={s.id} value={s.id}>{s.nombre}{s.tipo_subrubro === 'sumatoria' ? ' (sumatoria)' : ''}</option>
-                ))}
-              </select>
-            </div>
-            {errores.subrubro && <p id={`${uid}-sub-err`} className={`${errCls} sm:col-span-2 -mt-2`}>{errores.subrubro}</p>}
-          </div>
-
-          {/* Boleta a la que aplicar — solo Pago / Nota de crédito */}
-          {esPago && subrubroId && (
-            loadingFacturas
-              ? <p className="text-xs text-slate-500 flex items-center gap-1.5"><Loader2 size={12} className="animate-spin" /> Cargando boletas...</p>
-              : facturas.length === 0
-                ? <p className="text-xs text-slate-500 dark:text-slate-400">Sin boletas pendientes en este subrubro.</p>
-                : (
-                  <div>
-                    <label htmlFor={`${uid}-boleta`} className={labelCls}>Aplicar a boleta <span className={hintCls}>(opcional)</span></label>
-                    <select id={`${uid}-boleta`} className={selectCls} value={facturaSel} onChange={e => handleFacturaSel(e.target.value)}>
-                      <option value="">— Automático (más antiguas primero) —</option>
-                      {facturas.map(f => {
-                        const saldo = f.saldo != null ? f.saldo : f.monto;
-                        const parcial = f.saldo != null && f.saldo < f.monto - 0.005;
-                        return (
-                          <option key={f.id} value={f.id}>
-                            {(f.concepto || 'Factura')} — {fmt(saldo)}{parcial ? ' (saldo, ya tiene NC/pago)' : ''}{f.fecha ? ` — ${fmtFecha(f.fecha)}` : ''}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </div>
-                )
-          )}
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label htmlFor={`${uid}-monto`} className={labelCls}>
-              {tipo === 'factura' ? 'Monto' : tipo === 'pago' ? 'Monto del pago' : 'Monto de la nota de crédito'}
+            <label htmlFor={`${uid}-rubro`} className={labelCls}>
+              Rubro
             </label>
-            <div className="relative">
-              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500 dark:text-slate-400">$</span>
-              <input id={`${uid}-monto`} ref={montoRef} type="number" inputMode="decimal" min="0" step="any" placeholder="0,00"
-                className={`w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg pl-7 pr-3 py-2 text-base font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500 ${conError('monto')}`}
-                value={monto} onChange={e => { setMonto(e.target.value); limpiarError('monto'); }}
-                aria-invalid={!!errores.monto} aria-describedby={errores.monto ? `${uid}-monto-err` : undefined} />
-            </div>
-            {errores.monto && <p id={`${uid}-monto-err`} className={errCls}>{errores.monto}</p>}
+            <select
+              id={`${uid}-rubro`}
+              className={`${selectCls} ${conError('subrubro')}`}
+              value={rubroId}
+              onChange={e => {
+                elegirRubro(e.target.value);
+                limpiarError('subrubro');
+              }}
+            >
+              <option value="">— Elegir —</option>
+              {rubrosSorted.map(r => (
+                <option key={r.id} value={r.id}>
+                  {r.nombre}
+                </option>
+              ))}
+            </select>
           </div>
+          <div>
+            <label htmlFor={`${uid}-sub`} className={labelCls}>
+              Subrubro
+            </label>
+            <select
+              id={`${uid}-sub`}
+              ref={subRef}
+              className={`${selectCls} ${conError('subrubro')}`}
+              value={subrubroId}
+              onChange={e => {
+                setSubrubroId(e.target.value);
+                setBancoElegido(null);
+                limpiarError('subrubro');
+              }}
+              disabled={!rubroId || loadingSubs}
+              aria-invalid={!!errores.subrubro}
+              aria-describedby={errores.subrubro ? `${uid}-sub-err` : undefined}
+            >
+              <option value="">— {loadingSubs ? 'Cargando...' : 'Elegir'} —</option>
+              {subrubros.map(s => (
+                <option key={s.id} value={s.id}>
+                  {s.nombre}
+                  {s.tipo_subrubro === 'sumatoria' ? ' (sumatoria)' : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+          {errores.subrubro && (
+            <p id={`${uid}-sub-err`} className={`${errCls} sm:col-span-2 -mt-2`}>
+              {errores.subrubro}
+            </p>
+          )}
+        </div>
 
-          {/* Fecha de emisión + vencimiento (el vencimiento solo aplica a facturas) */}
-          <div className={tipo === 'factura' ? 'grid grid-cols-2 gap-3' : ''}>
+        {/* Boleta a la que aplicar — solo Pago / Nota de crédito */}
+        {esPago &&
+          subrubroId &&
+          (loadingFacturas ? (
+            <p className="text-xs text-slate-500 flex items-center gap-1.5">
+              <Loader2 size={12} className="animate-spin" /> Cargando boletas...
+            </p>
+          ) : facturas.length === 0 ? (
+            <p className="text-xs text-slate-500 dark:text-slate-400">Sin boletas pendientes en este subrubro.</p>
+          ) : (
             <div>
-              <label htmlFor={`${uid}-fecha`} className={labelCls}>{tipo === 'factura' ? 'Emisión' : 'Fecha'}</label>
-              <input id={`${uid}-fecha`} type="date" className={inputCls} value={fecha} max={today()} onChange={e => setFecha(e.target.value)} required />
+              <label htmlFor={`${uid}-boleta`} className={labelCls}>
+                Aplicar a boleta <span className={hintCls}>(opcional)</span>
+              </label>
+              <select id={`${uid}-boleta`} className={selectCls} value={facturaSel} onChange={e => handleFacturaSel(e.target.value)}>
+                <option value="">— Automático (más antiguas primero) —</option>
+                {facturas.map(f => {
+                  const saldo = f.saldo != null ? f.saldo : f.monto;
+                  const parcial = f.saldo != null && f.saldo < f.monto - 0.005;
+                  return (
+                    <option key={f.id} value={f.id}>
+                      {f.concepto || 'Factura'} — {fmt(saldo)}
+                      {parcial ? ' (saldo, ya tiene NC/pago)' : ''}
+                      {f.fecha ? ` — ${fmtFecha(f.fecha)}` : ''}
+                    </option>
+                  );
+                })}
+              </select>
             </div>
-            {tipo === 'factura' && (
-              <div>
-                <label htmlFor={`${uid}-venc`} className={`${labelCls} flex items-center gap-1`}>
-                  Vencimiento
-                  <InfoTooltip text="Si el subrubro tiene un criterio de vencimiento configurado, se calcula solo — podés cambiarlo. Al vencer, la factura aparece en la Caja del Día." />
-                </label>
-                <input id={`${uid}-venc`} ref={vencRef} type="date" className={`${inputCls} ${conError('venc')}`} value={fechaVenc} min={fecha}
-                  onChange={e => { vencManualRef.current = true; setFechaVenc(e.target.value); limpiarError('venc'); }}
-                  aria-invalid={!!errores.venc} aria-describedby={errores.venc ? `${uid}-venc-err` : undefined} />
-                {errores.venc && <p id={`${uid}-venc-err`} className={errCls}>{errores.venc}</p>}
+          ))}
+
+        <div>
+          <label htmlFor={`${uid}-monto`} className={labelCls}>
+            {tipo === 'factura' ? 'Monto' : tipo === 'pago' ? 'Monto del pago' : 'Monto de la nota de crédito'}
+          </label>
+          <div className="relative">
+            <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-500 dark:text-slate-400">$</span>
+            <input
+              id={`${uid}-monto`}
+              ref={montoRef}
+              type="number"
+              inputMode="decimal"
+              min="0"
+              step="any"
+              placeholder="0,00"
+              className={`w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg pl-7 pr-3 py-2 text-base font-semibold tabular-nums focus:outline-none focus:ring-2 focus:ring-blue-500 ${conError('monto')}`}
+              value={monto}
+              onChange={e => {
+                setMonto(e.target.value);
+                limpiarError('monto');
+              }}
+              aria-invalid={!!errores.monto}
+              aria-describedby={errores.monto ? `${uid}-monto-err` : undefined}
+            />
+          </div>
+          {errores.monto && (
+            <p id={`${uid}-monto-err`} className={errCls}>
+              {errores.monto}
+            </p>
+          )}
+        </div>
+
+        {/* Fecha de emisión + vencimiento (el vencimiento solo aplica a facturas) */}
+        <div className={tipo === 'factura' ? 'grid grid-cols-2 gap-3' : ''}>
+          <div>
+            <label htmlFor={`${uid}-fecha`} className={labelCls}>
+              {tipo === 'factura' ? 'Emisión' : 'Fecha'}
+            </label>
+            <input id={`${uid}-fecha`} type="date" className={inputCls} value={fecha} max={today()} onChange={e => setFecha(e.target.value)} required />
+          </div>
+          {tipo === 'factura' && (
+            <div>
+              <label htmlFor={`${uid}-venc`} className={`${labelCls} flex items-center gap-1`}>
+                Vencimiento
+                <InfoTooltip text="Si el subrubro tiene un criterio de vencimiento configurado, se calcula solo — podés cambiarlo. Al vencer, la factura aparece en la Caja del Día." />
+              </label>
+              <input
+                id={`${uid}-venc`}
+                ref={vencRef}
+                type="date"
+                className={`${inputCls} ${conError('venc')}`}
+                value={fechaVenc}
+                min={fecha}
+                onChange={e => {
+                  vencManualRef.current = true;
+                  setFechaVenc(e.target.value);
+                  limpiarError('venc');
+                }}
+                aria-invalid={!!errores.venc}
+                aria-describedby={errores.venc ? `${uid}-venc-err` : undefined}
+              />
+              {errores.venc && (
+                <p id={`${uid}-venc-err`} className={errCls}>
+                  {errores.venc}
+                </p>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Documento — solo en Factura */}
+        {tipo === 'factura' && (
+          <div>
+            <span id={`${uid}-doc`} className={labelCls}>
+              Documento
+            </span>
+            <div role="radiogroup" aria-labelledby={`${uid}-doc`} className={segWrap}>
+              {[
+                ['factura', 'Factura'],
+                ['remito', 'Remito'],
+              ].map(([v, l]) => (
+                <button key={v} type="button" role="radio" aria-checked={documento === v} onClick={() => setDocumento(v)} className={segCls(documento === v)}>
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Método: del pago, o el que la factura lleva a la Caja del Día al vencer. */}
+        {(tipo === 'pago' || tipo === 'factura') && (
+          <div>
+            <span id={`${uid}-metodo`} className={labelCls}>
+              Método {tipo === 'factura' && <span className={hintCls}>(así aparece en la Caja al vencer)</span>}
+            </span>
+            <div role="radiogroup" aria-labelledby={`${uid}-metodo`} className={segWrap}>
+              {[
+                ['efectivo', 'Efectivo'],
+                ['transferencia', 'Transferencia'],
+              ].map(([v, l]) => {
+                const active = tipo === 'pago' ? metodoPago === v : (esRemito ? 'efectivo' : metodoFactura) === v;
+                return (
+                  <button
+                    key={v}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    disabled={tipo === 'factura' && esRemito}
+                    onClick={() => {
+                      if (tipo === 'pago') setMetodoPago(v);
+                      else if (!esRemito) setMetodoFactura(active ? null : v);
+                    }}
+                    className={`${segCls(active)} ${tipo === 'factura' && esRemito ? 'cursor-not-allowed' : ''}`}
+                  >
+                    {l}
+                  </button>
+                );
+              })}
+            </div>
+            {tipo === 'factura' && <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{esRemito ? 'Remito: siempre efectivo.' : 'Opcional.'}</p>}
+            {tipo === 'pago' && metodoPago === 'transferencia' && multiBanco && (
+              <div className="mt-3">
+                <BancoSelect id={`${uid}-banco`} opciones={bancosActivos} value={bancoId} onChange={setBancoElegido} />
               </div>
             )}
           </div>
+        )}
 
-          {/* Documento — solo en Factura */}
-          {tipo === 'factura' && (
-            <div>
-              <span id={`${uid}-doc`} className={labelCls}>Documento</span>
-              <div role="radiogroup" aria-labelledby={`${uid}-doc`} className={segWrap}>
-                {[['factura', 'Factura'], ['remito', 'Remito']].map(([v, l]) => (
-                  <button key={v} type="button" role="radio" aria-checked={documento === v} onClick={() => setDocumento(v)} className={segCls(documento === v)}>{l}</button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Método: del pago, o el que la factura lleva a la Caja del Día al vencer. */}
-          {(tipo === 'pago' || tipo === 'factura') && (
-            <div>
-              <span id={`${uid}-metodo`} className={labelCls}>
-                Método {tipo === 'factura' && <span className={hintCls}>(así aparece en la Caja al vencer)</span>}
+        {/* Percepciones — no suman al monto; plegadas porque son opcionales. */}
+        {hayPercepciones && (
+          <div className="rounded-lg border border-slate-200 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={() => setMasDatos(v => !v)}
+              aria-expanded={masDatos}
+              className="w-full min-h-11 flex items-center gap-2 px-3 text-left text-sm font-medium text-slate-600 dark:text-slate-300"
+            >
+              <span className="flex-1">
+                Percepciones <span className={hintCls}>(IVA / IIBB, no suman)</span>
               </span>
-              <div role="radiogroup" aria-labelledby={`${uid}-metodo`} className={segWrap}>
-                {[['efectivo', 'Efectivo'], ['transferencia', 'Transferencia']].map(([v, l]) => {
-                  const active = tipo === 'pago' ? metodoPago === v : (esRemito ? 'efectivo' : metodoFactura) === v;
-                  return (
-                    <button key={v} type="button" role="radio" aria-checked={active} disabled={tipo === 'factura' && esRemito}
-                      onClick={() => {
-                        if (tipo === 'pago') setMetodoPago(v);
-                        else if (!esRemito) setMetodoFactura(active ? null : v);
-                      }}
-                      className={`${segCls(active)} ${tipo === 'factura' && esRemito ? 'cursor-not-allowed' : ''}`}>
-                      {l}
-                    </button>
-                  );
-                })}
+              <ChevronDown size={15} className={`shrink-0 transition-transform ${masDatos ? 'rotate-180' : ''}`} />
+            </button>
+            {masDatos && (
+              <div className="px-3 pb-3 grid grid-cols-2 gap-3">
+                <div>
+                  <label htmlFor={`${uid}-perc`} className={labelCls}>
+                    Percepción IVA
+                  </label>
+                  <input
+                    id={`${uid}-perc`}
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="0,00"
+                    className={inputCls}
+                    value={percepcionIva}
+                    onChange={e => setPercepcionIva(e.target.value)}
+                  />
+                </div>
+                <div>
+                  <label htmlFor={`${uid}-iibb`} className={labelCls}>
+                    Ingresos Brutos
+                  </label>
+                  <input
+                    id={`${uid}-iibb`}
+                    type="number"
+                    inputMode="decimal"
+                    min="0"
+                    step="any"
+                    placeholder="0,00"
+                    className={inputCls}
+                    value={ingresosBrutos}
+                    onChange={e => setIngresosBrutos(e.target.value)}
+                  />
+                </div>
               </div>
-              {tipo === 'factura' && (
-                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                  {esRemito ? 'Remito: siempre efectivo.' : 'Opcional.'}
-                </p>
-              )}
-              {tipo === 'pago' && metodoPago === 'transferencia' && multiBanco && (
-                <div className="mt-3">
-                  <BancoSelect id={`${uid}-banco`} opciones={bancosActivos} value={bancoId} onChange={setBancoElegido} />
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* Percepciones — no suman al monto; plegadas porque son opcionales. */}
-          {hayPercepciones && (
-            <div className="rounded-lg border border-slate-200 dark:border-slate-700">
-              <button type="button" onClick={() => setMasDatos(v => !v)} aria-expanded={masDatos}
-                className="w-full min-h-11 flex items-center gap-2 px-3 text-left text-sm font-medium text-slate-600 dark:text-slate-300">
-                <span className="flex-1">Percepciones <span className={hintCls}>(IVA / IIBB, no suman)</span></span>
-                <ChevronDown size={15} className={`shrink-0 transition-transform ${masDatos ? 'rotate-180' : ''}`} />
-              </button>
-              {masDatos && (
-                <div className="px-3 pb-3 grid grid-cols-2 gap-3">
-                  <div>
-                    <label htmlFor={`${uid}-perc`} className={labelCls}>Percepción IVA</label>
-                    <input id={`${uid}-perc`} type="number" inputMode="decimal" min="0" step="any" placeholder="0,00" className={inputCls}
-                      value={percepcionIva} onChange={e => setPercepcionIva(e.target.value)} />
-                  </div>
-                  <div>
-                    <label htmlFor={`${uid}-iibb`} className={labelCls}>Ingresos Brutos</label>
-                    <input id={`${uid}-iibb`} type="number" inputMode="decimal" min="0" step="any" placeholder="0,00" className={inputCls}
-                      value={ingresosBrutos} onChange={e => setIngresosBrutos(e.target.value)} />
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </form>
+            )}
+          </div>
+        )}
+      </form>
     </Modal>
   );
 }

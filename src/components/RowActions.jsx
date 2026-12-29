@@ -34,19 +34,16 @@ export default function RowActions({ acciones = [], title, className = '', iconG
           type="button"
           aria-label={title ? `Acciones: ${title}` : 'Acciones'}
           aria-haspopup="menu"
-          onClick={(e) => { e.stopPropagation(); setOpen(true); }}
+          onClick={e => {
+            e.stopPropagation();
+            setOpen(true);
+          }}
           className={`shrink-0 w-11 h-11 -mr-1.5 flex items-center justify-center rounded-full
                       text-slate-500 dark:text-slate-400 active:bg-slate-100 dark:active:bg-slate-700/60 transition-colors ${className}`}
         >
           <MoreVertical size={18} />
         </button>
-        {open && (
-          <ActionSheet
-            title={title}
-            acciones={visibles}
-            onClose={() => setOpen(false)}
-          />
-        )}
+        {open && <ActionSheet title={title} acciones={visibles} onClose={() => setOpen(false)} />}
       </>
     );
   }
@@ -60,8 +57,14 @@ export default function RowActions({ acciones = [], title, className = '', iconG
           title={a.label}
           aria-label={a.label}
           disabled={a.disabled}
-          onClick={(e) => { e.stopPropagation(); a.onClick?.(); }}
-          className={a.className || 'p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shrink-0 disabled:opacity-40'}
+          onClick={e => {
+            e.stopPropagation();
+            a.onClick?.();
+          }}
+          className={
+            a.className ||
+            'p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors shrink-0 disabled:opacity-40'
+          }
         >
           {a.iconDesktop || a.icon}
         </button>

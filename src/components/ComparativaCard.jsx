@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { TrendingUp, TrendingDown, Minus, ChevronDown, ChevronRight } from 'lucide-react';
 import { fmtMoneda, fmtPct } from '../utils/formato';
 
-const fmt = (n) => fmtMoneda(n, { decimales: 0 });
+const fmt = n => fmtMoneda(n, { decimales: 0 });
 
 // Métricas por defecto (rubros). Se pueden sobreescribir con la prop `metricas`
 // (p. ej. caja usa ingresos/egresos/neto).
 const METRICAS_DEFAULT = [
-  { key: 'facturado', label: 'Facturado', good: true,  bar: 'bg-blue-500' },
-  { key: 'pagado',    label: 'Pagado',    good: true,  bar: 'bg-emerald-500' },
-  { key: 'deuda',     label: 'Deuda',     good: false, bar: 'bg-red-500' },
+  { key: 'facturado', label: 'Facturado', good: true, bar: 'bg-blue-500' },
+  { key: 'pagado', label: 'Pagado', good: true, bar: 'bg-emerald-500' },
+  { key: 'deuda', label: 'Deuda', good: false, bar: 'bg-red-500' },
 ];
 
 function pctChange(cur, prev) {
@@ -21,7 +21,11 @@ function pctChange(cur, prev) {
 function DeltaBadge({ cur, prev, good }) {
   const pct = pctChange(cur, prev);
   if (pct === null || Math.abs(pct) < 0.5) {
-    return <span className="inline-flex items-center gap-0.5 text-xs text-slate-500 dark:text-slate-400 font-medium"><Minus size={12} /> = sin cambio</span>;
+    return (
+      <span className="inline-flex items-center gap-0.5 text-xs text-slate-500 dark:text-slate-400 font-medium">
+        <Minus size={12} /> = sin cambio
+      </span>
+    );
   }
   const up = pct > 0;
   const positivo = good ? up : !up; // ¿es un buen resultado?
@@ -68,8 +72,8 @@ export default function ComparativaCard({ titulo, subtitulo, icon, actual, anter
   const accent = trendUp
     ? 'border-emerald-200 dark:border-emerald-800/70'
     : trendDown
-    ? 'border-red-200 dark:border-red-800/70'
-    : 'border-slate-200 dark:border-slate-700';
+      ? 'border-red-200 dark:border-red-800/70'
+      : 'border-slate-200 dark:border-slate-700';
 
   return (
     <div className={`bg-white dark:bg-slate-800 border rounded-2xl p-4 ${accent}`}>
@@ -94,7 +98,9 @@ export default function ComparativaCard({ titulo, subtitulo, icon, actual, anter
           <div key={m.key} className="rounded-lg bg-slate-50 dark:bg-slate-700/40 px-3 py-2 flex items-center justify-between gap-3 sm:block">
             <p className="text-xs text-slate-500 dark:text-slate-400 sm:mb-0.5">{m.label}</p>
             <div className="text-right sm:text-left">
-              <p className="text-sm font-bold text-slate-800 dark:text-slate-100 tabular-nums whitespace-nowrap" title={fmtMoneda(actual[m.key])}>{fmt(actual[m.key])}</p>
+              <p className="text-sm font-bold text-slate-800 dark:text-slate-100 tabular-nums whitespace-nowrap" title={fmtMoneda(actual[m.key])}>
+                {fmt(actual[m.key])}
+              </p>
               <DeltaBadge cur={actual[m.key]} prev={anterior[m.key]} good={m.good} />
             </div>
           </div>

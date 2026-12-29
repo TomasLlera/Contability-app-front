@@ -1,7 +1,7 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
 /* Solo se buscan clases en el código de la app: si no, una palabra suelta de un test
    o de la documentación ("table", "hidden") suma CSS que nadie usa. */
-@import "tailwindcss" source(none);
+@import 'tailwindcss' source(none);
 @source "./";
 @source "../index.html";
 @custom-variant dark (&:where(.dark, .dark *));
@@ -21,12 +21,32 @@
   --animate-modal-in: modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1);
   --animate-sheet-in: sheet-in 220ms cubic-bezier(0.16, 1, 0.3, 1);
 
-  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
-  @keyframes modal-in {
-    from { opacity: 0; transform: translateY(8px) scale(0.98); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
   }
-  @keyframes sheet-in { from { transform: translateY(100%) } to { transform: translateY(0) } }
+  @keyframes modal-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
+    }
+  }
 }
 
 /* Tokens semánticos.
@@ -62,10 +82,16 @@
 
 /* Alinea los controles nativos (date picker, select, scrollbars) con el tema.
    Sin esto el modo oscuro deja el calendario de la Caja en blanco. */
-:root { color-scheme: light; }
-:root.dark { color-scheme: dark; }
+:root {
+  color-scheme: light;
+}
+:root.dark {
+  color-scheme: dark;
+}
 
-html, body, #root {
+html,
+body,
+#root {
   height: 100%;
 }
 
@@ -81,8 +107,7 @@ body {
 
 /* Consistent emoji rendering across platforms */
 .emoji {
-  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji',
-               'Twemoji Mozilla', 'EmojiOne Color', 'Android Emoji', sans-serif;
+  font-family: 'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', 'Twemoji Mozilla', 'EmojiOne Color', 'Android Emoji', sans-serif;
   font-variant-emoji: emoji;
   line-height: 1;
 }
@@ -90,38 +115,34 @@ body {
 /* Subtle background pattern for auth/empty surfaces */
 .bg-grid {
   background-image:
-    linear-gradient(to right, rgb(148 163 184 / 0.08) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(148 163 184 / 0.08) 1px, transparent 1px);
+    linear-gradient(to right, rgb(148 163 184 / 0.08) 1px, transparent 1px), linear-gradient(to bottom, rgb(148 163 184 / 0.08) 1px, transparent 1px);
   background-size: 32px 32px;
 }
 
 .dark .bg-grid {
   background-image:
-    linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px);
+    linear-gradient(to right, rgb(148 163 184 / 0.06) 1px, transparent 1px), linear-gradient(to bottom, rgb(148 163 184 / 0.06) 1px, transparent 1px);
 }
 
 /* Skeleton loader */
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 
 .skeleton {
-  background: linear-gradient(90deg,
-    rgb(226 232 240 / 0.6) 25%,
-    rgb(226 232 240 / 0.9) 50%,
-    rgb(226 232 240 / 0.6) 75%);
+  background: linear-gradient(90deg, rgb(226 232 240 / 0.6) 25%, rgb(226 232 240 / 0.9) 50%, rgb(226 232 240 / 0.6) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;
   border-radius: 0.5rem;
 }
 
 .dark .skeleton {
-  background: linear-gradient(90deg,
-    rgb(30 41 59 / 0.6) 25%,
-    rgb(51 65 85 / 0.9) 50%,
-    rgb(30 41 59 / 0.6) 75%);
+  background: linear-gradient(90deg, rgb(30 41 59 / 0.6) 25%, rgb(51 65 85 / 0.9) 50%, rgb(30 41 59 / 0.6) 75%);
   background-size: 200% 100%;
 }
 
@@ -134,7 +155,10 @@ body {
 
 /* Pressable feedback for interactive elements that opt in */
 .press {
-  transition: transform 120ms ease, box-shadow 200ms ease, background-color 200ms ease;
+  transition:
+    transform 120ms ease,
+    box-shadow 200ms ease,
+    background-color 200ms ease;
 }
 .press:active:not(:disabled) {
   transform: scale(0.97);
@@ -159,13 +183,17 @@ body {
 }
 /* Con mouse el hit area ampliado no hace falta y puede tapar elementos vecinos. */
 @media (hover: hover) and (pointer: fine) {
-  .tap::after { display: none; }
+  .tap::after {
+    display: none;
+  }
 }
 
 /* Alto de la bottom navigation, en un solo lugar: lo consume la barra
    (`h-(--bottomnav-h)` en BottomNav) y lo consume el espacio que le reserva el
    contenido (`.pb-bottomnav`). */
-:root { --bottomnav-h: 3.5rem; }
+:root {
+  --bottomnav-h: 3.5rem;
+}
 
 /* Reserva el alto de la bottom navigation (+ el home indicator de iOS) para que
    el último ítem de una lista no quede debajo de la barra. Con el alto solo, el
@@ -182,20 +210,24 @@ body {
 /* El shell mobile (drawer + bottom nav) llega hasta `lg` (1024px): con el
    sidebar fijo de 256px, una tablet vertical se quedaba con ~470px útiles. */
 @media (min-width: 1024px) {
-  .pb-bottomnav { padding-bottom: 0; }
-  .bottom-above-nav { bottom: 1.5rem; }
+  .pb-bottomnav {
+    padding-bottom: 0;
+  }
+  .bottom-above-nav {
+    bottom: 1.5rem;
+  }
 }
 
 /* iOS Safari hace zoom al enfocar un campo con fuente < 16px. En touch los
    campos van a 16px y 44px de alto; con mouse conservan su tamaño compacto.
    Sin @layer a propósito: tiene que ganarle a las utilidades `text-sm`/`text-xs`. */
 @media (pointer: coarse) {
-  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
   select,
   textarea {
     font-size: 16px;
   }
-  input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]),
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='file']):not([type='color']),
   select {
     min-height: 44px;
   }
@@ -204,7 +236,7 @@ body {
      (llevan aria-label) también a 44px de ancho. `.tap` ya resuelve su área con
      un pseudo-elemento; `data-compacto` es la salida para una grilla densa
      (p. ej. los días de un calendario) que no puede crecer. */
-  :where(button, [role=button], a[href]):not(.tap):not([data-compacto]) {
+  :where(button, [role='button'], a[href]):not(.tap):not([data-compacto]) {
     min-height: 44px;
   }
   :where(button[aria-label]):not(.tap):not([data-compacto]) {
@@ -214,12 +246,20 @@ body {
 
 /* Montos con type=number: sin flechitas (ocupan ancho y no sirven con importes
    de millones). La rueda del mouse sobre un campo enfocado se neutraliza en main.jsx. */
-input[type=number]::-webkit-outer-spin-button,
-input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
@@ -229,20 +269,34 @@ input[type=number] { -moz-appearance: textfield; appearance: textfield; }
 
 /* En touch el scroll con inercia dentro de una tabla no debe arrastrar la página. */
 @media (hover: none) {
-  .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+  .overflow-x-auto {
+    -webkit-overflow-scrolling: touch;
+  }
 }
-
 
 /* Slightly nicer scrollbars on desktop */
 @media (pointer: fine) {
-  ::-webkit-scrollbar { width: 10px; height: 10px; }
-  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
   ::-webkit-scrollbar-thumb {
     background: rgb(148 163 184 / 0.35);
     border-radius: 10px;
     border: 2px solid transparent;
     background-clip: padding-box;
   }
-  ::-webkit-scrollbar-thumb:hover { background: rgb(148 163 184 / 0.55); background-clip: padding-box; border: 2px solid transparent; }
-  .dark ::-webkit-scrollbar-thumb { background: rgb(71 85 105 / 0.5); background-clip: padding-box; border: 2px solid transparent; }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgb(148 163 184 / 0.55);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+  .dark ::-webkit-scrollbar-thumb {
+    background: rgb(71 85 105 / 0.5);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
 }

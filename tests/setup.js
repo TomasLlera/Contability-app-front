@@ -11,18 +11,29 @@ export const AHORA = new Date('2026-10-14T15:00:00Z');
 
 // jsdom no implementa estas APIs del navegador. matchMedia responde como un escritorio.
 window.matchMedia = query => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} });
-globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
-globalThis.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} };
+globalThis.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+globalThis.IntersectionObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
 Element.prototype.scrollTo = () => {};
 Element.prototype.scrollIntoView = () => {};
 
-const leerBlob = (blob, como) => new Promise((resolver, rechazar) => {
-  const lector = new FileReader();
-  lector.onload = () => resolver(lector.result);
-  lector.onerror = () => rechazar(lector.error);
-  lector[como](blob);
-});
-Blob.prototype.text ??= function () { return leerBlob(this, 'readAsText'); };
+const leerBlob = (blob, como) =>
+  new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onload = () => resolver(lector.result);
+    lector.onerror = () => rechazar(lector.error);
+    lector[como](blob);
+  });
+Blob.prototype.text ??= function () {
+  return leerBlob(this, 'readAsText');
+};
 Blob.prototype.stream ??= function () {
   return new ReadableStream({
     start: async control => {
@@ -36,12 +47,14 @@ Blob.prototype.stream ??= function () {
 // pasaría desapercibido. Se juntan acá y hacen fallar el test.
 let sinSimular = [];
 
-beforeAll(() => servidor.listen({
-  onUnhandledRequest: ({ method, url }) => {
-    sinSimular.push(`${method} ${url}`);
-    throw new Error(`Pedido sin simular: ${method} ${url}`);
-  },
-}));
+beforeAll(() =>
+  servidor.listen({
+    onUnhandledRequest: ({ method, url }) => {
+      sinSimular.push(`${method} ${url}`);
+      throw new Error(`Pedido sin simular: ${method} ${url}`);
+    },
+  })
+);
 
 beforeEach(() => {
   sinSimular = [];

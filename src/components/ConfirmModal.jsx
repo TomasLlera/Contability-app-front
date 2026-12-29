@@ -18,7 +18,9 @@ export default function ConfirmModal({ message, detail, onConfirm, onCancel, dan
   useDialogFocus(ref);
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape' && !loading) onCancel?.(); };
+    const onKey = e => {
+      if (e.key === 'Escape' && !loading) onCancel?.();
+    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onCancel, loading]);
@@ -52,18 +54,23 @@ export default function ConfirmModal({ message, detail, onConfirm, onCancel, dan
                    mb-[env(safe-area-inset-bottom)]"
       >
         <div className="flex items-start gap-3 mb-5">
-          <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ring-4 ${
-            dangerous
-              ? 'bg-red-100 dark:bg-red-900/40 ring-red-50 dark:ring-red-950/40'
-              : 'bg-amber-100 dark:bg-amber-900/40 ring-amber-50 dark:ring-amber-950/40'
-          }`}>
-            {dangerous
-              ? <Trash2 size={17} className="text-red-600 dark:text-red-400" />
-              : <AlertTriangle size={17} className="text-amber-700 dark:text-amber-400" />
-            }
+          <div
+            className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ring-4 ${
+              dangerous
+                ? 'bg-red-100 dark:bg-red-900/40 ring-red-50 dark:ring-red-950/40'
+                : 'bg-amber-100 dark:bg-amber-900/40 ring-amber-50 dark:ring-amber-950/40'
+            }`}
+          >
+            {dangerous ? (
+              <Trash2 size={17} className="text-red-600 dark:text-red-400" />
+            ) : (
+              <AlertTriangle size={17} className="text-amber-700 dark:text-amber-400" />
+            )}
           </div>
           <div className="pt-1.5 min-w-0">
-            <p id="confirm-msg" className="text-slate-800 dark:text-slate-100 text-sm font-medium leading-relaxed wrap-break-word">{message}</p>
+            <p id="confirm-msg" className="text-slate-800 dark:text-slate-100 text-sm font-medium leading-relaxed wrap-break-word">
+              {message}
+            </p>
             {detail && <p className="mt-1 text-sm text-slate-500 dark:text-slate-400 leading-relaxed">{detail}</p>}
           </div>
         </div>
@@ -101,7 +108,7 @@ export default function ConfirmModal({ message, detail, onConfirm, onCancel, dan
                 : 'bg-linear-to-b from-amber-600 to-amber-700 hover:from-amber-600 hover:to-amber-800 shadow-amber-500/25'
             }`}
           >
-            {loading ? 'Procesando…' : (confirmLabel || (dangerous ? 'Eliminar' : 'Confirmar'))}
+            {loading ? 'Procesando…' : confirmLabel || (dangerous ? 'Eliminar' : 'Confirmar')}
           </button>
         </div>
       </div>

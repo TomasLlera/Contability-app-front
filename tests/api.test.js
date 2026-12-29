@@ -1,7 +1,17 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpResponse } from 'msw';
 import {
-  authApi, cajaApi, dashboardApi, getErrorMsg, localesApi, movimientosApi, newIdemKey, reportesApi, rubrosApi, subrubrosApi, sumatoriasApi,
+  authApi,
+  cajaApi,
+  dashboardApi,
+  getErrorMsg,
+  localesApi,
+  movimientosApi,
+  newIdemKey,
+  reportesApi,
+  rubrosApi,
+  subrubrosApi,
+  sumatoriasApi,
 } from '../src/api';
 import { fallo, pedidosA, ruta, servidor } from './servidor';
 import { tokenDe } from './ayudas';
@@ -97,7 +107,7 @@ describe('interceptores', () => {
       ruta('post', '/auth/refresh', async () => {
         await new Promise(r => setTimeout(r, 50));
         return { token: 'nuevo' };
-      }),
+      })
     );
     await expect(Promise.all([localesApi.getAll(), rubrosApi.getAll()])).resolves.toEqual([[{ id: 1 }], [{ id: 2 }]]);
     expect(pedidosA('POST', '/auth/refresh')).toHaveLength(1);
@@ -142,7 +152,11 @@ describe('armado de los pedidos', () => {
     servidor.use(ruta('post', '/caja/:id/confirmar', {}));
     await cajaApi.confirmar(7, { fecha: '2026-10-14', descuento_pct: 5, banco_id: 2 });
     expect(pedidosA('POST', '/caja/7/confirmar')[0].body).toEqual({
-      descuento: 0, descuento_pct: 5, fecha: '2026-10-14', monto: null, banco_id: 2,
+      descuento: 0,
+      descuento_pct: 5,
+      fecha: '2026-10-14',
+      monto: null,
+      banco_id: 2,
     });
   });
 
@@ -175,7 +189,9 @@ describe('descarga de archivos', () => {
     const nombres = [];
     URL.createObjectURL = vi.fn(() => 'blob:prueba');
     URL.revokeObjectURL = vi.fn();
-    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { nombres.push(this.download); });
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () {
+      nombres.push(this.download);
+    });
     return nombres;
   };
 

@@ -13,10 +13,13 @@ function emitir(nuevo) {
 }
 
 function recargarBancos() {
-  enCurso = bancosApi.getAll()
+  enCurso = bancosApi
+    .getAll()
     .then(bancos => emitir({ cargado: true, bancos }))
     .catch(() => emitir({ ...estado, cargado: true }))
-    .finally(() => { enCurso = null; });
+    .finally(() => {
+      enCurso = null;
+    });
   return enCurso;
 }
 
@@ -44,12 +47,10 @@ export default function useBancos() {
     activos,
     predeterminado,
     multi: activos.length > 1,
-    bancoDe: (id) => (id == null ? null : porId.get(Number(id)) || null),
+    bancoDe: id => (id == null ? null : porId.get(Number(id)) || null),
     // Banco a preseleccionar: el por defecto del subrubro si sigue activo, si no el
     // predeterminado general.
-    bancoPara: (bancoDefaultId) => (bancoDefaultId != null && porId.get(Number(bancoDefaultId))?.activo
-      ? Number(bancoDefaultId)
-      : predeterminado?.id ?? null),
+    bancoPara: bancoDefaultId => (bancoDefaultId != null && porId.get(Number(bancoDefaultId))?.activo ? Number(bancoDefaultId) : (predeterminado?.id ?? null)),
     recargar: recargarBancos,
   };
 }

@@ -1,14 +1,12 @@
 import Modal from './Modal';
-import {
-  ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
-} from 'recharts';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend } from 'recharts';
 import { Users, TrendingUp, TrendingDown, Minus, ChevronLeft, ChevronRight } from 'lucide-react';
 import { fmtMoneda, fmtPct, fmtMonedaCompacta } from '../utils/formato';
 
 const fmt = fmtMoneda;
 const fmtCorto = fmtMonedaCompacta;
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const labelMes = (mes) => {
+const labelMes = mes => {
   if (!mes) return '';
   const [y, m] = mes.split('-');
   return `${MESES[Number(m) - 1]} ${y}`;
@@ -18,10 +16,7 @@ const labelMes = (mes) => {
 // apilada y acumulado por empleado. `tipos` viene de TarjetasView (única fuente de
 // verdad de labels/colores). Navegable por mes con onMesChange.
 export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, onClose }) {
-  const {
-    por_tipo = {}, total = 0, mes_anterior = {}, comparativa = {},
-    comparativa_tipos = {}, serie = [], por_empleado = [],
-  } = data || {};
+  const { por_tipo = {}, total = 0, mes_anterior = {}, comparativa = {}, comparativa_tipos = {}, serie = [], por_empleado = [] } = data || {};
 
   const sube = (comparativa.diferencia || 0) > 0;
   const igual = (comparativa.diferencia || 0) === 0;
@@ -31,11 +26,25 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
       <div className="space-y-4">
         <div className="flex items-center justify-center">
           <div className="inline-flex items-center h-8 rounded-lg border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 overflow-hidden text-xs">
-            <button onClick={() => onMesChange(-1)} title="Mes anterior" aria-label="Mes anterior"
-              className="h-full px-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"><ChevronLeft size={14} /></button>
-            <span className="h-full flex items-center px-3 border-x border-slate-300 dark:border-slate-600 font-medium text-slate-700 dark:text-slate-200">{labelMes(mes)}</span>
-            <button onClick={() => onMesChange(1)} title="Mes siguiente" aria-label="Mes siguiente"
-              className="h-full px-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"><ChevronRight size={14} /></button>
+            <button
+              onClick={() => onMesChange(-1)}
+              title="Mes anterior"
+              aria-label="Mes anterior"
+              className="h-full px-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+            >
+              <ChevronLeft size={14} />
+            </button>
+            <span className="h-full flex items-center px-3 border-x border-slate-300 dark:border-slate-600 font-medium text-slate-700 dark:text-slate-200">
+              {labelMes(mes)}
+            </span>
+            <button
+              onClick={() => onMesChange(1)}
+              title="Mes siguiente"
+              aria-label="Mes siguiente"
+              className="h-full px-2 text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700"
+            >
+              <ChevronRight size={14} />
+            </button>
           </div>
         </div>
 
@@ -48,9 +57,7 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
                 <p className="text-xs text-slate-500 dark:text-slate-400">{label}</p>
                 <p className={`text-sm font-semibold ${text}`}>{fmt(g.total)}</p>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {c.porcentaje === null || c.porcentaje === undefined
-                    ? `Anterior: ${fmt(c.anterior)}`
-                    : `${fmtPct(c.porcentaje)} vs mes ant.`}
+                  {c.porcentaje === null || c.porcentaje === undefined ? `Anterior: ${fmt(c.anterior)}` : `${fmtPct(c.porcentaje)} vs mes ant.`}
                 </p>
               </div>
             );
@@ -59,7 +66,13 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
             <p className="text-xs text-slate-300">Total del mes</p>
             <p className="text-sm font-bold text-white">{fmt(total)}</p>
             <p className="text-xs flex items-center gap-1 text-slate-300">
-              {igual ? <Minus size={10} /> : sube ? <TrendingUp size={10} className="text-green-500" /> : <TrendingDown size={10} className="text-red-600 dark:text-red-400" />}
+              {igual ? (
+                <Minus size={10} />
+              ) : sube ? (
+                <TrendingUp size={10} className="text-green-500" />
+              ) : (
+                <TrendingDown size={10} className="text-red-600 dark:text-red-400" />
+              )}
               {comparativa.porcentaje === null || comparativa.porcentaje === undefined
                 ? `Anterior: ${fmt(mes_anterior.total)}`
                 : `${fmtPct(comparativa.porcentaje)}`}
@@ -75,12 +88,14 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
                 <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.15} vertical={false} />
                 <XAxis dataKey="dia" tick={{ fontSize: 11, fill: 'currentColor' }} tickLine={false} axisLine={false} interval={2} />
                 <YAxis tick={{ fontSize: 11, fill: 'currentColor' }} tickLine={false} axisLine={false} tickFormatter={fmtCorto} width={52} />
-                <Tooltip contentStyle={{ borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 12 }}
-                  formatter={(v) => fmt(v)} labelFormatter={(d) => `Día ${d}`} />
+                <Tooltip
+                  contentStyle={{ borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 12 }}
+                  formatter={v => fmt(v)}
+                  labelFormatter={d => `Día ${d}`}
+                />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 {tipos.map(({ key, label, color }, i) => (
-                  <Bar key={key} dataKey={key} name={label} stackId="tarjetas" fill={color}
-                    radius={i === tipos.length - 1 ? [4, 4, 0, 0] : undefined} />
+                  <Bar key={key} dataKey={key} name={label} stackId="tarjetas" fill={color} radius={i === tipos.length - 1 ? [4, 4, 0, 0] : undefined} />
                 ))}
               </BarChart>
             </ResponsiveContainer>
@@ -99,7 +114,11 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
                 <thead className="text-slate-500 dark:text-slate-400">
                   <tr className="border-b border-slate-100 dark:border-slate-700/60">
                     <th className="text-left px-3 py-1.5 font-medium">Empleado</th>
-                    {tipos.map(t => <th key={t.key} className={`text-right px-3 py-1.5 font-medium ${t.text}`}>{t.label}</th>)}
+                    {tipos.map(t => (
+                      <th key={t.key} className={`text-right px-3 py-1.5 font-medium ${t.text}`}>
+                        {t.label}
+                      </th>
+                    ))}
                     <th className="text-right px-3 py-1.5 font-medium">Total</th>
                   </tr>
                 </thead>
@@ -108,7 +127,9 @@ export default function TarjetasGraficosModal({ data, tipos, mes, onMesChange, o
                     <tr key={e.empleado} className="hover:bg-slate-50 dark:hover:bg-slate-700/30">
                       <td className="px-3 py-1.5 font-medium text-slate-700 dark:text-slate-200">{e.empleado}</td>
                       {tipos.map(t => (
-                        <td key={t.key} className="px-3 py-1.5 text-right text-slate-500">{e[t.key] ? fmt(e[t.key]) : '—'}</td>
+                        <td key={t.key} className="px-3 py-1.5 text-right text-slate-500">
+                          {e[t.key] ? fmt(e[t.key]) : '—'}
+                        </td>
                       ))}
                       <td className="px-3 py-1.5 text-right font-semibold text-slate-700 dark:text-slate-200">{fmt(e.total)}</td>
                     </tr>

@@ -6,12 +6,11 @@ import { fmtMoneda, fmtPct } from '../utils/formato';
 
 const fmt = fmtMoneda;
 
-const formatFechaCorta = (dateStr) => {
+const formatFechaCorta = dateStr => {
   if (!dateStr) return '';
   const [, m, d] = dateStr.split('-');
   return `${d}/${m}`;
 };
-
 
 /**
  * Panel de seguimiento de descuentos por pago.
@@ -34,14 +33,21 @@ export default function DescuentosPanel({ subrubroId = null, desde, hasta, titul
 
   useEffect(() => {
     let vivo = true;
-    cajaApi.getDescuentos({
-      ...(desde ? { desde } : {}),
-      ...(hasta ? { hasta } : {}),
-      ...(subrubroId ? { subrubro_id: subrubroId } : {}),
-    })
-      .then(d => { if (vivo) setRespuesta({ clave, data: d }); })
-      .catch(() => { if (vivo) setRespuesta({ clave, data: null }); });
-    return () => { vivo = false; };
+    cajaApi
+      .getDescuentos({
+        ...(desde ? { desde } : {}),
+        ...(hasta ? { hasta } : {}),
+        ...(subrubroId ? { subrubro_id: subrubroId } : {}),
+      })
+      .then(d => {
+        if (vivo) setRespuesta({ clave, data: d });
+      })
+      .catch(() => {
+        if (vivo) setRespuesta({ clave, data: null });
+      });
+    return () => {
+      vivo = false;
+    };
   }, [clave, subrubroId, desde, hasta]);
 
   if (loading) {
@@ -58,8 +64,11 @@ export default function DescuentosPanel({ subrubroId = null, desde, hasta, titul
 
   return (
     <div className="bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900 rounded-xl overflow-hidden">
-      <button type="button" onClick={() => setAbierto(v => !v)}
-        className="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-purple-100/50 dark:hover:bg-purple-900/30 transition-colors">
+      <button
+        type="button"
+        onClick={() => setAbierto(v => !v)}
+        className="w-full flex items-center gap-2 px-4 py-3 text-left hover:bg-purple-100/50 dark:hover:bg-purple-900/30 transition-colors"
+      >
         <Percent size={15} className="text-purple-600 dark:text-purple-400 shrink-0" />
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
@@ -71,9 +80,7 @@ export default function DescuentosPanel({ subrubroId = null, desde, hasta, titul
             {pctEfectivo !== null && ` · ${fmtPct(pctEfectivo, { signo: false })} promedio`}
           </p>
         </div>
-        <span className={`font-bold text-purple-700 dark:text-purple-300 whitespace-nowrap ${compact ? 'text-base' : 'text-xl'}`}>
-          {fmt(data.total)}
-        </span>
+        <span className={`font-bold text-purple-700 dark:text-purple-300 whitespace-nowrap ${compact ? 'text-base' : 'text-xl'}`}>{fmt(data.total)}</span>
         <ChevronDown size={15} className={`text-purple-600 dark:text-purple-400 shrink-0 transition-transform ${abierto ? 'rotate-180' : ''}`} />
       </button>
 
@@ -96,12 +103,11 @@ export default function DescuentosPanel({ subrubroId = null, desde, hasta, titul
             {data.items.map(i => (
               <div key={i.id} className="flex items-baseline gap-2 text-xs">
                 <span className="text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">{formatFechaCorta(i.fecha)}</span>
-                <span className="truncate min-w-0 text-slate-700 dark:text-slate-200">
-                  {i.subrubro_nombre || i.concepto}
-                </span>
+                <span className="truncate min-w-0 text-slate-700 dark:text-slate-200">{i.subrubro_nombre || i.concepto}</span>
                 <span className="ml-auto shrink-0 text-slate-500 dark:text-slate-400 line-through">{fmt(i.monto_bruto ?? i.monto)}</span>
                 <span className="shrink-0 font-medium text-purple-700 dark:text-purple-300">
-                  −{fmt(i.descuento)}{i.descuento_pct ? ` (${i.descuento_pct}%)` : ''}
+                  −{fmt(i.descuento)}
+                  {i.descuento_pct ? ` (${i.descuento_pct}%)` : ''}
                 </span>
               </div>
             ))}

@@ -8,12 +8,11 @@ const numero = new Intl.NumberFormat('es-AR');
 const pct1 = new Intl.NumberFormat('es-AR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 // '$ 1.234.567,89'. `{ decimales: 0 }` para vistas de lectura rápida (gráficas).
-export const fmtMoneda = (n, { decimales = 2 } = {}) =>
-  (decimales === 0 ? moneda0 : moneda2).format(Number(n) || 0);
+export const fmtMoneda = (n, { decimales = 2 } = {}) => (decimales === 0 ? moneda0 : moneda2).format(Number(n) || 0);
 
 // '$ 6,17 M' / '$ 850 mil' — para ejes y espacios donde el valor completo no
 // entra. Siempre acompañarlo del valor completo en `title`.
-export const fmtMonedaCompacta = (n) => {
+export const fmtMonedaCompacta = n => {
   const v = Number(n) || 0;
   const abs = Math.abs(v);
   const signo = v < 0 ? '−' : '';
@@ -24,10 +23,10 @@ export const fmtMonedaCompacta = (n) => {
 };
 
 // '1.234,50' (sin símbolo).
-export const fmtNum2 = (n) => numero2.format(Number(n) || 0);
+export const fmtNum2 = n => numero2.format(Number(n) || 0);
 
 // '1.234' (entero, sin decimales forzados).
-export const fmtNum = (n) => numero.format(Number(n) || 0);
+export const fmtNum = n => numero.format(Number(n) || 0);
 
 // '+3,1 %' / '−24,2 %'. `signo: false` para el valor absoluto.
 export const fmtPct = (n, { signo = true } = {}) => {

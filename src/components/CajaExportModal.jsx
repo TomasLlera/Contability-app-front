@@ -16,8 +16,12 @@ export default function CajaExportModal({ onClose }) {
   const [error, setError] = useState(null);
 
   const handleExport = async () => {
-    if (!mes) { setError('Elegí un mes'); return; }
-    setLoading(true); setError(null);
+    if (!mes) {
+      setError('Elegí un mes');
+      return;
+    }
+    setLoading(true);
+    setError(null);
     try {
       await reportesApi.cajaMensual({ mes });
       onClose();
@@ -37,7 +41,13 @@ export default function CajaExportModal({ onClose }) {
             <h2 className="font-semibold text-slate-800 dark:text-slate-100">Exportar caja</h2>
             <InfoTooltip text="Genera un Excel con Resumen, Detalle día a día y Comparativas (quincena y mes vs mes anterior)." />
           </div>
-          <button onClick={onClose} aria-label="Cerrar" className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"><X size={18} /></button>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <label className="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">Mes</label>

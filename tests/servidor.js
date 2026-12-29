@@ -4,16 +4,25 @@ import { setupServer } from 'msw/node';
 // Backend simulado. Ningún test sale a la red y todos los datos son inventados.
 
 let pedidos = [];
-export const reiniciarPedidos = () => { pedidos = []; };
+export const reiniciarPedidos = () => {
+  pedidos = [];
+};
 
 // Pedidos recibidos, filtrados por método y ruta: [{ metodo, ruta, query, body }].
 export const pedidosA = (metodo, ruta) => pedidos.filter(p => p.metodo === metodo && p.ruta === ruta);
 
 async function registrar(request) {
   const url = new URL(request.url);
-  const texto = await request.clone().text().catch(() => '');
+  const texto = await request
+    .clone()
+    .text()
+    .catch(() => '');
   let body = texto;
-  try { body = JSON.parse(texto); } catch { /* no es JSON */ }
+  try {
+    body = JSON.parse(texto);
+  } catch {
+    /* no es JSON */
+  }
   pedidos.push({
     metodo: request.method,
     ruta: url.pathname.replace(/^\/api/, ''),

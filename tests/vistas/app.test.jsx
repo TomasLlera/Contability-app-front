@@ -26,7 +26,7 @@ describe('navegación', () => {
       ruta('get', '/dashboard/tendencia/:id', { tendencia: [] }),
       ruta('get', '/dashboard/comparacion/:id', {}),
       ruta('get', '/stock/productos', []),
-      ruta('get', '/stock/alertas', []),
+      ruta('get', '/stock/alertas', [])
     );
   });
 

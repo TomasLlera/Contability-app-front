@@ -1,16 +1,13 @@
 import { useState } from 'react';
 import Modal from './Modal';
-import {
-  ResponsiveContainer, BarChart, Bar, LineChart, Line, XAxis, YAxis,
-  CartesianGrid, Tooltip, Legend, Cell,
-} from 'recharts';
+import { ResponsiveContainer, BarChart, Bar, LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell } from 'recharts';
 import { fmtMoneda, fmtMonedaCompacta } from '../utils/formato';
 
-const fmt = (n) => fmtMoneda(n, { decimales: 0 });
+const fmt = n => fmtMoneda(n, { decimales: 0 });
 const fmtCorto = fmtMonedaCompacta;
 
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const labelMes = (mes) => {
+const labelMes = mes => {
   if (!mes) return '';
   const [y, m] = mes.split('-');
   return `${MESES[Number(m) - 1]} ${y}`;
@@ -27,10 +24,18 @@ const TABS = [
 export default function VentaSistemaGraficosModal({ data, tipos, onClose }) {
   const [tab, setTab] = useState('evolucion');
   const {
-    mes, serie = [], mes_anterior = {}, quincenas = [], semanas = [],
+    mes,
+    serie = [],
+    mes_anterior = {},
+    quincenas = [],
+    semanas = [],
     // total = ticket + facturado. El IVA 21% sale SOLO del facturado: el ticket no
     // genera débito fiscal. Los tres los calcula el backend sobre las ventas del mes.
-    total = 0, total_ticket = 0, total_facturado = 0, iva_21 = 0, alicuota = 0.21,
+    total = 0,
+    total_ticket = 0,
+    total_facturado = 0,
+    iva_21 = 0,
+    alicuota = 0.21,
   } = data || {};
 
   // Serie combinada actual vs anterior, alineada por día del mes.
@@ -50,7 +55,7 @@ export default function VentaSistemaGraficosModal({ data, tipos, onClose }) {
   const axisCls = { fontSize: 11, fill: 'currentColor' };
   const tooltipStyle = {
     contentStyle: { borderRadius: 8, border: '1px solid #cbd5e1', fontSize: 12 },
-    formatter: (v) => fmt(v),
+    formatter: v => fmt(v),
   };
 
   return (
@@ -64,14 +69,19 @@ export default function VentaSistemaGraficosModal({ data, tipos, onClose }) {
           <Stat label="Total del mes" value={fmt(total)} hint="Ticket + facturado" tone="strong" />
         </div>
 
-
         <div className="flex gap-1 border-b border-slate-200 dark:border-slate-700">
           {TABS.map(([key, label]) => (
-            <button key={key} onClick={() => setTab(key)}
+            <button
+              key={key}
+              onClick={() => setTab(key)}
               className={`px-3 py-2 text-xs font-medium border-b-2 -mb-px transition-colors ${
-                tab === key ? 'border-blue-500 text-blue-600 dark:text-blue-400'
-                  : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'}`}
-            >{label}</button>
+                tab === key
+                  ? 'border-blue-500 text-blue-600 dark:text-blue-400'
+                  : 'border-transparent text-slate-500 hover:text-slate-700 dark:hover:text-slate-300'
+              }`}
+            >
+              {label}
+            </button>
           ))}
         </div>
 
@@ -84,11 +94,10 @@ export default function VentaSistemaGraficosModal({ data, tipos, onClose }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.15} vertical={false} />
                 <XAxis dataKey="dia" tick={axisCls} tickLine={false} axisLine={false} interval={2} />
                 <YAxis tick={axisCls} tickLine={false} axisLine={false} tickFormatter={fmtCorto} width={52} />
-                <Tooltip {...tooltipStyle} labelFormatter={(d) => `Día ${d}`} />
+                <Tooltip {...tooltipStyle} labelFormatter={d => `Día ${d}`} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 {tipos.map(({ key, label, color }, i) => (
-                  <Bar key={key} dataKey={key} name={label} stackId="ventas" fill={color}
-                    radius={i === tipos.length - 1 ? [4, 4, 0, 0] : undefined} />
+                  <Bar key={key} dataKey={key} name={label} stackId="ventas" fill={color} radius={i === tipos.length - 1 ? [4, 4, 0, 0] : undefined} />
                 ))}
               </BarChart>
             </ResponsiveContainer>
@@ -100,7 +109,7 @@ export default function VentaSistemaGraficosModal({ data, tipos, onClose }) {
                 <CartesianGrid strokeDasharray="3 3" stroke="currentColor" opacity={0.15} vertical={false} />
                 <XAxis dataKey="dia" tick={axisCls} tickLine={false} axisLine={false} interval={2} />
                 <YAxis tick={axisCls} tickLine={false} axisLine={false} tickFormatter={fmtCorto} width={52} />
-                <Tooltip {...tooltipStyle} labelFormatter={(d) => `Día ${d}`} />
+                <Tooltip {...tooltipStyle} labelFormatter={d => `Día ${d}`} />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
                 <Line type="monotone" dataKey="actual" name={labelMes(mes)} stroke="#3b82f6" strokeWidth={2} dot={false} />
                 <Line type="monotone" dataKey="anterior" name={labelMes(mes_anterior.mes)} stroke="#94a3b8" strokeWidth={2} strokeDasharray="4 4" dot={false} />
@@ -116,7 +125,9 @@ export default function VentaSistemaGraficosModal({ data, tipos, onClose }) {
                 <YAxis tick={axisCls} tickLine={false} axisLine={false} tickFormatter={fmtCorto} width={52} />
                 <Tooltip {...tooltipStyle} />
                 <Bar dataKey="total" name="Ventas" radius={[4, 4, 0, 0]}>
-                  {periodos.map((p, i) => <Cell key={i} fill={p.color} />)}
+                  {periodos.map((p, i) => (
+                    <Cell key={i} fill={p.color} />
+                  ))}
                 </Bar>
               </BarChart>
             </ResponsiveContainer>

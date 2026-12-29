@@ -1,9 +1,6 @@
 import { useState, useEffect, useMemo } from 'react';
 import toast from 'react-hot-toast';
-import {
-  BellRing, Plus, Pencil, Trash2, Pause, Play, CalendarDays, Clock, Users, User,
-  Archive, History, CheckCircle2, XCircle, Star,
-} from 'lucide-react';
+import { BellRing, Plus, Pencil, Trash2, Pause, Play, CalendarDays, Clock, Users, User, Archive, History, CheckCircle2, XCircle, Star } from 'lucide-react';
 import { recordatoriosApi, rubrosApi, subrubrosApi, usersApi, authApi, getErrorMsg } from '../api';
 import Modal from './Modal';
 import ConfirmModal from './ConfirmModal';
@@ -20,7 +17,7 @@ const sumarDias = (fecha, n) => {
   return d.toISOString().slice(0, 10);
 };
 
-const fmtFechaCorta = (f) => {
+const fmtFechaCorta = f => {
   const d = new Date(`${f}T00:00:00`);
   return d.toLocaleDateString('es-AR', { weekday: 'short', day: '2-digit', month: '2-digit' });
 };
@@ -31,9 +28,7 @@ function textoProxima(rec) {
   if (rec.archivado) return 'Archivado';
   if (!rec.proxima_fecha) return 'Sin próxima aparición';
   const hoy = hoyStr();
-  const dia = rec.proxima_fecha === hoy ? 'Hoy'
-    : rec.proxima_fecha === sumarDias(hoy, 1) ? 'Mañana'
-    : fmtFechaCorta(rec.proxima_fecha);
+  const dia = rec.proxima_fecha === hoy ? 'Hoy' : rec.proxima_fecha === sumarDias(hoy, 1) ? 'Mañana' : fmtFechaCorta(rec.proxima_fecha);
   return rec.proxima_hora ? `${dia} · ${rec.proxima_hora}` : `${dia}, al iniciar sesión`;
 }
 
@@ -46,10 +41,14 @@ function textoProgramacion(rec) {
 
 function textoFrecuencia(rec) {
   switch (rec.frecuencia_tipo) {
-    case 'cada_x_horas': return `Cada ${rec.frecuencia_valor} h`;
-    case 'n_veces': return `${rec.frecuencia_valor} ${rec.frecuencia_valor === 1 ? 'vez' : 'veces'} al día`;
-    case 'horarios_fijos': return (rec.horarios || []).join(' · ');
-    default: return 'Una vez al día';
+    case 'cada_x_horas':
+      return `Cada ${rec.frecuencia_valor} h`;
+    case 'n_veces':
+      return `${rec.frecuencia_valor} ${rec.frecuencia_valor === 1 ? 'vez' : 'veces'} al día`;
+    case 'horarios_fijos':
+      return (rec.horarios || []).join(' · ');
+    default:
+      return 'Una vez al día';
   }
 }
 
@@ -71,13 +70,17 @@ const FORM_VACIO = {
 
 function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
   const yoId = authApi.getUserId();
-  const [form, setForm] = useState(() => (inicial ? {
-    ...FORM_VACIO,
-    ...inicial,
-    fecha_especifica: inicial.fecha_especifica || '',
-    rubro_id: inicial.rubro_id ?? '',
-    usuario_id: inicial.usuario_id ?? '',
-  } : { ...FORM_VACIO, fecha_especifica: hoyStr() }));
+  const [form, setForm] = useState(() =>
+    inicial
+      ? {
+          ...FORM_VACIO,
+          ...inicial,
+          fecha_especifica: inicial.fecha_especifica || '',
+          rubro_id: inicial.rubro_id ?? '',
+          usuario_id: inicial.usuario_id ?? '',
+        }
+      : { ...FORM_VACIO, fecha_especifica: hoyStr() }
+  );
   const [subrubros, setSubrubros] = useState([]);
   const [nuevoHorario, setNuevoHorario] = useState('09:00');
   const [saving, setSaving] = useState(false);
@@ -90,38 +93,43 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
   useEffect(() => {
     if (!form.rubro_id) return;
     let cancelado = false;
-    subrubrosApi.getByRubro(form.rubro_id)
-      .then(list => { if (!cancelado) setSubrubros(list || []); })
-      .catch(() => { if (!cancelado) setSubrubros([]); });
-    return () => { cancelado = true; };
+    subrubrosApi
+      .getByRubro(form.rubro_id)
+      .then(list => {
+        if (!cancelado) setSubrubros(list || []);
+      })
+      .catch(() => {
+        if (!cancelado) setSubrubros([]);
+      });
+    return () => {
+      cancelado = true;
+    };
   }, [form.rubro_id]);
 
-  const toggleDia = (d) => set('dias_semana', form.dias_semana.includes(d)
-    ? form.dias_semana.filter(x => x !== d)
-    : [...form.dias_semana, d].sort());
+  const toggleDia = d => set('dias_semana', form.dias_semana.includes(d) ? form.dias_semana.filter(x => x !== d) : [...form.dias_semana, d].sort());
 
   // Desvincular un subrubro también le saca la prioridad: si no, quedaría marcado como
   // urgente algo que el recordatorio ya no menciona.
-  const toggleSub = (id) => setForm(f => {
-    const dentro = f.subrubros_ids.includes(id);
-    return {
-      ...f,
-      subrubros_ids: dentro ? f.subrubros_ids.filter(x => x !== id) : [...f.subrubros_ids, id],
-      subrubros_prioritarios_ids: dentro
-        ? f.subrubros_prioritarios_ids.filter(x => x !== id)
-        : f.subrubros_prioritarios_ids,
-    };
-  });
+  const toggleSub = id =>
+    setForm(f => {
+      const dentro = f.subrubros_ids.includes(id);
+      return {
+        ...f,
+        subrubros_ids: dentro ? f.subrubros_ids.filter(x => x !== id) : [...f.subrubros_ids, id],
+        subrubros_prioritarios_ids: dentro ? f.subrubros_prioritarios_ids.filter(x => x !== id) : f.subrubros_prioritarios_ids,
+      };
+    });
 
   // La prioridad solo tiene sentido sobre un subrubro ya vinculado, así que tildar la
   // estrella lo vincula de paso en vez de no hacer nada.
-  const togglePrioritario = (id) => setForm(f => ({
-    ...f,
-    subrubros_ids: f.subrubros_ids.includes(id) ? f.subrubros_ids : [...f.subrubros_ids, id],
-    subrubros_prioritarios_ids: f.subrubros_prioritarios_ids.includes(id)
-      ? f.subrubros_prioritarios_ids.filter(x => x !== id)
-      : [...f.subrubros_prioritarios_ids, id],
-  }));
+  const togglePrioritario = id =>
+    setForm(f => ({
+      ...f,
+      subrubros_ids: f.subrubros_ids.includes(id) ? f.subrubros_ids : [...f.subrubros_ids, id],
+      subrubros_prioritarios_ids: f.subrubros_prioritarios_ids.includes(id)
+        ? f.subrubros_prioritarios_ids.filter(x => x !== id)
+        : [...f.subrubros_prioritarios_ids, id],
+    }));
 
   const agregarHorario = () => {
     if (!/^\d{2}:\d{2}$/.test(nuevoHorario) || form.horarios.includes(nuevoHorario)) return;
@@ -136,9 +144,7 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
         rubro_id: form.rubro_id === '' ? null : Number(form.rubro_id),
         frecuencia_valor: Number(form.frecuencia_valor),
         // Sin destinatario elegido, un recordatorio personal queda para quien lo crea.
-        usuario_id: form.alcance !== 'personal' ? null
-          : form.usuario_id === '' ? yoId
-          : Number(form.usuario_id),
+        usuario_id: form.alcance !== 'personal' ? null : form.usuario_id === '' ? yoId : Number(form.usuario_id),
       };
       if (inicial) await recordatoriosApi.update(inicial.id, payload);
       else await recordatoriosApi.create(payload);
@@ -152,14 +158,16 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
     }
   };
 
-  const inputCls = 'w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-slate-400';
+  const inputCls =
+    'w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder-slate-400';
   const labelCls = 'block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1.5';
 
-  const chip = (activo) => `px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
-    activo
-      ? 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/25 text-blue-700 dark:text-blue-300'
-      : 'border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50'
-  }`;
+  const chip = activo =>
+    `px-3 py-1.5 rounded-lg text-xs font-medium border transition-colors ${
+      activo
+        ? 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-900/25 text-blue-700 dark:text-blue-300'
+        : 'border-slate-200 dark:border-slate-600 text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50'
+    }`;
 
   return (
     <Modal
@@ -168,7 +176,10 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
       size="xl"
       footer={
         <div className="flex gap-2">
-          <button onClick={onClose} className="press flex-1 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 py-2 rounded-xl text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700">
+          <button
+            onClick={onClose}
+            className="press flex-1 border border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300 py-2 rounded-xl text-sm font-medium hover:bg-slate-50 dark:hover:bg-slate-700"
+          >
             Cancelar
           </button>
           <button
@@ -255,15 +266,15 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
           {(form.frecuencia_tipo === 'cada_x_horas' || form.frecuencia_tipo === 'n_veces') && (
             <div className="flex items-center gap-2">
               <input
-                type="number" min={1} max={24}
+                type="number"
+                min={1}
+                max={24}
                 value={form.frecuencia_valor}
                 onChange={e => set('frecuencia_valor', e.target.value)}
                 className={`${inputCls} w-24`}
               />
               <span className="text-xs text-slate-500 dark:text-slate-400">
-                {form.frecuencia_tipo === 'cada_x_horas'
-                  ? 'horas entre apariciones'
-                  : 'veces, repartidas entre las 08:00 y las 15:00'}
+                {form.frecuencia_tipo === 'cada_x_horas' ? 'horas entre apariciones' : 'veces, repartidas entre las 08:00 y las 15:00'}
               </span>
             </div>
           )}
@@ -272,14 +283,28 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <input type="time" value={nuevoHorario} onChange={e => setNuevoHorario(e.target.value)} className={`${inputCls} w-32`} />
-                <button type="button" onClick={agregarHorario} className="text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-lg font-medium hover:bg-slate-200 dark:hover:bg-slate-600">
+                <button
+                  type="button"
+                  onClick={agregarHorario}
+                  className="text-xs bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 px-3 py-2 rounded-lg font-medium hover:bg-slate-200 dark:hover:bg-slate-600"
+                >
                   Agregar
                 </button>
               </div>
               {form.horarios.length > 0 && (
                 <div className="flex flex-wrap gap-1.5">
                   {form.horarios.map(h => (
-                    <button key={h} type="button" onClick={() => set('horarios', form.horarios.filter(x => x !== h))} className={`${chip(true)} flex items-center gap-1`}>
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() =>
+                        set(
+                          'horarios',
+                          form.horarios.filter(x => x !== h)
+                        )
+                      }
+                      className={`${chip(true)} flex items-center gap-1`}
+                    >
                       {h} <span className="opacity-60">✕</span>
                     </button>
                   ))}
@@ -295,11 +320,18 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
           </label>
           <select
             value={form.rubro_id}
-            onChange={e => { setSubrubros([]); setForm(f => ({ ...f, rubro_id: e.target.value, subrubros_ids: [] })); }}
+            onChange={e => {
+              setSubrubros([]);
+              setForm(f => ({ ...f, rubro_id: e.target.value, subrubros_ids: [] }));
+            }}
             className={inputCls}
           >
             <option value="">Sin vínculo</option>
-            {rubros.map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+            {rubros.map(r => (
+              <option key={r.id} value={r.id}>
+                {r.nombre}
+              </option>
+            ))}
           </select>
 
           {form.rubro_id !== '' && (
@@ -328,7 +360,8 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
                           type="button"
                           onClick={() => togglePrioritario(s.id)}
                           aria-pressed={prioritario}
-                          title={prioritario ? 'Quitar prioridad' : 'Marcar como prioritario'} aria-label={prioritario ? 'Quitar prioridad' : 'Marcar como prioritario'}
+                          title={prioritario ? 'Quitar prioridad' : 'Marcar como prioritario'}
+                          aria-label={prioritario ? 'Quitar prioridad' : 'Marcar como prioritario'}
                           className={`tap shrink-0 transition-colors ${
                             prioritario ? 'text-amber-600 dark:text-amber-400' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'
                           }`}
@@ -366,15 +399,13 @@ function RecordatorioForm({ inicial, rubros, usuarios, onClose, onSaved }) {
           </div>
 
           {form.alcance === 'personal' && (
-            <select
-              value={form.usuario_id}
-              onChange={e => set('usuario_id', e.target.value)}
-              className={`${inputCls} mt-2`}
-            >
+            <select value={form.usuario_id} onChange={e => set('usuario_id', e.target.value)} className={`${inputCls} mt-2`}>
               {usuarios.length === 0 && <option value="">Cargando usuarios…</option>}
               {usuarios.map(u => (
                 <option key={u.id} value={u.id}>
-                  {u.usuario}{u.id === yoId ? ' (vos)' : ''}{u.activo === false ? ' — inactivo' : ''}
+                  {u.usuario}
+                  {u.id === yoId ? ' (vos)' : ''}
+                  {u.activo === false ? ' — inactivo' : ''}
                 </option>
               ))}
             </select>
@@ -389,7 +420,10 @@ function Historial() {
   const [items, setItems] = useState(null);
 
   useEffect(() => {
-    recordatoriosApi.getHistorial(30).then(setItems).catch(() => setItems([]));
+    recordatoriosApi
+      .getHistorial(30)
+      .then(setItems)
+      .catch(() => setItems([]));
   }, []);
 
   if (items === null) return <p className="text-xs text-slate-500 dark:text-slate-400">Cargando historial…</p>;
@@ -397,9 +431,9 @@ function Historial() {
 
   const META = {
     completado: { icon: CheckCircle2, cls: 'text-emerald-600 dark:text-emerald-400', label: 'Completado' },
-    ignorado:   { icon: XCircle,      cls: 'text-slate-500 dark:text-slate-400',                          label: 'Ignorado' },
-    postergado: { icon: Clock,        cls: 'text-amber-600 dark:text-amber-400',      label: 'Postergado' },
-    pendiente:  { icon: Clock,        cls: 'text-blue-500 dark:text-blue-400',        label: 'Pendiente' },
+    ignorado: { icon: XCircle, cls: 'text-slate-500 dark:text-slate-400', label: 'Ignorado' },
+    postergado: { icon: Clock, cls: 'text-amber-600 dark:text-amber-400', label: 'Postergado' },
+    pendiente: { icon: Clock, cls: 'text-blue-500 dark:text-blue-400', label: 'Pendiente' },
   };
 
   return (
@@ -425,31 +459,50 @@ export default function RecordatoriosManager() {
   const [items, setItems] = useState(null);
   const [rubros, setRubros] = useState([]);
   const [usuarios, setUsuarios] = useState([]);
-  const [editando, setEditando] = useState(undefined);   // undefined = cerrado · null = alta · obj = edición
+  const [editando, setEditando] = useState(undefined); // undefined = cerrado · null = alta · obj = edición
   const [aBorrar, setABorrar] = useState(null);
   const [verHistorial, setVerHistorial] = useState(false);
 
-  const cargar = () => recordatoriosApi.getAll().then(setItems).catch(err => { toast.error(getErrorMsg(err)); setItems([]); });
+  const cargar = () =>
+    recordatoriosApi
+      .getAll()
+      .then(setItems)
+      .catch(err => {
+        toast.error(getErrorMsg(err));
+        setItems([]);
+      });
 
   useEffect(() => {
     cargar();
-    rubrosApi.getAll().then(setRubros).catch(() => setRubros([]));
+    rubrosApi
+      .getAll()
+      .then(setRubros)
+      .catch(() => setRubros([]));
     // Solo un admin puede listar usuarios; un viewer no ve el formulario, así que la
     // lista vacía no le falta a nadie.
-    if (isAdmin) usersApi.getAll().then(setUsuarios).catch(() => setUsuarios([]));
+    if (isAdmin)
+      usersApi
+        .getAll()
+        .then(setUsuarios)
+        .catch(() => setUsuarios([]));
   }, [isAdmin]);
 
-  const { vigentes, archivados } = useMemo(() => ({
-    vigentes: (items || []).filter(r => !r.archivado),
-    archivados: (items || []).filter(r => r.archivado),
-  }), [items]);
+  const { vigentes, archivados } = useMemo(
+    () => ({
+      vigentes: (items || []).filter(r => !r.archivado),
+      archivados: (items || []).filter(r => r.archivado),
+    }),
+    [items]
+  );
 
-  const togglePausa = async (rec) => {
+  const togglePausa = async rec => {
     try {
       await recordatoriosApi.update(rec.id, { activo: !rec.activo });
       toast.success(rec.activo ? 'Recordatorio pausado' : 'Recordatorio activado');
       cargar();
-    } catch (err) { toast.error(getErrorMsg(err)); }
+    } catch (err) {
+      toast.error(getErrorMsg(err));
+    }
   };
 
   const borrar = async () => {
@@ -458,13 +511,17 @@ export default function RecordatoriosManager() {
       toast.success('Recordatorio eliminado');
       setABorrar(null);
       cargar();
-    } catch (err) { toast.error(getErrorMsg(err)); }
+    } catch (err) {
+      toast.error(getErrorMsg(err));
+    }
   };
 
   if (items === null) return <Skeleton variante="lista" filas={3} />;
 
   const Fila = ({ rec }) => (
-    <div className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/40 ${!rec.activo || rec.archivado ? 'opacity-60' : ''}`}>
+    <div
+      className={`flex flex-wrap items-center gap-x-3 gap-y-2 p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-700/40 ${!rec.activo || rec.archivado ? 'opacity-60' : ''}`}
+    >
       <div className="w-7 h-7 rounded-lg bg-amber-100 dark:bg-amber-900/40 flex items-center justify-center shrink-0">
         <BellRing size={14} className="text-amber-600 dark:text-amber-400" />
       </div>
@@ -478,13 +535,16 @@ export default function RecordatoriosManager() {
             </span>
           )}
           {rec.archivado && (
-            <span className="text-xs uppercase tracking-wide bg-slate-200 dark:bg-slate-600 text-slate-500 dark:text-slate-300 px-1.5 py-0.5 rounded">Archivado</span>
+            <span className="text-xs uppercase tracking-wide bg-slate-200 dark:bg-slate-600 text-slate-500 dark:text-slate-300 px-1.5 py-0.5 rounded">
+              Archivado
+            </span>
           )}
         </p>
         <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
           {textoProgramacion(rec)} · {textoFrecuencia(rec)}
           {rec.subrubros?.length > 0 && ` · ${rec.subrubros.length} subrubro${rec.subrubros.length !== 1 ? 's' : ''}`}
-          {rec.subrubros_prioritarios_ids?.length > 0 && ` (${rec.subrubros_prioritarios_ids.length} prioritario${rec.subrubros_prioritarios_ids.length !== 1 ? 's' : ''})`}
+          {rec.subrubros_prioritarios_ids?.length > 0 &&
+            ` (${rec.subrubros_prioritarios_ids.length} prioritario${rec.subrubros_prioritarios_ids.length !== 1 ? 's' : ''})`}
         </p>
         <p className="text-xs text-blue-600 dark:text-blue-400">{textoProxima(rec)}</p>
       </div>
@@ -492,14 +552,29 @@ export default function RecordatoriosManager() {
       {isAdmin && (
         <div className="flex items-center gap-1 shrink-0 w-full sm:w-auto justify-end">
           {!rec.archivado && (
-            <button onClick={() => togglePausa(rec)} className="tap text-slate-500 dark:text-slate-400 hover:text-amber-600 transition-colors" title={rec.activo ? 'Pausar' : 'Activar'} aria-label={rec.activo ? 'Pausar' : 'Activar'}>
+            <button
+              onClick={() => togglePausa(rec)}
+              className="tap text-slate-500 dark:text-slate-400 hover:text-amber-600 transition-colors"
+              title={rec.activo ? 'Pausar' : 'Activar'}
+              aria-label={rec.activo ? 'Pausar' : 'Activar'}
+            >
               {rec.activo ? <Pause size={15} /> : <Play size={15} />}
             </button>
           )}
-          <button onClick={() => setEditando(rec)} className="tap text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors" title="Editar" aria-label="Editar">
+          <button
+            onClick={() => setEditando(rec)}
+            className="tap text-slate-500 dark:text-slate-400 hover:text-blue-600 transition-colors"
+            title="Editar"
+            aria-label="Editar"
+          >
             <Pencil size={15} />
           </button>
-          <button onClick={() => setABorrar(rec)} className="tap text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors" title="Eliminar" aria-label="Eliminar">
+          <button
+            onClick={() => setABorrar(rec)}
+            className="tap text-slate-500 dark:text-slate-400 hover:text-red-500 transition-colors"
+            title="Eliminar"
+            aria-label="Eliminar"
+          >
             <Trash2 size={15} />
           </button>
         </div>
@@ -540,7 +615,9 @@ export default function RecordatoriosManager() {
         <p className="text-sm text-slate-500 dark:text-slate-400">No hay recordatorios cargados.</p>
       ) : (
         <div className="space-y-2">
-          {vigentes.map(rec => <Fila key={rec.id} rec={rec} />)}
+          {vigentes.map(rec => (
+            <Fila key={rec.id} rec={rec} />
+          ))}
         </div>
       )}
 
@@ -549,7 +626,9 @@ export default function RecordatoriosManager() {
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide flex items-center gap-1.5">
             <Archive size={12} /> Archivados ({archivados.length})
           </p>
-          {archivados.map(rec => <Fila key={rec.id} rec={rec} />)}
+          {archivados.map(rec => (
+            <Fila key={rec.id} rec={rec} />
+          ))}
         </div>
       )}
 
@@ -561,18 +640,16 @@ export default function RecordatoriosManager() {
           >
             <History size={12} /> Historial (últimos 30 días)
           </button>
-          {verHistorial && <div className="mt-2"><Historial /></div>}
+          {verHistorial && (
+            <div className="mt-2">
+              <Historial />
+            </div>
+          )}
         </div>
       )}
 
       {editando !== undefined && (
-        <RecordatorioForm
-          inicial={editando}
-          rubros={rubros}
-          usuarios={usuarios}
-          onClose={() => setEditando(undefined)}
-          onSaved={cargar}
-        />
+        <RecordatorioForm inicial={editando} rubros={rubros} usuarios={usuarios} onClose={() => setEditando(undefined)} onSaved={cargar} />
       )}
 
       {aBorrar && (

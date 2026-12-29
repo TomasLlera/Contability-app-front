@@ -20,9 +20,13 @@ export default function RegistroExportModal({ titulo, ayuda, mesInicial, onExpor
   const [error, setError] = useState(null);
 
   const handleExport = async () => {
-    if (!desde || !hasta) { setError('Elegí el rango de meses'); return; }
+    if (!desde || !hasta) {
+      setError('Elegí el rango de meses');
+      return;
+    }
     const [d, h] = hasta < desde ? [hasta, desde] : [desde, hasta];
-    setLoading(true); setError(null);
+    setLoading(true);
+    setError(null);
     try {
       await onExport({ desde: d, hasta: h });
       onClose();
@@ -33,7 +37,8 @@ export default function RegistroExportModal({ titulo, ayuda, mesInicial, onExpor
     }
   };
 
-  const inputCls = 'w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+  const inputCls =
+    'w-full border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
 
   return (
     <DialogShell onClose={onClose} label="Exportar registro">
@@ -44,7 +49,13 @@ export default function RegistroExportModal({ titulo, ayuda, mesInicial, onExpor
             <h2 className="font-semibold text-slate-800 dark:text-slate-100">{titulo}</h2>
             {ayuda && <InfoTooltip text={ayuda} />}
           </div>
-          <button onClick={onClose} aria-label="Cerrar" className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"><X size={18} /></button>
+          <button
+            onClick={onClose}
+            aria-label="Cerrar"
+            className="text-slate-500 dark:text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 -mr-2 w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700"
+          >
+            <X size={18} />
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

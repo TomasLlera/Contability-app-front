@@ -7,7 +7,7 @@ import { fmtFecha } from '../utils/fecha';
 
 const fmt = fmtMoneda;
 const MESES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-const labelMes = (mes) => {
+const labelMes = mes => {
   if (!mes) return '';
   const [y, m] = mes.split('-');
   return `${MESES[Number(m) - 1] || m} ${y}`;
@@ -17,22 +17,26 @@ const labelMes = (mes) => {
 // Venta Sistema supere a Tarjetas es esperable cuando hubo ventas en efectivo.
 const ESTILOS = {
   coincide: {
-    Icon: CheckCircle2, simbolo: '✓',
+    Icon: CheckCircle2,
+    simbolo: '✓',
     box: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800',
     texto: 'text-emerald-700 dark:text-emerald-400',
   },
   faltan_en_sistema: {
-    Icon: TriangleAlert, simbolo: '⚠️',
+    Icon: TriangleAlert,
+    simbolo: '⚠️',
     box: 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800',
     texto: 'text-red-600 dark:text-red-400',
   },
   faltan_en_tarjetas: {
-    Icon: TriangleAlert, simbolo: '⚠️',
+    Icon: TriangleAlert,
+    simbolo: '⚠️',
     box: 'bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800',
     texto: 'text-amber-600 dark:text-amber-400',
   },
   sin_datos: {
-    Icon: Scale, simbolo: '',
+    Icon: Scale,
+    simbolo: '',
     box: 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700',
     texto: 'text-slate-500 dark:text-slate-400',
   },
@@ -62,10 +66,17 @@ export default function ComparativaVentasPanel({ mes, reloadKey = 0, titulo = 'C
 
   useEffect(() => {
     let vivo = true;
-    registroApi.comparativaVentas(mes)
-      .then(d => { if (vivo) setRes({ mes, data: d }); })
-      .catch(() => { if (vivo) setRes({ mes, data: null }); });
-    return () => { vivo = false; };
+    registroApi
+      .comparativaVentas(mes)
+      .then(d => {
+        if (vivo) setRes({ mes, data: d });
+      })
+      .catch(() => {
+        if (vivo) setRes({ mes, data: null });
+      });
+    return () => {
+      vivo = false;
+    };
   }, [mes, reloadKey]);
 
   const loading = res.mes !== mes;
@@ -124,7 +135,8 @@ export default function ComparativaVentasPanel({ mes, reloadKey = 0, titulo = 'C
             como ticket. */}
         {data.venta_sistema.total_ticket > 0 && (
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Fuera del cruce — Ticket del mes: <span className="font-medium text-violet-600 dark:text-violet-400 tabular-nums">{fmt(data.venta_sistema.total_ticket)}</span>
+            Fuera del cruce — Ticket del mes:{' '}
+            <span className="font-medium text-violet-600 dark:text-violet-400 tabular-nums">{fmt(data.venta_sistema.total_ticket)}</span>
             {' · '}Total Venta Sistema: <span className="font-medium text-slate-500 dark:text-slate-300 tabular-nums">{fmt(data.venta_sistema.total)}</span>
           </p>
         )}
@@ -133,16 +145,17 @@ export default function ComparativaVentasPanel({ mes, reloadKey = 0, titulo = 'C
           <est.Icon size={15} className={`${est.texto} shrink-0 mt-0.5`} />
           <div className="min-w-0">
             <p className={`text-sm font-medium ${est.texto}`}>{data.mensaje}</p>
-            {data.sugerencia && (
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{data.sugerencia}</p>
-            )}
+            {data.sugerencia && <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{data.sugerencia}</p>}
           </div>
         </div>
 
         {diasConDif.length > 0 && (
           <div className="border-t border-slate-100 dark:border-slate-700/60 pt-2">
-            <button type="button" onClick={() => setAbierto(v => !v)}
-              className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-blue-500 transition-colors">
+            <button
+              type="button"
+              onClick={() => setAbierto(v => !v)}
+              className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400 hover:text-blue-500 transition-colors"
+            >
               <ChevronDown size={13} className={`transition-transform ${abierto ? 'rotate-180' : ''}`} />
               Ver los {diasConDif.length} {diasConDif.length === 1 ? 'día' : 'días'} con diferencia
             </button>
@@ -165,8 +178,11 @@ export default function ComparativaVentasPanel({ mes, reloadKey = 0, titulo = 'C
                         <td className="py-1 text-right text-slate-600 dark:text-slate-300 tabular-nums">{fmt(d.total_facturado)}</td>
                         <td className="py-1 text-right text-slate-600 dark:text-slate-300 tabular-nums">{fmt(d.total_tarjetas)}</td>
                         <td className="py-1 text-right text-slate-500 dark:text-slate-400 tabular-nums">{d.total_ticket ? fmt(d.total_ticket) : '—'}</td>
-                        <td className={`py-1 text-right font-medium tabular-nums ${d.diferencia > 0 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}>
-                          {d.diferencia > 0 ? '+' : ''}{fmt(d.diferencia)}
+                        <td
+                          className={`py-1 text-right font-medium tabular-nums ${d.diferencia > 0 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'}`}
+                        >
+                          {d.diferencia > 0 ? '+' : ''}
+                          {fmt(d.diferencia)}
                         </td>
                       </tr>
                     ))}

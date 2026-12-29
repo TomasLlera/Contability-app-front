@@ -14,11 +14,15 @@ export default function Skeleton({ variante = 'vista', filas = 5 }) {
         <>
           <div className="skeleton h-7 w-56" />
           <div className="grid grid-cols-2 xl:grid-cols-4 gap-3">
-            {[0, 1, 2, 3].map(i => <div key={i} className="skeleton h-20" />)}
+            {[0, 1, 2, 3].map(i => (
+              <div key={i} className="skeleton h-20" />
+            ))}
           </div>
         </>
       )}
-      {Array.from({ length: filas }, (_, i) => <div key={i} className="skeleton h-14" />)}
+      {Array.from({ length: filas }, (_, i) => (
+        <div key={i} className="skeleton h-14" />
+      ))}
     </div>
   );
 }

@@ -12,11 +12,14 @@ const BP = { sm: 640, md: 768, lg: 1024 };
  * layout de desktop y corregirlo en el efecto.
  */
 function useMediaQuery(query) {
-  const subscribe = useCallback((onChange) => {
-    const mql = window.matchMedia(query);
-    mql.addEventListener('change', onChange);
-    return () => mql.removeEventListener('change', onChange);
-  }, [query]);
+  const subscribe = useCallback(
+    onChange => {
+      const mql = window.matchMedia(query);
+      mql.addEventListener('change', onChange);
+      return () => mql.removeEventListener('change', onChange);
+    },
+    [query]
+  );
 
   const getSnapshot = useCallback(() => window.matchMedia(query).matches, [query]);
 
@@ -34,7 +37,7 @@ export const useIsMobileShell = () => useMediaQuery(`(max-width: ${BP.lg - 1}px)
 // también es touch y tampoco puede alcanzar acciones escondidas tras :hover.
 export const useIsTouch = () => useMediaQuery('(hover: none)');
 
-const subscribeViewport = (onChange) => {
+const subscribeViewport = onChange => {
   const vv = window.visualViewport;
   if (!vv) return () => {};
   vv.addEventListener('resize', onChange);
