@@ -638,7 +638,7 @@ export default function MovimientoForm({
                   </button>
                 )}
               </div>
-              {/* Sin scroll anidado en mobile (MOBILE.md): la lista crece y scrollea el modal. */}
+              {/* Sin scroll anidado en mobile (docs/MOBILE.md): la lista crece y scrollea el modal. */}
               <div className="border border-slate-200 dark:border-slate-600 rounded-lg overflow-hidden sm:max-h-52 sm:overflow-y-auto">
                 {todasFacturasPendientes.map(f => {
                   const sel = facturasSeleccionadas.has(f.id);

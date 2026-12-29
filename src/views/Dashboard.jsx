@@ -73,7 +73,7 @@ function DesgloseMetodo({ movs }) {
   const sinMetodo = suma(m => !m.metodo);
   if (efectivo <= 0 && transferencia <= 0 && sinMetodo <= 0) return null;
   return (
-    // Montos a 14px como mínimo (MOBILE.md): a 11px el desglose era ilegible en un celular.
+    // Montos a 14px como mínimo (docs/MOBILE.md): a 11px el desglose era ilegible en un celular.
     <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 pl-5 mt-0.5 text-sm text-slate-500 dark:text-slate-400 tabular-nums">
       {efectivo > 0 && (
         <span className="flex items-center gap-1 whitespace-nowrap">
@@ -166,7 +166,7 @@ function computeSaldo(rubro, tendencia) {
  *
  * Un importe en ARS no entra en un tercio de 375px: a `truncate` le tocaba
  * cortar el dato principal de la card ("$ 71.019...."), que es justo lo que no
- * se puede cortar (ver MOBILE.md → Tipografía). Debajo de `sm` la métrica pasa
+ * se puede cortar (ver docs/MOBILE.md → Tipografía). Debajo de `sm` la métrica pasa
  * a ocupar la fila entera —label a la izquierda, importe a la derecha— y ahí el
  * número entra completo. En `sm:` vuelve al bloque apilado de tres columnas.
  */

@@ -1,6 +1,6 @@
 import { useCallback, useSyncExternalStore } from 'react';
 
-// Breakpoints de la app (ver MOBILE.md). Son los mismos de Tailwind v4 para que
+// Breakpoints de la app (ver docs/MOBILE.md). Son los mismos de Tailwind v4 para que
 // la lógica de JS y las clases `sm:`/`md:` no se puedan desfasar.
 const BP = { sm: 640, md: 768, lg: 1024 };
 

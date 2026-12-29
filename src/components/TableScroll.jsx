@@ -2,7 +2,7 @@ import { useRef, useState, useEffect, useCallback } from 'react';
 import { ChevronsRight } from 'lucide-react';
 
 /**
- * Envoltorio para las tablas que se quedan como tabla en mobile (ver MOBILE.md).
+ * Envoltorio para las tablas que se quedan como tabla en mobile (ver docs/MOBILE.md).
  *
  * Aporta lo que al scroll horizontal a secas le falta: avisar que hay más
  * contenido. Muestra un degradé en el borde que todavía tiene contenido oculto
