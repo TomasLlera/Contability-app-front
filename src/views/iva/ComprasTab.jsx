@@ -1,9 +1,9 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
 import { mesAR, fmtFecha } from '../../utils/fecha';
 import Modal from '../../components/Modal';
 import InfoTooltip from '../../components/InfoTooltip';
 import RowActions from '../../components/RowActions';
-import { Upload, Plus, Trash2, Search, ChevronLeft, ChevronRight, ChevronDown, CalendarDays, X, ArrowUp, Columns3 } from 'lucide-react';
+import { Upload, Plus, Trash2, Search, ChevronLeft, ChevronRight, ChevronDown, CalendarDays, X, Columns3 } from 'lucide-react';
 import { fmtMoneda as fmt, fmtNum2 as fmtNum } from '../../utils/formato';
 import { labelMes, esNC, hoy, FILAS_POR_PAGINA } from './ayudas';
 import { TH, TH_MUTED } from './estilos';
@@ -111,31 +111,8 @@ export default function ComprasTab({ isViewer, onOpenWizard, compras, lotes, onD
       mapa: { ...(prev.key === filtroKey ? prev.mapa : {}), [mes]: Math.max(0, p) },
     }));
 
-  const topRef = useRef(null);
-  const [showScrollTop, setShowScrollTop] = useState(false);
-  useEffect(() => {
-    const el = topRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => setShowScrollTop(!e.isIntersecting));
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
   return (
     <div className="space-y-5">
-      <div ref={topRef} aria-hidden />
-      {showScrollTop && (
-        <button
-          onClick={() => topRef.current?.scrollIntoView({ behavior: 'smooth' })}
-          title="Volver arriba"
-          aria-label="Volver arriba"
-          // En mobile sube por encima de la bottom nav (56px + safe area): en
-          // `bottom-6` quedaba justo debajo de la barra y era intocable.
-          className="fixed bottom-[calc(4.5rem+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 z-40 p-3 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-600/30 transition-colors animate-fade-in"
-        >
-          <ArrowUp size={18} strokeWidth={2.5} />
-        </button>
-      )}
       {showManual && !isViewer && (
         <Modal title="Cargar comprobante manual" onClose={() => setShowManual(false)} size="2xl">
           <CompraManualForm

@@ -323,8 +323,14 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{etiquetaRango}</p>
         </div>
         <div className="bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-3 sm:p-4 min-w-0">
-          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">{esDeudaSub ? 'Deuda a vencer' : 'Saldo a vencer'}</p>
-          <p className="text-base sm:text-xl font-bold text-amber-700 dark:text-amber-400 mt-1 tabular-nums whitespace-nowrap">{fmt(saldoAVencer)}</p>
+          <p className="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+            {esDeudaSub ? 'Deuda' : 'Saldo'} {vencProxima?.vencida ? (esDeudaSub ? 'vencida' : 'vencido') : 'a vencer'}
+          </p>
+          <p
+            className={`text-base sm:text-xl font-bold mt-1 tabular-nums whitespace-nowrap ${vencProxima?.vencida ? 'text-red-600 dark:text-red-400' : 'text-amber-700 dark:text-amber-400'}`}
+          >
+            {fmt(saldoAVencer)}
+          </p>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{vencProxima ? vencProxima.label : 'Sin vencimientos'}</p>
         </div>
         <div
@@ -588,42 +594,49 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="bg-slate-50 dark:bg-slate-700/60 border-b border-slate-200 dark:border-slate-700">
-                      <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide sticky left-0 z-10 bg-slate-50 dark:bg-slate-700/60">
+                      <th className="px-3 min-[1360px]:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide sticky left-0 z-10 bg-slate-50 dark:bg-slate-700/60">
                         Fecha
                       </th>
-                      <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                      <th className="px-3 min-[1360px]:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
                         {esDeudaSub ? 'Deuda' : 'Monto'}
                       </th>
-                      <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                      <th className="px-3 min-[1360px]:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
                         {esDeudaSub ? 'Abono' : 'Pago'}
                       </th>
-                      <th className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Saldo</th>
+                      <th className="px-3 min-[1360px]:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                        Saldo
+                      </th>
                       {camposNumericos.map(c => (
                         <th
                           key={c.id}
-                          className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+                          className="px-3 min-[1360px]:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
                         >
                           {c.nombre}
                         </th>
                       ))}
                       <th
-                        className="px-3 sm:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+                        className="px-3 min-[1360px]:px-4 py-3 text-right text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
                         title="Saldo corrido del período: facturas menos pagos y notas de crédito"
                       >
                         Saldo acum.
                       </th>
-                      <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">Estado</th>
+                      <th className="px-3 min-[1360px]:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                        Estado
+                      </th>
                       {camposTexto.map(c => (
-                        <th key={c.id} className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                        <th
+                          key={c.id}
+                          className="px-3 min-[1360px]:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide"
+                        >
                           {c.nombre}
                         </th>
                       ))}
                       {hayVencimientos && (
-                        <th className="px-3 sm:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
+                        <th className="px-3 min-[1360px]:px-4 py-3 text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wide">
                           Vencimiento
                         </th>
                       )}
-                      <th className="px-3 sm:px-4 py-3 sticky right-0 z-10 bg-slate-50 dark:bg-slate-700">
+                      <th className="px-3 min-[1360px]:px-4 py-3 sticky right-0 z-10 bg-slate-50 dark:bg-slate-700">
                         <span className="sr-only">Acciones</span>
                       </th>
                     </tr>
@@ -674,7 +687,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                           <tr className={`group hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors ${rowFinal}`}>
                             {/* El 👁 vive en la columna sticky: queda a mano aunque la tabla
                         esté scrolleada a la derecha. */}
-                            <td className={`px-3 sm:px-4 py-3 whitespace-nowrap font-medium sticky left-0 z-10 ${stickyBg} ${acento}`}>
+                            <td className={`px-3 min-[1360px]:px-4 py-3 whitespace-nowrap font-medium sticky left-0 z-10 ${stickyBg} ${acento}`}>
                               <span className="flex items-center gap-1.5">
                                 <FocoBtn mov={m} activo={f.esFoco} onToggle={setFoco} />
                                 {m.fecha ? (
@@ -685,7 +698,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                               </span>
                             </td>
 
-                            <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
+                            <td className="px-3 min-[1360px]:px-4 py-3 text-right font-semibold whitespace-nowrap">
                               {(m.monto || 0) > 0 ? (
                                 <span className={esDeudaSub ? 'text-orange-700 dark:text-orange-400' : 'text-slate-800 dark:text-slate-100'}>
                                   {fmt(m.monto)}
@@ -695,7 +708,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                               )}
                             </td>
 
-                            <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
+                            <td className="px-3 min-[1360px]:px-4 py-3 text-right font-semibold whitespace-nowrap">
                               {(m.pago || 0) > 0 ? (
                                 <span
                                   className={
@@ -721,7 +734,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                             </td>
 
                             {/* Saldo pendiente por factura (monto − NC/pagos vinculados) */}
-                            <td className="px-3 sm:px-4 py-3 text-right font-semibold whitespace-nowrap">
+                            <td className="px-3 min-[1360px]:px-4 py-3 text-right font-semibold whitespace-nowrap">
                               {esFactura ? (
                                 (m.saldo ?? m.monto) <= 0.005 ? (
                                   <span className="inline-flex items-center gap-1 text-green-700 dark:text-green-400 text-xs">
@@ -745,7 +758,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                               const val = m.campos_extra?.[c.nombre];
                               const n = Number(val);
                               return (
-                                <td key={c.id} className="px-3 sm:px-4 py-3 text-right whitespace-nowrap">
+                                <td key={c.id} className="px-3 min-[1360px]:px-4 py-3 text-right whitespace-nowrap">
                                   {val !== undefined && val !== '' && !isNaN(n) ? (
                                     <span
                                       className={
@@ -763,12 +776,12 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                             })}
 
                             <td
-                              className={`px-3 sm:px-4 py-3 text-right font-bold whitespace-nowrap ${m._total >= 0 ? 'text-slate-800 dark:text-slate-100' : 'text-red-600'}`}
+                              className={`px-3 min-[1360px]:px-4 py-3 text-right font-bold whitespace-nowrap ${m._total >= 0 ? 'text-slate-800 dark:text-slate-100' : 'text-red-600'}`}
                             >
                               {fmt(m._total)}
                             </td>
 
-                            <td className="px-3 sm:px-4 py-3">
+                            <td className="px-3 min-[1360px]:px-4 py-3">
                               <span className="flex flex-wrap items-center gap-1">
                                 <TipoBadge mov={m} deuda={esDeudaSub} />
                                 {esFactura && (esDeudaSub || m.documento) && (
@@ -794,7 +807,7 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                                 <td
                                   key={c.id}
                                   title={val || undefined}
-                                  className="px-3 sm:px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 max-w-36 truncate"
+                                  className="px-3 min-[1360px]:px-4 py-3 text-sm font-medium text-slate-700 dark:text-slate-200 max-w-36 truncate"
                                 >
                                   {val || <span className="text-slate-300 dark:text-slate-600 font-normal">—</span>}
                                 </td>
@@ -802,16 +815,16 @@ export default function SubrubroView({ rubro, subrubro, onBack, role }) {
                             })}
 
                             {hayVencimientos && (
-                              <td className="px-3 sm:px-4 py-3">
+                              <td className="px-3 min-[1360px]:px-4 py-3">
                                 {venc ? (
-                                  <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${venc.cls}`}>{venc.label}</span>
+                                  <span className={`text-xs px-2 py-0.5 rounded-full border font-medium whitespace-nowrap ${venc.cls}`}>{venc.label}</span>
                                 ) : (
                                   <span className="text-slate-300">—</span>
                                 )}
                               </td>
                             )}
 
-                            <td className={`px-3 sm:px-4 py-3 text-right whitespace-nowrap sticky right-0 z-10 ${stickyBg}`}>
+                            <td className={`px-3 min-[1360px]:px-4 py-3 text-right whitespace-nowrap sticky right-0 z-10 ${stickyBg}`}>
                               {isAdmin && (
                                 <>
                                   {!esAutoAjuste && (

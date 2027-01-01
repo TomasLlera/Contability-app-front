@@ -347,8 +347,12 @@ export default function RubroView({ rubro, initialSubrubro, nonce = 0, role }) {
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5 truncate">Importe a vencer</p>
-                        <p className="text-sm font-semibold text-slate-700 dark:text-slate-200 whitespace-nowrap tabular-nums">
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mb-0.5 truncate">
+                          {stats[sub.id].vencido ? 'Importe vencido' : 'Importe a vencer'}
+                        </p>
+                        <p
+                          className={`text-sm font-semibold whitespace-nowrap tabular-nums ${stats[sub.id].vencido ? 'text-red-600 dark:text-red-400' : 'text-slate-700 dark:text-slate-200'}`}
+                        >
                           {stats[sub.id].importe_proximo_vencimiento != null ? fmt(stats[sub.id].importe_proximo_vencimiento) : '—'}
                         </p>
                       </div>

@@ -38,8 +38,21 @@ describe('detalle de un subrubro', () => {
     await abrir();
     expect(tarjeta('Total facturado')).toHaveTextContent('$ 1.700,00');
     expect(tarjeta('Total pagado')).toHaveTextContent('$ 600,00');
-    await waitFor(() => expect(tarjeta('Saldo a vencer')).toHaveTextContent('$ 500,00Vencida 4d'));
+    await waitFor(() => expect(tarjeta('Saldo vencido')).toHaveTextContent('$ 500,00Vencida 4d'));
     expect(tarjeta('Saldo pendiente')).toHaveTextContent('$ 1.100,00');
+  });
+
+  it.each([
+    ['factura', 'vencida', '2026-10-13', 'Saldo vencido', 'Vencida 1d', 'text-red-600'],
+    ['factura', 'que vence hoy', '2026-10-14', 'Saldo a vencer', 'Vence hoy', 'text-amber-700'],
+    ['factura', 'que vence después', '2026-10-15', 'Saldo a vencer', 'Vence en 1d', 'text-amber-700'],
+    ['deuda', 'vencida', '2026-10-13', 'Deuda vencida', 'Vencida 1d', 'text-red-600'],
+    ['deuda', 'que vence hoy', '2026-10-14', 'Deuda a vencer', 'Vence hoy', 'text-amber-700'],
+    ['deuda', 'que vence después', '2026-10-15', 'Deuda a vencer', 'Vence en 1d', 'text-amber-700'],
+  ])('%s %s: el título y el color lo dicen', async (tipo_subrubro, _caso, fecha_vencimiento, titulo, detalle, color) => {
+    await abrir({ subrubro: { tipo_subrubro }, movimientos: [factura({ id: 1, monto: 900, saldo: 700, fecha_vencimiento })] });
+    await waitFor(() => expect(tarjeta(titulo)).toHaveTextContent(`$ 700,00${detalle}`));
+    expect(within(tarjeta(titulo)).getByText('$ 700,00')).toHaveClass(color);
   });
 
   it('en la tabla, el total se acumula y una factura saldada no muestra vencimiento', async () => {

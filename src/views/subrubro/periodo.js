@@ -33,7 +33,11 @@ export function vencimientoLabel(fechaVenc) {
   const venc = new Date(fechaVenc + 'T00:00:00');
   const dias = Math.ceil((venc - hoy) / (1000 * 60 * 60 * 24));
   if (dias < 0)
-    return { label: `Vencida ${Math.abs(dias)}d`, cls: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800' };
+    return {
+      label: `Vencida ${Math.abs(dias)}d`,
+      vencida: true,
+      cls: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800',
+    };
   if (dias === 0) return { label: 'Vence hoy', cls: 'bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-400 border-red-200 dark:border-red-800' };
   if (dias <= 7)
     return { label: `Vence en ${dias}d`, cls: 'bg-amber-100 dark:bg-amber-900/40 text-amber-700 dark:text-amber-400 border-amber-200 dark:border-amber-800' };
