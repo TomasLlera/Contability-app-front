@@ -400,24 +400,46 @@ describe('cargar los saldos del día', () => {
     expect(altas()).toHaveLength(1);
   });
 
-  // La API rechaza un saldo inicial en 0 (validarCamposCaja, en el backend).
-  it('saldo inicial en 0: no se manda y explica por qué', async () => {
-    const { user } = await abrirCaja();
+  const tarjetaInicial = () => screen.getByText('Saldo del día anterior').closest('.rounded-xl');
+  const importeInicial = () => plano(tarjetaInicial().querySelector('.text-2xl').textContent);
+  // Lo que devuelve la Caja después de guardar el 0.
+  const conSaldoEnCero = ruta('get', '/caja/dia', { movs: [gasto({ id: 9, tipo: 'saldo_inicial', monto: 0 })], saldo_anterior: { saldo: 300 }, proximos: [] });
+
+  it('saldo inicial en 0: se da de alta y se muestra como $ 0,00', async () => {
+    const { user } = await abrirCaja({ anterior: 300 });
     const campo = await abrirSaldo(user, 'inicial');
+    servidor.use(ruta('post', '/caja', { id: 9 }), conSaldoEnCero);
+    await user.clear(campo);
     await user.type(campo, '0{Enter}');
-    expect(await screen.findByText('El saldo inicial todavía no se puede guardar en $0. No se guardó.')).toBeInTheDocument();
-    expect(campo).toHaveValue(0);
+    expect(await screen.findByText('Saldo inicial guardado')).toBeInTheDocument();
+    expect(altas().map(p => p.body)).toEqual([
+      { fecha: HOY, tipo: 'saldo_inicial', concepto: 'Saldo anterior', monto: 0, metodo: 'efectivo', es_especial: false },
+    ]);
+    await waitFor(() => expect(importeInicial()).toBe('$ 0,00'));
+    expect(screen.getByText('Ajustado manualmente')).toBeInTheDocument();
+  });
+
+  it('saldo inicial: uno ya cargado se edita a 0, y al volver a editarlo el campo trae el 0', async () => {
+    const { user } = await abrirCaja({ movs: [gasto({ id: 9, tipo: 'saldo_inicial', monto: 1200 })] });
+    servidor.use(ruta('put', '/caja/:id', { ok: true }), conSaldoEnCero);
+    const editar = () => user.click(within(tarjetaInicial()).getByRole('button', { name: 'Editar' }));
+    await waitFor(() => expect(importeInicial()).toBe('$ 1.200,00'));
+    await editar();
+    await user.clear(screen.getByPlaceholderText('Saldo del día anterior'));
+    await user.type(screen.getByPlaceholderText('Saldo del día anterior'), '0{Enter}');
+    await waitFor(() => expect(importeInicial()).toBe('$ 0,00'));
+    expect(pedidosA('PUT', '/caja/9').map(p => p.body)).toEqual([{ monto: 0, concepto: 'Saldo anterior', metodo: 'efectivo' }]);
     expect(altas()).toHaveLength(0);
+    await editar();
+    expect(screen.getByPlaceholderText('Saldo del día anterior')).toHaveValue(0);
   });
 
   it.each([
-    ['cargado a mano en 0', { movs: [gasto({ id: 1, tipo: 'saldo_inicial', monto: 0 })] }, '$ 0,00'],
     ['calculado en 0', { anterior: 0 }, '$ 0,00'],
     ['sin datos', {}, '—'],
   ])('saldo inicial %s', async (_, datos, esperado) => {
     await abrirCaja(datos);
-    const tarjeta = screen.getByText('Saldo del día anterior').closest('.rounded-xl');
-    await waitFor(() => expect(plano(tarjeta.querySelector('.text-2xl').textContent)).toBe(esperado));
+    await waitFor(() => expect(importeInicial()).toBe(esperado));
   });
 });
 
