@@ -2,11 +2,25 @@
 
 [![CI](https://github.com/TomasLlera/Contability-app-front/actions/workflows/ci.yml/badge.svg)](https://github.com/TomasLlera/Contability-app-front/actions/workflows/ci.yml)
 
-> **Resumen en español.** Kontia es una app de gestión contable para comercios: proveedores y sus facturas, pagos, caja diaria con varios bancos, IVA, ventas y tarjetas, stock y reportes en Excel. Este repositorio es la interfaz web (React y Vite), pensada para usarse igual en el celular que en la computadora. Hoy la usan dos comercios reales. Tiene 182 tests automáticos con el backend simulado y un CI que corre lint, formato, tests y build en cada pull request.
+> **Resumen en español.** Kontia es una app de gestión contable para comercios: proveedores y sus facturas, pagos, caja diaria con varios bancos, IVA, ventas y tarjetas, stock y reportes en Excel. Este repositorio es la interfaz web (React y Vite), pensada para usarse igual en el celular que en la computadora. Hoy la usa un comercio real todos los días; otro la usó y está en pausa. Tiene 182 tests automáticos con el backend simulado y un CI que corre lint, formato, tests y build en cada pull request.
 
-Kontia is the web client of an accounting and cash-management app for small retail businesses, in daily use by two of them. The REST API lives in its own repository: **[Contability-app-back](https://github.com/TomasLlera/Contability-app-back)** (Node.js, Express and MongoDB).
+Kontia is the web client of an accounting and cash-management app for small retail businesses. One shop uses it every day; a second one used it and is currently on pause. The REST API lives in its own repository: **[Contability-app-back](https://github.com/TomasLlera/Contability-app-back)** (Node.js, Express and MongoDB).
 
-<!-- SCREENSHOTS: add 2–3 images or a GIF here (Caja del Día, a supplier ledger, the IVA summary on a phone). Use demo data only. -->
+## Screenshots
+
+Demo data only: the shop, its suppliers and every amount are made up. The app's interface is in Spanish.
+
+**Daily cash register** — what came in, what is due today and what is left in cash and in each bank.
+
+![Caja del Día on a desktop: opening cash balance, balance of two banks, income, two employees' registers, three supplier invoices waiting to be paid, three cash expenses already paid, and the closing totals on the right](docs/capturas/caja-del-dia.png)
+
+**Supplier ledger** — every invoice with its payments, open balance and due date.
+
+![Account of a supplier on a desktop: totals at the top and a table with paid, partially paid and pending invoices, a credit note, one invoice two days overdue and another due in three days](docs/capturas/cuenta-proveedor.png)
+
+**Monthly IVA (VAT) summary on a phone** — one card per month, with the detail a tap away.
+
+<img src="docs/capturas/iva-celular.png" width="300" alt="IVA summary on a phone: one card per month with sales and the resulting balance; November is open with its breakdown, and October has a balance in favor">
 
 ## The problem
 
@@ -70,7 +84,7 @@ No configuration is needed in development: Vite proxies `/api` to `http://localh
 
 - **182 tests in 15 files**, all passing. They cover the utilities (dates, formats, Excel parsing), the API client, and the critical paths: login, loading and confirming cash movements, closing the day, due dates, supplier ledgers, IVA and settings.
 - The backend is simulated with MSW and every record is made up. A test that makes a request nobody simulated fails, so the suite can never reach a real server.
-- **Coverage:** 39.3% of lines, 37.7% of statements, 34.4% of branches, 28.7% of functions. It is concentrated on the paths that move money; charts, stock and reports are the main gap.
+- **Coverage:** 44.6% of lines, 42.8% of statements, 37.2% of branches, 32.0% of functions. It is concentrated on the paths that move money; charts, stock and reports are the main gap.
 - **ESLint:** 0 errors. Functions with cyclomatic complexity above 25 are reported as warnings (22 today, which is also the limit CI accepts) and tracked as technical debt.
 - **CI:** the `verificar` job runs install, lint, format check, tests and build on every pull request and every push to `main`.
 
