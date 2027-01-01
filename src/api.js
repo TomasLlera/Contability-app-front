@@ -11,6 +11,11 @@ const processQueue = (error, token = null) => {
   failedQueue = [];
 };
 
+const cerrarSesion = () => {
+  localStorage.removeItem('token');
+  window.location.href = '/';
+};
+
 api.interceptors.request.use(cfg => {
   const token = localStorage.getItem('token');
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
@@ -23,12 +28,15 @@ api.interceptors.response.use(
     const original = err.config;
 
     if (err.response?.status === 401) {
-      // No reintentar el refresh ni el login en sí
-      if (original.url?.includes('/auth/')) {
-        localStorage.removeItem('token');
-        window.location.href = '/';
+      // No se repite el refresh ni el login en sí, ni un pedido que ya se repitió: si con la
+      // sesión recién renovada sigue dando 401, insistir no lo arregla.
+      if (original._retry || original.url?.includes('/auth/')) {
+        cerrarSesion();
         return Promise.reject(err);
       }
+
+      // Antes de esperar en la cola: esos pedidos también se repiten una sola vez.
+      original._retry = true;
 
       if (isRefreshing) {
         return new Promise((resolve, reject) => failedQueue.push({ resolve, reject })).then(token => {
@@ -37,7 +45,6 @@ api.interceptors.response.use(
         });
       }
 
-      original._retry = true;
       isRefreshing = true;
 
       try {
@@ -57,8 +64,7 @@ api.interceptors.response.use(
         return api(original);
       } catch (refreshErr) {
         processQueue(refreshErr, null);
-        localStorage.removeItem('token');
-        window.location.href = '/';
+        cerrarSesion();
         return Promise.reject(refreshErr);
       } finally {
         isRefreshing = false;
