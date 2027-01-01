@@ -1,8 +1,14 @@
 import { act, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { plano } from '../ayudas';
 import { fallo, pedidosA, ruta, servidor } from '../servidor';
 import { abrirCaja, cuadro, gasto, HOY, pendiente } from './caja.ayudas';
 
+// Responde tarde: deja el pedido en curso mientras llega el segundo clic.
+const demorado = respuesta => async () => {
+  await new Promise(r => setTimeout(r, 50));
+  return respuesta;
+};
 const altas = () => pedidosA('POST', '/caja');
 const nuevo = async (user, seccion) => {
   const titulo = screen.getByRole('heading', { name: seccion });
@@ -281,6 +287,137 @@ describe('confirmar pagos', () => {
     await user.type(importe, '300');
     await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(pedidosA('PUT', '/caja/4/boleta')[0].body).toEqual({ monto: 300, percepcion_iva: 10, ingresos_brutos: 0 }));
+  });
+});
+
+describe('borrar un ítem', () => {
+  const pedirBorrado = async user => {
+    await user.click(await screen.findByRole('button', { name: 'Eliminar' }));
+    return within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Eliminar' });
+  };
+  const PAGO = gasto({ id: 4, concepto: 'FLETE', monto: 250, pago_mov_id: 77 });
+
+  it('si falla, avisa, cierra la ventana y deja el ítem; se puede reintentar', async () => {
+    servidor.use(ruta('delete', '/caja/:id', fallo(500, 'No se pudo borrar')));
+    const { user } = await abrirCaja({ movs: [gasto({ id: 5, concepto: 'LIMPIEZA', monto: 100 })] });
+    await user.click(await pedirBorrado(user));
+    expect(await screen.findByText('No se pudo borrar')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(screen.getByText('LIMPIEZA')).toBeInTheDocument();
+
+    servidor.use(ruta('delete', '/caja/:id', { ok: true }));
+    await user.click(await pedirBorrado(user));
+    expect(await screen.findByText('Eliminado')).toBeInTheDocument();
+    expect(screen.queryByText('LIMPIEZA')).not.toBeInTheDocument();
+  });
+
+  // Con la recarga bien y con la recarga también caída: el reintento no puede volver a deshacer el pago.
+  it.each([
+    ['la Caja se recarga', false],
+    ['la recarga también falla', true],
+  ])('si el pago se deshizo pero no se borró, lo dice y el reintento solo borra (%s)', async (_, recargaFalla) => {
+    const { user } = await abrirCaja({ movs: [PAGO] });
+    let revertido = false;
+    servidor.use(
+      ruta('post', '/caja/:id/revertir', () => {
+        if (revertido) return fallo(409, 'El movimiento no está confirmado')();
+        revertido = true;
+        return { ok: true };
+      }),
+      ruta('delete', '/caja/:id', fallo(500, 'Error interno')),
+      ruta('get', '/caja/dia', () =>
+        recargaFalla ? fallo(500, 'caída')() : { movs: [{ ...PAGO, confirmado: false, pago_mov_id: null }], saldo_anterior: { saldo: null }, proximos: [] }
+      )
+    );
+    const recargas = pedidosA('GET', '/caja/dia').length;
+    await user.click(await pedirBorrado(user));
+    expect(await screen.findByText('El pago se deshizo, pero el ítem no se pudo borrar. Probá de nuevo.')).toBeInTheDocument();
+    await waitFor(() => expect(pedidosA('GET', '/caja/dia').length).toBeGreaterThan(recargas));
+    expect(await screen.findByText('FLETE')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revertir pago' })).not.toBeInTheDocument();
+
+    servidor.use(ruta('delete', '/caja/:id', { ok: true }));
+    await user.click(await pedirBorrado(user));
+    expect(await screen.findByText('Eliminado')).toBeInTheDocument();
+    expect(pedidosA('POST', '/caja/4/revertir')).toHaveLength(1);
+    expect(pedidosA('DELETE', '/caja/4')).toHaveLength(2);
+  });
+
+  it('dos clics en el mismo instante borran una sola vez', async () => {
+    servidor.use(ruta('delete', '/caja/:id', demorado({ ok: true })));
+    const { user } = await abrirCaja({ movs: [gasto({ id: 5, concepto: 'LIMPIEZA', monto: 100 })] });
+    const boton = await pedirBorrado(user);
+    act(() => {
+      boton.click();
+      boton.click();
+    });
+    await screen.findByText('Eliminado');
+    expect(pedidosA('DELETE', '/caja/5')).toHaveLength(1);
+  });
+});
+
+describe('cargar los saldos del día', () => {
+  const abrirSaldo = async (user, cual) => {
+    await user.click(screen.getByRole('button', { name: cual === 'inicial' ? 'Ajustar' : 'Ingresar' }));
+    return screen.getByPlaceholderText(cual === 'inicial' ? 'Saldo del día anterior' : 'Saldo actual en cuenta');
+  };
+
+  it.each(['inicial', 'cuenta'])('saldo %s: si falla, avisa y conserva lo escrito para reintentar', async cual => {
+    servidor.use(ruta('post', '/caja', fallo(500, 'Sin conexión con la base')));
+    const { user } = await abrirCaja();
+    const campo = await abrirSaldo(user, cual);
+    await user.type(campo, '1200');
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(await screen.findByText('Sin conexión con la base')).toBeInTheDocument();
+    expect(campo).toHaveValue(1200);
+
+    servidor.use(ruta('post', '/caja', { id: 1 }));
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    await waitFor(() => expect(campo).not.toBeInTheDocument());
+    expect(altas()).toHaveLength(2);
+  });
+
+  it.each(['inicial', 'cuenta'])('saldo %s: vacío o con un texto que no es número no se guarda y lo explica', async cual => {
+    const { user } = await abrirCaja();
+    const campo = await abrirSaldo(user, cual);
+    await user.click(screen.getByRole('button', { name: 'OK' }));
+    expect(await screen.findByText('Escribí el saldo en números. No se guardó.')).toBeInTheDocument();
+    await user.type(campo, 'abc{Enter}');
+    expect(campo).toBeInTheDocument();
+    expect(altas()).toHaveLength(0);
+  });
+
+  it.each(['inicial', 'cuenta'])('saldo %s: dos clics en el mismo instante guardan una sola vez', async cual => {
+    servidor.use(ruta('post', '/caja', demorado({ id: 1 })));
+    const { user } = await abrirCaja();
+    await user.type(await abrirSaldo(user, cual), '1200');
+    const ok = screen.getByRole('button', { name: 'OK' });
+    act(() => {
+      ok.click();
+      ok.click();
+    });
+    await screen.findByText(/^Saldo .*(guardado|éxito)/);
+    expect(altas()).toHaveLength(1);
+  });
+
+  // La API rechaza un saldo inicial en 0 (validarCamposCaja, en el backend).
+  it('saldo inicial en 0: no se manda y explica por qué', async () => {
+    const { user } = await abrirCaja();
+    const campo = await abrirSaldo(user, 'inicial');
+    await user.type(campo, '0{Enter}');
+    expect(await screen.findByText('El saldo inicial todavía no se puede guardar en $0. No se guardó.')).toBeInTheDocument();
+    expect(campo).toHaveValue(0);
+    expect(altas()).toHaveLength(0);
+  });
+
+  it.each([
+    ['cargado a mano en 0', { movs: [gasto({ id: 1, tipo: 'saldo_inicial', monto: 0 })] }, '$ 0,00'],
+    ['calculado en 0', { anterior: 0 }, '$ 0,00'],
+    ['sin datos', {}, '—'],
+  ])('saldo inicial %s', async (_, datos, esperado) => {
+    await abrirCaja(datos);
+    const tarjeta = screen.getByText('Saldo del día anterior').closest('.rounded-xl');
+    await waitFor(() => expect(plano(tarjeta.querySelector('.text-2xl').textContent)).toBe(esperado));
   });
 });
 
