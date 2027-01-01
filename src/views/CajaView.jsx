@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { cajaApi, subrubrosApi, bancosApi } from '../api';
+import { cajaApi, subrubrosApi, bancosApi, getErrorMsg } from '../api';
 import {
   Plus,
   Trash2,
@@ -103,6 +103,10 @@ export default function CajaView({ rubros = [], onNavigate }) {
   // confirmingId es para la UI; este ref evita la carrera de dos clics en el mismo
   // tick, donde el estado todavía no se actualizó.
   const confirmingRef = useRef(new Set());
+  // El mismo bloqueo para borrar un ítem y para guardar un saldo.
+  const borrandoRef = useRef(false);
+  const guardandoSaldoRef = useRef(false);
+  const [guardandoSaldo, setGuardandoSaldo] = useState(false);
 
   const [saldoInput, setSaldoInput] = useState('');
   const [editandoSaldo, setEditandoSaldo] = useState(false);
@@ -317,7 +321,7 @@ export default function CajaView({ rubros = [], onNavigate }) {
   useEffect(() => {
     if (!editandoSaldo) return;
     const handler = e => {
-      if (saldoEditRef.current && !saldoEditRef.current.contains(e.target)) {
+      if (!guardandoSaldoRef.current && saldoEditRef.current && !saldoEditRef.current.contains(e.target)) {
         setEditandoSaldo(false);
         setSaldoInput('');
       }
@@ -329,7 +333,7 @@ export default function CajaView({ rubros = [], onNavigate }) {
   useEffect(() => {
     if (!editandoSaldoCuenta) return;
     const handler = e => {
-      if (saldoCuentaEditRef.current && !saldoCuentaEditRef.current.contains(e.target)) {
+      if (!guardandoSaldoRef.current && saldoCuentaEditRef.current && !saldoCuentaEditRef.current.contains(e.target)) {
         setEditandoSaldoCuenta(false);
         setSaldoCuentaInput('');
       }
@@ -467,26 +471,48 @@ export default function CajaView({ rubros = [], onNavigate }) {
 
   // Borrado real: solo se ejecuta cuando el usuario confirma en el modal.
   const confirmDelete = async () => {
-    const id = deleteId;
+    if (borrandoRef.current) return;
+    borrandoRef.current = true;
+    try {
+      await borrarItem(deleteId);
+    } finally {
+      borrandoRef.current = false;
+      setDeleteId(null);
+    }
+  };
+
+  const borrarItem = async id => {
     const mov = movs.find(m => m.id === id);
     // Revertir antes de borrar: limpia el pago Y la NC de descuento en el subrubro.
     // Borrar el ítem sin revertir dejaría la nota de crédito huérfana, inflando el
     // saldo a favor de la factura.
-    if (mov?.confirmado === true && (mov.pago_mov_id || mov.nc_mov_id)) {
+    const deshacerPago = mov?.confirmado === true && (mov.pago_mov_id || mov.nc_mov_id);
+    if (deshacerPago) {
       // Si no se pudo revertir, no se borra: el pago quedaría vivo en el subrubro
       // sin su ítem de Caja.
       try {
         await cajaApi.revertir(id);
       } catch (err) {
         toast.error(err?.response?.data?.error || 'No se pudo revertir el pago: no se eliminó');
-        setDeleteId(null);
         return;
       }
     }
-    await cajaApi.delete(id, fecha);
+    try {
+      await cajaApi.delete(id, fecha);
+    } catch (err) {
+      if (!deshacerPago) {
+        toast.error(getErrorMsg(err));
+        return;
+      }
+      toast.error('El pago se deshizo, pero el ítem no se pudo borrar. Probá de nuevo.');
+      // El pago ya no existe. Se marca acá además de recargar: si la recarga también falla,
+      // el reintento volvería a deshacerlo y el backend lo rechazaría.
+      setMovs(prev => prev.map(m => (m.id === id ? { ...m, confirmado: false, pago_mov_id: null, nc_mov_id: null } : m)));
+      cargar();
+      return;
+    }
     setMovs(prev => prev.filter(m => m.id !== id));
     setProximos(prev => prev.filter(m => m.id !== id));
-    setDeleteId(null);
     toast.success('Eliminado');
   };
 
@@ -519,41 +545,69 @@ export default function CajaView({ rubros = [], onNavigate }) {
     setShowForm(true);
   };
 
-  const handleSaldoInicial = async () => {
-    const n = Number(saldoInput);
-    if (!n) return;
-    const existing = movs.find(m => m.tipo === 'saldo_inicial');
-    if (existing) await cajaApi.update(existing.id, { monto: n, concepto: 'Saldo anterior', metodo: 'efectivo' });
-    else await cajaApi.create({ fecha, tipo: 'saldo_inicial', concepto: 'Saldo anterior', monto: n, metodo: 'efectivo', es_especial: false });
-    setSaldoInput('');
-    setEditandoSaldo(false);
-    cargar();
-    toast.success('Saldo inicial guardado');
+  // Guardado de los dos saldos del día. Si falla, el campo queda abierto con lo escrito.
+  const guardarSaldo = async (texto, enviar, alGuardar) => {
+    if (guardandoSaldoRef.current) return;
+    const n = Number(texto);
+    if (texto === '' || !Number.isFinite(n)) {
+      toast.error('Escribí el saldo en números. No se guardó.');
+      return;
+    }
+    guardandoSaldoRef.current = true;
+    setGuardandoSaldo(true);
+    try {
+      await enviar(n);
+      alGuardar();
+      cargar();
+    } catch (err) {
+      toast.error(getErrorMsg(err));
+    } finally {
+      guardandoSaldoRef.current = false;
+      setGuardandoSaldo(false);
+    }
   };
 
-  const handleSaldoCuenta = async () => {
-    const n = Number(saldoCuentaInput);
-    if (isNaN(n) || saldoCuentaInput === '') return;
-    // Con un banco cargado, el saldo es el de ese banco (multi-banco con uno solo).
-    // Sin bancos (antes de migrar), el saldo único de siempre.
-    const unico = bancosCtx.predeterminado;
-    if (unico) {
-      try {
-        await cajaApi.saveSaldosCuenta(fecha, [{ banco_id: unico.id, monto: n }]);
-      } catch (err) {
-        toast.error(err?.response?.data?.error || 'No se pudo guardar el saldo');
-        return;
-      }
-    } else {
-      const existing = movs.find(m => m.tipo === 'saldo_cuenta');
-      if (existing) await cajaApi.update(existing.id, { monto: n, concepto: 'Saldo en cuenta', metodo: 'transferencia' });
-      else await cajaApi.create({ fecha, tipo: 'saldo_cuenta', concepto: 'Saldo en cuenta', monto: n, metodo: 'transferencia', es_especial: false });
+  const handleSaldoInicial = () => {
+    // La API todavía rechaza un saldo inicial en 0.
+    if (saldoInput !== '' && Number(saldoInput) === 0) {
+      toast.error('El saldo inicial todavía no se puede guardar en $0. No se guardó.');
+      return;
     }
-    setSaldoCuentaInput('');
-    setEditandoSaldoCuenta(false);
-    cargar();
-    toast.success('Saldo cargado con éxito ✓');
+    return guardarSaldo(
+      saldoInput,
+      n => {
+        const existing = movs.find(m => m.tipo === 'saldo_inicial');
+        return existing
+          ? cajaApi.update(existing.id, { monto: n, concepto: 'Saldo anterior', metodo: 'efectivo' })
+          : cajaApi.create({ fecha, tipo: 'saldo_inicial', concepto: 'Saldo anterior', monto: n, metodo: 'efectivo', es_especial: false });
+      },
+      () => {
+        setSaldoInput('');
+        setEditandoSaldo(false);
+        toast.success('Saldo inicial guardado');
+      }
+    );
   };
+
+  const handleSaldoCuenta = () =>
+    guardarSaldo(
+      saldoCuentaInput,
+      n => {
+        // Con un banco cargado, el saldo es el de ese banco (multi-banco con uno solo).
+        // Sin bancos (antes de migrar), el saldo único de siempre.
+        const unico = bancosCtx.predeterminado;
+        if (unico) return cajaApi.saveSaldosCuenta(fecha, [{ banco_id: unico.id, monto: n }]);
+        const existing = movs.find(m => m.tipo === 'saldo_cuenta');
+        return existing
+          ? cajaApi.update(existing.id, { monto: n, concepto: 'Saldo en cuenta', metodo: 'transferencia' })
+          : cajaApi.create({ fecha, tipo: 'saldo_cuenta', concepto: 'Saldo en cuenta', monto: n, metodo: 'transferencia', es_especial: false });
+      },
+      () => {
+        setSaldoCuentaInput('');
+        setEditandoSaldoCuenta(false);
+        toast.success('Saldo cargado con éxito ✓');
+      }
+    );
 
   const handleSaveConfig = async data => {
     try {
@@ -568,6 +622,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
 
   const saldoMov = movs.find(m => m.tipo === 'saldo_inicial');
   const saldoInicial = saldoMov?.monto ?? saldoAutoCalculado ?? 0;
+  // Un saldo en 0 es un dato ("$ 0,00"); "—" es que no hay ninguno.
+  const haySaldoInicial = saldoMov !== undefined || saldoAutoCalculado !== null;
   // Multi-banco: un 'saldo_cuenta' por banco; el saldo en cuenta es la suma.
   const saldosCuentaHoy = movs.filter(m => m.tipo === 'saldo_cuenta');
   const saldoCuentaMov = saldosCuentaHoy[0] || null;
@@ -925,7 +981,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
                 />
                 <button
                   onClick={handleSaldoInicial}
-                  className="shrink-0 min-w-11 min-h-11 sm:min-h-0 bg-blue-600 text-white px-3 rounded-lg text-sm font-medium hover:bg-blue-700"
+                  disabled={guardandoSaldo}
+                  className="shrink-0 min-w-11 min-h-11 sm:min-h-0 bg-blue-600 text-white px-3 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
                 >
                   OK
                 </button>
@@ -939,8 +996,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
               </div>
             ) : (
               <div className="mt-1">
-                <p className={`text-2xl font-bold ${saldoInicial ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>
-                  {ocultarSaldos ? '••••••' : saldoInicial ? fmt(saldoInicial) : '—'}
+                <p className={`text-2xl font-bold ${haySaldoInicial ? 'text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}`}>
+                  {ocultarSaldos ? '••••••' : haySaldoInicial ? fmt(saldoInicial) : '—'}
                 </p>
                 <div className="flex items-center gap-2 mt-0.5">
                   <span className="text-xs px-1.5 py-0.5 rounded bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 font-medium">
@@ -996,7 +1053,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
                 />
                 <button
                   onClick={handleSaldoCuenta}
-                  className="shrink-0 min-w-11 min-h-11 sm:min-h-0 bg-blue-600 text-white px-3 rounded-lg text-sm font-medium hover:bg-blue-700"
+                  disabled={guardandoSaldo}
+                  className="shrink-0 min-w-11 min-h-11 sm:min-h-0 bg-blue-600 text-white px-3 rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50"
                 >
                   OK
                 </button>
