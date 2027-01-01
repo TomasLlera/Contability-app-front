@@ -43,11 +43,9 @@ function vencInfo(dias) {
       dot: 'bg-red-500',
       row: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400',
     };
-  if (dias === 0)
-    return { label: 'Vence hoy', dot: 'bg-red-500', row: 'border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/40 text-red-700 dark:text-red-400' };
   if (dias <= 3)
     return {
-      label: `${dias}d`,
+      label: dias === 0 ? 'Vence hoy' : `${dias}d`,
       dot: 'bg-orange-400',
       row: 'border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/40 text-orange-700 dark:text-orange-400',
     };
@@ -325,8 +323,8 @@ export default function Dashboard({ locales = [], rubros = [], rubroStats = {}, 
   }, [rubros, dashboardRubroIds]);
 
   const totalSubrubros = Object.values(rubroStats).reduce((a, b) => a + b, 0);
-  const vencidos = vencimientos.filter(v => v.dias_restantes <= 0);
-  const proximos7d = vencimientos.filter(v => v.dias_restantes > 0 && v.dias_restantes <= 7);
+  const vencidos = vencimientos.filter(v => v.dias_restantes < 0);
+  const proximos7d = vencimientos.filter(v => v.dias_restantes >= 0 && v.dias_restantes <= 7);
 
   // El local de una factura no está en el movimiento: se deriva del rubro, que ya viene
   // embebido en la respuesta de /vencimientos/proximos. `rubros` es el fallback para
