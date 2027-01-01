@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/TomasLlera/Contability-app-front/actions/workflows/ci.yml/badge.svg)](https://github.com/TomasLlera/Contability-app-front/actions/workflows/ci.yml)
 
-> **Resumen en español.** Kontia es una app de gestión contable para comercios: proveedores y sus facturas, pagos, caja diaria con varios bancos, IVA, ventas y tarjetas, stock y reportes en Excel. Este repositorio es la interfaz web (React y Vite), pensada para usarse igual en el celular que en la computadora. Hoy la usan dos comercios reales. Tiene 150 tests automáticos con el backend simulado y un CI que corre lint, formato, tests y build en cada pull request.
+> **Resumen en español.** Kontia es una app de gestión contable para comercios: proveedores y sus facturas, pagos, caja diaria con varios bancos, IVA, ventas y tarjetas, stock y reportes en Excel. Este repositorio es la interfaz web (React y Vite), pensada para usarse igual en el celular que en la computadora. Hoy la usan dos comercios reales. Tiene 163 tests automáticos con el backend simulado y un CI que corre lint, formato, tests y build en cada pull request.
 
 Kontia is the web client of an accounting and cash-management app for small retail businesses, in daily use by two of them. The REST API lives in its own repository: **[Contability-app-back](https://github.com/TomasLlera/Contability-app-back)** (Node.js, Express and MongoDB).
 
@@ -68,7 +68,7 @@ No configuration is needed in development: Vite proxies `/api` to `http://localh
 
 ## Tests and quality
 
-- **150 tests in 13 files**, all passing. They cover the utilities (dates, formats, Excel parsing), the API client, and the critical paths: login, loading and confirming cash movements, closing the day, due dates, supplier ledgers, IVA and settings.
+- **163 tests in 14 files**, all passing. They cover the utilities (dates, formats, Excel parsing), the API client, and the critical paths: login, loading and confirming cash movements, closing the day, due dates, supplier ledgers, IVA and settings.
 - The backend is simulated with MSW and every record is made up. A test that makes a request nobody simulated fails, so the suite can never reach a real server.
 - **Coverage:** 39.3% of lines, 37.7% of statements, 34.4% of branches, 28.7% of functions. It is concentrated on the paths that move money; charts, stock and reports are the main gap.
 - **ESLint:** 0 errors. Functions with cyclomatic complexity above 25 are reported as warnings (22 today, which is also the limit CI accepts) and tracked as technical debt.
