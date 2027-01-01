@@ -1,7 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpResponse } from 'msw';
 import {
   authApi,
+  bancosApi,
   cajaApi,
   dashboardApi,
   getErrorMsg,
@@ -20,6 +21,26 @@ const HORA = 60 * 60 * 1000;
 
 // jsdom no navega: avisa por consola cuando el código manda al login.
 const avisosDeNavegacion = () => vi.spyOn(console, 'error').mockImplementation(() => {});
+
+// Reemplaza `location` para registrar a dónde manda el código.
+const registrarNavegacion = () => {
+  const destinos = [];
+  const { href, origin, protocol, host, pathname } = window.location;
+  vi.stubGlobal('location', {
+    origin,
+    protocol,
+    host,
+    pathname,
+    get href() {
+      return href;
+    },
+    set href(destino) {
+      destinos.push(destino);
+    },
+  });
+  return destinos;
+};
+afterEach(() => vi.unstubAllGlobals());
 
 describe('sesión', () => {
   it('el login guarda el token y la hora de actividad', async () => {
@@ -95,6 +116,67 @@ describe('interceptores', () => {
     expect(pedidosA('GET', '/locales')[0].auth).toBe('Bearer abc');
   });
 
+  const pedidos = () =>
+    Object.fromEntries(['/locales', '/rubros', '/bancos', '/caja', '/auth/refresh'].map(r => [r, [...pedidosA('GET', r), ...pedidosA('POST', r)].length]));
+  const NADA = { '/locales': 0, '/rubros': 0, '/bancos': 0, '/caja': 0, '/auth/refresh': 0 };
+  const renovarCon = respuesta =>
+    ruta('post', '/auth/refresh', async () => {
+      await new Promise(r => setTimeout(r, 50));
+      return typeof respuesta === 'function' ? respuesta() : respuesta;
+    });
+  // Siempre 401. Después de 20 responde bien, para que un ciclo sin fin haga fallar el test y no lo cuelgue.
+  const siempre401 = () => {
+    let veces = 0;
+    return () => (++veces > 20 ? [] : HttpResponse.json({ error: 'sesión' }, { status: 401 }));
+  };
+
+  it('con la sesión vencida renueva una vez, repite el pedido una vez y la sesión sigue', async () => {
+    const destinos = registrarNavegacion();
+    localStorage.setItem('token', 'vencido');
+    servidor.use(
+      ruta('get', '/locales', () => (localStorage.getItem('token') === 'vencido' ? fallo(401, 'x')() : [{ id: 1 }])),
+      renovarCon({ token: 'nuevo' })
+    );
+    await expect(localesApi.getAll()).resolves.toEqual([{ id: 1 }]);
+    expect(pedidos()).toEqual({ ...NADA, '/locales': 2, '/auth/refresh': 1 });
+    expect(localStorage.getItem('token')).toBe('nuevo');
+    expect(destinos).toEqual([]);
+  });
+
+  it('si sigue dando 401, repite una sola vez, cierra la sesión y va al ingreso', async () => {
+    const destinos = registrarNavegacion();
+    localStorage.setItem('token', 'vencido');
+    servidor.use(ruta('get', '/locales', siempre401()), renovarCon({ token: 'nuevo' }));
+    await expect(localesApi.getAll()).rejects.toMatchObject({ response: { status: 401 } });
+    expect(pedidos()).toEqual({ ...NADA, '/locales': 2, '/auth/refresh': 1 });
+    expect(authApi.isLoggedIn()).toBe(false);
+    expect(destinos).toEqual(['/']);
+  });
+
+  it('varios pedidos juntos con 401 siempre: cada uno se repite una sola vez, también los que esperaban', async () => {
+    avisosDeNavegacion();
+    localStorage.setItem('token', 'vencido');
+    servidor.use(
+      ruta('get', '/locales', siempre401()),
+      ruta('get', '/rubros', siempre401()),
+      ruta('get', '/bancos', siempre401()),
+      renovarCon({ token: 'nuevo' })
+    );
+    const resultados = await Promise.allSettled([localesApi.getAll(), rubrosApi.getAll(), bancosApi.getAll()]);
+    expect(resultados.map(r => r.status)).toEqual(['rejected', 'rejected', 'rejected']);
+    expect(pedidos()).toEqual({ ...NADA, '/locales': 2, '/rubros': 2, '/bancos': 2, '/auth/refresh': 1 });
+    expect(authApi.isLoggedIn()).toBe(false);
+  });
+
+  it('un alta con 401 siempre sale dos veces, con la misma clave', async () => {
+    avisosDeNavegacion();
+    localStorage.setItem('token', 'vencido');
+    servidor.use(ruta('post', '/caja', siempre401()), renovarCon({ token: 'nuevo' }));
+    await expect(cajaApi.create({ concepto: 'Venta', monto: 10, idempotency_key: 'clave-1' })).rejects.toMatchObject({ response: { status: 401 } });
+    expect(pedidosA('POST', '/caja').map(p => p.body.idempotency_key)).toEqual(['clave-1', 'clave-1']);
+    expect(pedidos()).toEqual({ ...NADA, '/caja': 2, '/auth/refresh': 1 });
+  });
+
   it('ante varios 401 juntos renueva una sola vez y repite todos los pedidos', async () => {
     localStorage.setItem('token', 'vencido');
     const segunToken = datos => () => {
@@ -120,6 +202,7 @@ describe('interceptores', () => {
     localStorage.setItem('token', 'vencido');
     servidor.use(ruta('get', '/locales', fallo(401, 'x')), ruta('post', '/auth/refresh', fallo(401, 'x')));
     await expect(localesApi.getAll()).rejects.toMatchObject({ response: { status: 401 } });
+    expect(pedidos()).toEqual({ ...NADA, '/locales': 1, '/auth/refresh': 1 });
     expect(localStorage.getItem('token')).toBeNull();
   });
 
@@ -136,7 +219,7 @@ describe('interceptores', () => {
     );
     const resultados = await Promise.allSettled([localesApi.getAll(), rubrosApi.getAll()]);
     expect(resultados.map(r => r.status)).toEqual(['rejected', 'rejected']);
-    expect(pedidosA('POST', '/auth/refresh')).toHaveLength(1);
+    expect(pedidos()).toEqual({ ...NADA, '/locales': 1, '/rubros': 1, '/auth/refresh': 1 });
     expect(localStorage.getItem('token')).toBeNull();
   });
 
