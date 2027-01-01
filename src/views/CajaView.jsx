@@ -567,13 +567,8 @@ export default function CajaView({ rubros = [], onNavigate }) {
     }
   };
 
-  const handleSaldoInicial = () => {
-    // La API todavía rechaza un saldo inicial en 0.
-    if (saldoInput !== '' && Number(saldoInput) === 0) {
-      toast.error('El saldo inicial todavía no se puede guardar en $0. No se guardó.');
-      return;
-    }
-    return guardarSaldo(
+  const handleSaldoInicial = () =>
+    guardarSaldo(
       saldoInput,
       n => {
         const existing = movs.find(m => m.tipo === 'saldo_inicial');
@@ -587,7 +582,6 @@ export default function CajaView({ rubros = [], onNavigate }) {
         toast.success('Saldo inicial guardado');
       }
     );
-  };
 
   const handleSaldoCuenta = () =>
     guardarSaldo(
@@ -956,7 +950,7 @@ export default function CajaView({ rubros = [], onNavigate }) {
               {!editandoSaldo && (
                 <button
                   onClick={() => {
-                    setSaldoInput(saldoInicial || '');
+                    setSaldoInput(haySaldoInicial ? saldoInicial : '');
                     setEditandoSaldo(true);
                   }}
                   className="shrink-0 min-h-11 sm:min-h-0 -my-2 sm:my-0 px-1 text-xs text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1"
